@@ -26,6 +26,9 @@ window.Factory = (() => {
     const top = svg.querySelector('g');
     const K = [...top.children];
     const at = (i) => K[i];
+    // 圖上方的綠底標題框不顯示（標題與副標改放在頁面大標題）；上緣空白裁掉一點
+    [6, 8, 9, 122].forEach((i) => { at(i).style.display = 'none'; });
+    svg.setAttribute('viewBox', '0 16 369.7 459.91');
 
     // 1 全網撈取：原圖的點改成不斷掉進漏斗的方塊（排在標題框之後，會從標題後面穿過去）
     at(7).style.display = 'none';
