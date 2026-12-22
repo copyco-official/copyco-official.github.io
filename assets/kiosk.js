@@ -275,26 +275,13 @@
     if ($('#pickReco')) $('#pickReco').onclick = async () => { const x = (await api('GET', '/api/kiosk/products')).find((q) => q.productId === p.productId); if (x) typeScan(x.barcode); };
     if (st.scan.state) scanState(st.scan.state, st.scan.cls, st.scan.retry);
     focusSink();
-    if (!$('#pickReco')) simScanner(); // 手機沒有掃描器：直接點推薦的人物
   }
   const backCardSvg = () => `<svg class="bars" viewBox="0 0 435 200" preserveAspectRatio="none" fill="#fff" aria-hidden="true">${CCReceipt.bars(200)}</svg>`;
 
-  // 模擬掃描器（硬體可切模擬；工作人員面板或 ?sim=1 開啟）
   const phone = () => matchMedia('(max-width:700px),(max-height:500px)').matches;
   // 沒有條碼槍時（用網址開的修改／預覽環境，或加 ?dev=1）：推薦的人物可以直接點選。展場用 START 啟動檔（file://）開，不會出現。
   const noScanner = () => location.protocol !== 'file:' || qs.get('dev') === '1';
   const typeScan = (code) => { for (const ch of `${code}`) document.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); };
-  async function simScanner() {
-    $$('.simscan').forEach((x) => x.remove());
-    return; // 模擬掃描已撤掉：展場一律用實體條碼槍
-    const prods = await api('GET', '/api/kiosk/products');
-    const el = document.createElement('div');
-    el.className = 'simscan';
-    el.innerHTML = `<span>${esc(t('staff.mockScan'))}</span><select>${prods.map((p) => `<option value="${p.barcode}">${p.productId}</option>`).join('')}</select><button type="button">${esc(t('k.scan.send'))}</button>`;
-    document.body.append(el);
-    $('button', el).onclick = () => { typeScan($('select', el).value); el.remove(); };
-  }
-
   // 8 商品頁（部分預覽 P1／P2）
   function previewSpecs(p) {
     const pv = L(p.preview) || {};
