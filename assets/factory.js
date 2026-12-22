@@ -102,7 +102,9 @@ window.Factory = (() => {
     tag(at(127), 'fx-bob');
 
     // 5 裝訂建檔：壓頭往下，把人壓進盒子（人被壓扁一下），再抬起
-    wrap([at(208), at(174)], 'fx-stamp'); // 綠色壓座不動，灰色壓頭往下
+    // 綠色壓塊整塊往下壓到人身上，上方連桿跟著拉長
+    { const rod = el('rect', { x: 109.9, y: 347.6, width: 5, height: 9.4, fill: '#00D200', class: 'fx-rod' }); at(208).after(rod, at(205)); } // 壓塊排到灰色件之上，壓下去時蓋在最上層
+    tag(at(205), 'fx-ram');
     tag(at(176), 'fx-squash');
     tag(at(157), 'fx-thud');
     // 捲紙軸轉動、機台燈號

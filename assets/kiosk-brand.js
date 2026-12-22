@@ -116,7 +116,7 @@ window.KBrand = (() => {
   // ---------- 資料加工：點 → 線 → 面 → 商品化（唯一的點線面動畫位置） ----------
   const PROC = {
     'zh-TW': {
-      title: '資料加工', lead: '一筆紀錄只是一個點。本行把點串成線，再把線做成可以上架的商品。',
+      title: '副本製程大公開', lead: '一筆紀錄只是一個點。本行把點串成線，再把線做成可以上架的商品。',
       steps: [['點', '單筆紀錄', '時間、平台、行為與單筆內容。單獨看，它說不了太多。'],
         ['線', '串連出人物', '依時間、頻率與關聯，把零散紀錄串成一個人。它不是完整的本人，但已經夠用了。'],
         ['面', '整間商店', '一個又一個人物副本並排上架，就是副本商行。']],
@@ -130,7 +130,7 @@ window.KBrand = (() => {
       locked: '完整 P1 人物履歷與 P2 副本分析，於門市完成交易後解鎖。',
     },
     en: {
-      title: 'Processing', lead: 'One record is just a point. We join points into lines, then turn lines into products for the shelf.',
+      title: 'How copies are made', lead: 'One record is just a point. We join points into lines, then turn lines into products for the shelf.',
       steps: [['Point', 'A single record', 'A time, a platform, an action. On its own it says little.'],
         ['Line', 'Linked into a person', 'By time, frequency and association, scattered records are linked into one person. Not the whole person, but enough.'],
         ['Plane', 'The whole store', 'Person copy after person copy, side by side on the shelves: that is Copy Co.']],
@@ -151,7 +151,7 @@ window.KBrand = (() => {
     const c = PROC['zh-TW'], e = PROC.en;
     const i = CCInfo.get(), q = CCInfo.all.en;
     sc.innerHTML = `<div class="brandpage">
-      <section class="p-head"><h1>${b2(c.title, e.title)}</h1><p>${b2(c.lead, e.lead)}</p></section>
+      <section class="p-head"><h1>${b2(c.title, e.title)}</h1></section>
       <section class="p-factory" aria-label="副本製程大公開"><div id="factory"></div></section>
       <section class="p-flow"><h2>${b2(i.compTitle, q.compTitle)}</h2>
         <div class="comp big">${CCInfo.all['zh-TW'].comp.slice(0, 10).map((x, n) => `<div>${CCInfo.icon(n)}<b>${esc(x)}</b><em>${esc(CCInfo.all.en.comp[n])}</em></div>`).join('')}</div></section>
