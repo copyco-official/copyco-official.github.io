@@ -93,6 +93,8 @@ window.Factory = (() => {
     // 綠色壓塊整塊往下壓到人身上，上方連桿跟著拉長
     { const rod = el('rect', { x: 109.9, y: 347.6, width: 5, height: 9.4, fill: '#00D200', class: 'fx-rod' }); at(208).after(rod, at(205)); } // 壓塊排到灰色件之上，壓下去時蓋在最上層
     tag(at(205), 'fx-ram');
+    // 灰色人形是盒內銀色小人的底：跟著壓塊一起下壓，落到小人後面（排到小人之前，才會在小人底下）
+    at(176).before(at(208)); tag(at(208), 'fx-ram');
     tag(at(176), 'fx-squash');
     tag(at(157), 'fx-thud');
     // 捲紙軸轉動、機台燈號
