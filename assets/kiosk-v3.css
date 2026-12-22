@@ -608,3 +608,11 @@ html body .b-story .b-body p.b-key{font-weight:700!important}
 html body .tag-top h1.h1{white-space:nowrap}
 @media (orientation:portrait){html body .tag-top h1.h1{font-size:72px!important}}
 @media (max-width:700px),(max-height:500px){html body .tag-top h1.h1{font-size:26px!important}}
+
+/* v65 讀取動畫：品牌小人方塊依序點亮 */
+.cc-load{display:inline-flex;align-items:center;justify-content:center;height:72px;vertical-align:middle;color:var(--key,#00D200)}
+.cc-load.sm{height:56px;color:inherit}
+.cc-load .ldm{height:100%;width:auto;overflow:visible}
+html body .cc-load .mc{fill:currentColor;stroke:none;opacity:.18;animation:ccLd 1.8s steps(1) infinite;animation-delay:calc(var(--i) * 26ms)}
+@keyframes ccLd{0%{opacity:.18}8%,70%{opacity:1}78%,100%{opacity:.18}}
+@media (prefers-reduced-motion:reduce){html body .cc-load .mc{animation:none;opacity:1}}

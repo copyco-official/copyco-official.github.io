@@ -28,6 +28,8 @@
   }
   const sapi = (m, p, b) => api(m, `/api/kiosk/s/${st.sv.sessionId}${p}`, b);
   const now = () => Date.now() + st.offset;
+  // 讀取中：用品牌小人的方塊依序點亮，取代原本的轉圈
+  const loader = (cls = '') => `<span class="cc-load ${cls}" role="img" aria-label="loading">${Man.mosaic([], 'ldm').replace(/data-c="(\d+)"/g, (m, c) => `${m} style="--i:${(c * 29) % 53}"`)}</span>`;
   async function act(fn) { if (st.busy) return; st.busy = true; try { await fn(); } catch (e) { onErr(e); } finally { st.busy = false; } }
   function onErr(e) {
     if (e.status === 410 && e.body?.view) return ended(e.body.view);
@@ -253,7 +255,7 @@
     st.scan.state = key; st.scan.cls = cls; st.scan.retry = retry;
     const el = $('#scanState'); if (!el) return;
     el.className = 'scanstate ' + (cls || '');
-    el.innerHTML = cls === 'busy' ? `<span class="spin"></span>` : key ? `${esc(t(key))}${retry ? ` <button class="link" id="retry" type="button">${esc(t('k.retry'))}</button>` : ''}` : '';
+    el.innerHTML = cls === 'busy' ? loader() : key ? `${esc(t(key))}${retry ? ` <button class="link" id="retry" type="button">${esc(t('k.retry'))}</button>` : ''}` : '';
     if ($('#retry')) $('#retry').onclick = () => onScan(st.scan.code);
   }
   async function renderScan(sc) {
@@ -450,7 +452,7 @@
     draw();
   }
   async function checkout() {
-    const b = $('#pay'); b.disabled = true; b.innerHTML = `<span class="spin" style="width:24px;height:24px;border-width:3px"></span>`;
+    const b = $('#pay'); b.disabled = true; b.innerHTML = loader('sm');
     try { st.doneSub = 'receipt'; accept(await sapi('POST', '/checkout', { flyerVouchers: st.sv.offer.accepted === 'free' ? '' : (st.voucher ?? '') })); }
     catch (e) {
       if (e.status && e.status < 500 && e.status !== 409) { b.disabled = false; return onErr(e); }
