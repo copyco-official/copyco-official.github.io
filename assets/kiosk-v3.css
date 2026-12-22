@@ -522,8 +522,8 @@ html body .b-story .b-body .b-ch p.b-key .en{color:#00D200;opacity:.8}
 .p-factory{background:#000;padding:40px 0 24px}
 .p-factory svg.factory{display:block;width:100%;height:auto}
 .factory [class*="fx-"]{transform-box:fill-box}
-.fx-rain rect{fill:#AAAAAA;animation:fxRain 2s cubic-bezier(.55,0,1,.45) infinite}.fx-rain rect.g{fill:#00D200}
-@keyframes fxRain{0%{transform:translateY(0);opacity:0}8%{opacity:1}88%{opacity:1}100%{transform:translateY(82px);opacity:0}}
+.fx-rain rect{fill:#AAAAAA;transform-box:fill-box;transform-origin:center;animation:fxRain 2s cubic-bezier(.45,0,.9,.6) infinite}.fx-rain rect.g{fill:#00D200}
+@keyframes fxRain{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 .fx-ring{fill:none;stroke:#00D200;stroke-width:.8;transform-box:fill-box;transform-origin:center;animation:fxRing 2.2s ease-out infinite}
 @keyframes fxRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.45);opacity:0}}
 .fx-run{animation:fxRun var(--d) linear infinite}

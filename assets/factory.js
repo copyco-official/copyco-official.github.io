@@ -24,16 +24,19 @@ window.Factory = (() => {
     svg.removeAttribute('id'); svg.classList.add('factory');
     svg.setAttribute('preserveAspectRatio', 'xMidYMin meet');
     const top = svg.querySelector('g');
-    top.removeAttribute('class'); // 原圖整組被背景圓角框裁切；拿掉才能讓輸送帶接到畫面兩側
     const K = [...top.children];
     const at = (i) => K[i];
 
     // 1 全網撈取：原圖的點改成不斷掉進漏斗的方塊（排在標題框之後，會從標題後面穿過去）
     at(7).style.display = 'none';
     const rain = el('g', { class: 'fx-rain' });
-    for (let i = 0; i < 18; i++) {
-      const x = 51 + ((i * 37) % 16), s = 1.6 + ((i * 7) % 3) * 0.5, d = 1.8 + ((i * 13) % 9) / 10;
-      rain.appendChild(el('rect', { x, y: 8, width: s, height: s, class: i % 4 ? 'g' : 'w', style: `animation-duration:${d}s;animation-delay:-${((i * 0.37) % d).toFixed(2)}s` }));
+    // 從上方不同位置、不同高度零散飄落，最後都收進漏斗口（不排成一條線）
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 26; i++) {
+      const sx = 30 + rnd() * 60, sy = 24 + rnd() * 40, ex = 52 + rnd() * 15, ey = 86;
+      const s = 1.2 + rnd() * 1.6, d = 2.2 + rnd() * 1.8, rot = (rnd() * 2 - 1) * 160;
+      rain.appendChild(el('rect', { x: sx, y: sy, width: s, height: s, class: rnd() < 0.3 ? 'g' : 'w',
+        style: `--dx:${(ex - sx).toFixed(1)}px;--dy:${(ey - sy).toFixed(1)}px;--r:${rot.toFixed(0)}deg;animation-duration:${d.toFixed(2)}s;animation-delay:-${(rnd() * d).toFixed(2)}s` }));
     }
     top.insertBefore(rain, at(8));
     // 圓形主機：外圈脈動
@@ -61,21 +64,6 @@ window.Factory = (() => {
         at(belt).appendChild(g);
       });
     };
-    // 輸送帶接到畫面左右兩側（滿版）；第 1 條的起點與第 3 條的終點保留原本的圓頭
-    const extend = (belt, x0, x1, ring) => {
-      const b = at(belt).firstElementChild.getBBox(), cs = [...at(belt).querySelectorAll('circle')].map((c) => { const q = c.getBBox(); return q.x + q.width / 2; }).sort((m, n) => m - n);
-      const step = (cs[cs.length - 1] - cs[0]) / (cs.length - 1), cy = (() => { const q = at(belt).querySelector('circle').getBBox(); return q.y + q.height / 2; })(), r = at(belt).querySelector('circle').getBBox().width / 2;
-      const g = el('g', { class: 'fx-ext' });
-      g.appendChild(el('rect', { x: x0, y: b.y - 0.2, width: x1 - x0, height: b.height + 0.4, fill: '#000' }));
-      [b.y, b.y + b.height].forEach((y) => g.appendChild(el('line', { x1: x0, x2: x1, y1: y, y2: y, stroke: '#00D200', 'stroke-width': 1 })));
-      const lo = Math.min(x0, x1), hi = Math.max(x0, x1);
-      for (let x = cs[0] - step * 60; x < 420; x += step) if (x > lo + r && x < hi - r && (x < cs[0] - step / 2 || x > cs[cs.length - 1] + step / 2)) g.appendChild(el('circle', { cx: x, cy, r, fill: ring, stroke: '#00D200', 'stroke-width': 1 }));
-      at(belt).appendChild(g);
-    };
-    { const b1 = at(215).firstElementChild.getBBox(), b2 = at(217).firstElementChild.getBBox(), b3 = at(212).firstElementChild.getBBox();
-      extend(215, b1.x + b1.width - 1.5, 380, '#000');
-      extend(217, -10, b2.x + 1.5, 'none'); extend(217, b2.x + b2.width - 1.5, 380, 'none');
-      extend(212, -10, b3.x + 1.5, 'none'); }
     spokes(215, 'cw'); spokes(217, 'ccw'); spokes(212, 'cw');
 
     // 帶上的貨：等距排列，每一輪剛好往前走一格，所以看起來是連續前進；頭尾各自淡入淡出
