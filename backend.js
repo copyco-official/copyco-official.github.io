@@ -32,7 +32,7 @@ table{width:100%;border-collapse:collapse}td{padding:.3mm 0;vertical-align:top}t
 <table>
 <tr><td>${g(r["rc.series"])}</td><td class="v">${g(t.series)}${t.seriesName?" "+g(t.seriesName):""}</td></tr>
 <tr><td>${g(r["rc.product"])}</td><td class="v">${g(t.productId)}</td></tr>
-<tr><td>${g(r["rc.name"])}</td><td class="v">${g(t.lang==="en"?"Personal Digital Footprint Complete Set":"\u500B\u4EBA\u6578\u4F4D\u8DB3\u8DE1\u5168\u5957\u7D44")}</td></tr>
+<tr><td>${g(r["rc.name"])}</td><td class="v">${g(t.lang==="en"?"Complete Personal Digital Footprint Set":"\u500B\u4EBA\u6578\u4F4D\u8DB3\u8DE1\u5168\u5957\u7D44")}</td></tr>
 <tr><td>${g(r["rc.qty"])}</td><td class="v">1</td></tr>
 ${t.footprintCount!=null?`<tr><td>${g(r["rc.footprints"])}</td><td class="v">${g(t.footprintCount)}</td></tr>`:""}
 </table><hr>

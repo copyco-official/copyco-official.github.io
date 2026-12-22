@@ -32,7 +32,7 @@ window.CCInfo = (() => {
       ],
     },
     en: {
-      product: 'Personal Digital Footprint Complete Set', price: 'NT$ 199',
+      product: 'Complete Personal Digital Footprint Set', price: 'NT$ 199',
       maker: ['Manufacturer', 'Copy Co.'], service: ['Customer service', '078-9777-5899'], hours: ['Business hours', '00:00–24:00, daily'],
       bulk: 'We also take bulk orders of person copies, custom data collection and processing. Volume discounts available. Call us.',
       copyright: 'Copy Co. © 2026', slogan: 'YOUR DATA IS OUR BUSINESS.',
