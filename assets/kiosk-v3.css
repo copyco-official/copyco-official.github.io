@@ -604,3 +604,7 @@ html body .b-story .b-body p.b-key{font-weight:700!important}
   html body .chips.many .chip .en{font-size:11px!important;margin-top:2px!important}
   html body .tag-top .mosaic{height:260px!important}}
 
+/* v62 生活習慣標題一行 */
+html body .tag-top h1.h1{white-space:nowrap}
+@media (orientation:portrait){html body .tag-top h1.h1{font-size:72px!important}}
+@media (max-width:700px),(max-height:500px){html body .tag-top h1.h1{font-size:26px!important}}
