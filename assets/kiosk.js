@@ -487,7 +487,7 @@
   }
   function renderSummary(sc) {
     const tx = st.sv.transaction; const s = tx.summary;
-    const seen = Array.isArray(s.seenClauseIds) ? t('k.u.of', { a: s.seenClauseIds.length, b: st.terms?.document?.clauses?.length || 19 }) : '—';
+    const seen = Array.isArray(s.seenClauseIds) ? t('k.u.of', { a: s.seenClauseIds.length, b: st.terms?.document?.clauses?.length || 18 }) : '—';
     field('k');
     page(sc, `<div class="narrow"><div class="done-top"><div><h1 class="h1">${tb('k.done.title')}</h1>
       <p class="lead">${tb('k.done.sub')}</p></div>${Man.mosaic(litTags())}</div>
