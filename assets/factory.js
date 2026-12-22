@@ -36,7 +36,7 @@ window.Factory = (() => {
     // 從上方不同位置、不同高度零散飄落，最後都收進漏斗口（不排成一條線）
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 26; i++) {
-      const sx = 30 + rnd() * 60, sy = 24 + rnd() * 40, ex = 52 + rnd() * 15, ey = 86;
+      const sx = 44 + rnd() * 31, sy = 22 + rnd() * 42, ex = 57.5 + rnd() * 4, ey = 88; // 往漏斗中央（管口）集中
       const s = 1.2 + rnd() * 1.6, d = 2.2 + rnd() * 1.8, rot = (rnd() * 2 - 1) * 160;
       rain.appendChild(el('rect', { x: sx, y: sy, width: s, height: s, class: rnd() < 0.3 ? 'g' : 'w',
         style: `--dx:${(ex - sx).toFixed(1)}px;--dy:${(ey - sy).toFixed(1)}px;--r:${rot.toFixed(0)}deg;animation-duration:${d.toFixed(2)}s;animation-delay:-${(rnd() * d).toFixed(2)}s` }));
