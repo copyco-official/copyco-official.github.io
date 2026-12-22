@@ -152,13 +152,8 @@ window.KBrand = (() => {
     const i = CCInfo.get(), q = CCInfo.all.en;
     sc.innerHTML = `<div class="brandpage">
       <section class="p-head"><h1>${b2(c.title, e.title)}</h1><p>${b2(c.lead, e.lead)}</p></section>
-      <section class="p-factory" aria-label="副本製程大公開"><div id="factory"></div></section>
-      <section class="p-flow"><h2>${b2(i.compTitle, q.compTitle)}</h2>
-        <div class="comp big">${CCInfo.all['zh-TW'].comp.slice(0, 10).map((x, n) => `<div>${CCInfo.icon(n)}<b>${esc(x)}</b><em>${esc(CCInfo.all.en.comp[n])}</em></div>`).join('')}</div></section>
-      <section class="pls"><div class="pls-in"><div class="pls-art" id="scene"></div>
-        <ol class="pls-t">${c.steps.map((x, n) => `<li><b>${b2(x[0], e.steps[n][0])}</b><span>${esc(x[1])}</span><em>${b2(x[2], e.steps[n][2])}</em></li>`).join('')}</ol>
-        <div class="pls-n" aria-hidden="true">${c.steps.map(() => '<i></i>').join('')}</div></div></section></div>`;
-    startAnim(sc, c);
+      <section class="p-factory" aria-label="副本製程大公開"><div id="factory"></div></section></div>`;
+    if ($('.pls-in', sc)) startAnim(sc, c);
     if (window.Factory) Factory.mount($('#factory', sc));
   }
 
