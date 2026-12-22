@@ -3,14 +3,14 @@ window.CCInfo = (() => {
   const I = {
     'zh-TW': {
       product: '個人數位足跡全套組', price: 'NT$ 199',
-      maker: ['製造商', '副本商行 Copy Co.'], service: ['客服專線', '02-5207-6520'], hours: ['營業時間', '00:00–24:00｜全年無休'],
-      bulk: '本店另提供人物副本批量訂購、客製化搜集資料與各式加工服務。大量採購另享優惠，歡迎來電洽詢。',
+      maker: ['製造商', '副本商行 Copy Co.'], service: ['客服專線', '078-9777-5899'], hours: ['營業時間', '00:00–24:00｜全年無休'],
+      bulk: '本店另提供人物副本批量訂購、客製化搜集資料與加工服務。大量採購另享優惠，歡迎來電洽詢。',
       copyright: 'Copy Co. © 2026', slogan: 'YOUR DATA IS OUR BUSINESS.',
       infoTitle: '商品資訊', productLbl: '商品名', priceLbl: '售價',
       ingTitle: '資料成分',
       ing: ['搜尋紀錄', '網頁瀏覽紀錄', '購買與支付紀錄', '社群活動紀錄', '位置與移動資料', '觀看與收聽紀錄', '點擊與廣告互動', '裝置資訊', '使用與停留紀錄'],
       compTitle: '足跡構成', compLead: '資料歸類後的生活面向。每份副本只列出有收錄的項目，筆數與占比各不相同。',
-      comp: ['財務紀錄', '人際互動', '生活作息', '行蹤紀錄', '消費購物', '飲食紀錄', '社群互動', '影音娛樂', '學習工作', '健康與運動', '未歸類'],
+      comp: ['財務紀錄', '人際互動', '生活作息', '行蹤紀錄', '消費購物', '飲食紀錄', '社群互動', '影音娛樂', '學習工作', '健康運動', '未歸類'],
       gradeTitle: '足跡分級規範', gradeLead: '先看這筆能不能直接下手，再看它能不能說出他一件事。同一筆符合多項，取最高等級。',
       gradeMotto: '灰的拼出他，黑的看穿他，綠的對付他。',
       grades: [
@@ -20,7 +20,7 @@ window.CCInfo = (() => {
       ],
       gradeHandle: '本店處理',
       labelTitle: '產品標示', labels: [['保存期限', '本人會變老，資料不會。請放心長期使用。'], ['副作用', '可能引起商品副本之本人恐懼、不安；但不影響您的使用體驗。']],
-      warnTitle: '商品注意事項', warn: ['本商品由真實人物之數位行為紀錄整理加工而成。', '極少部分人物描述可能含商行推測，恕不保證與原始個體的實際生活完全相符，介意者請勿購買。', '商品售出恕不接受退換貨。本商品不適用七日鑑賞期。'],
+      warnTitle: '商品注意事項', warn: ['本商品由真實人物之數位行為紀錄整理加工而成。', '少部分人物描述可能含商行推測，恕不保證與原始個體的實際生活完全相符，介意者請勿購買。', '商品售出恕不接受退換貨。本商品不適用七日鑑賞期。'],
       flowLead: '從手機、電腦、消費紀錄，到一份被賣出的人物檔案。',
       flow: [
         ['全網撈取', '手機、電腦、會員卡、穿戴裝置上的 App，在背景把足跡回傳，全部倒進同一個漏斗。'],
@@ -33,8 +33,8 @@ window.CCInfo = (() => {
     },
     en: {
       product: 'Personal Digital Footprint Complete Set', price: 'NT$ 199',
-      maker: ['Manufacturer', 'Copy Co.'], service: ['Customer service', '02-5207-6520'], hours: ['Business hours', '00:00–24:00, daily'],
-      bulk: 'We also take bulk orders of person copies, custom data collection and all kinds of processing. Volume discounts available. Call us.',
+      maker: ['Manufacturer', 'Copy Co.'], service: ['Customer service', '078-9777-5899'], hours: ['Business hours', '00:00–24:00, daily'],
+      bulk: 'We also take bulk orders of person copies, custom data collection and processing. Volume discounts available. Call us.',
       copyright: 'Copy Co. © 2026', slogan: 'YOUR DATA IS OUR BUSINESS.',
       infoTitle: 'Product information', productLbl: 'Product', priceLbl: 'Price',
       ingTitle: 'Data ingredients',
@@ -50,7 +50,7 @@ window.CCInfo = (() => {
       ],
       gradeHandle: 'How we handle it',
       labelTitle: 'Product label', labels: [['Shelf life', 'The person ages. The data does not. Use it for as long as you like.'], ['Side effects', 'May cause fear and unease in the person behind the copy, but does not affect your experience.']],
-      warnTitle: '', warn: ['This product is compiled and processed from the digital behaviour records of real people.', 'A very small part of the description may contain store inference. We do not guarantee it matches the original individual\u0027s actual life. If this bothers you, do not buy.', 'No returns or exchanges once sold. The seven-day review period does not apply.'],
+      warnTitle: '', warn: ['This product is compiled and processed from the digital behaviour records of real people.', 'A small part of the description may contain store inference. We do not guarantee it matches the original individual\u0027s actual life. If this bothers you, do not buy.', 'No returns or exchanges once sold. The seven-day review period does not apply.'],
       flowLead: 'From phones, computers and purchase records to a person profile that gets sold.',
       flow: [
         ['Harvest everything', 'Apps on phones, computers, member cards and wearables send footprints back in the background, all into one funnel.'],

@@ -313,7 +313,7 @@
       <div class="spec"><h3>${esc(c.ingTitle)} <em>${esc(CCInfo.all.en.ingTitle)}</em></h3><ul class="ing2">${c.ing.map((x, n) => `<li>${esc(x)}<em>${esc(CCInfo.all.en.ing[n])}</em></li>`).join('')}</ul></div>
       ${comp.length ? `<div class="spec"><h3>${esc(c.compTitle)} <em>${esc(CCInfo.all.en.compTitle)}</em></h3><div class="comp">${comp.map((x) => `<div>${CCInfo.icon(x.cat)}<b>${esc(CCInfo.all['zh-TW'].comp[x.cat])}</b><em>${esc(CCInfo.all.en.comp[x.cat])}</em><span>${x.count}・${x.pct}%</span></div>`).join('')}</div></div>` : ''}
       <div class="spec"><h3>${esc(c.labelTitle)} <em>${esc(E.labelTitle)}</em></h3><div class="kv lab">${c.labels.map((x, n) => row(x, E.labels[n])).join('')}</div></div>
-      <div class="spec warn"><h3><svg viewBox="0 0 24 24" class="wtri" aria-hidden="true"><path d="M12 3 22 20H2z" fill="#00D200"/><path d="M12 9v5M12 16.5v1.5" stroke="#000" stroke-width="2"/></svg>WARNING${c.warnTitle ? '｜' + esc(c.warnTitle) : ''}</h3><ul>${c.warn.map((x, n) => `<li>${b2(x, E.warn[n])}</li>`).join('')}</ul></div></div>`;
+      <div class="spec warn"><h3><svg viewBox="727.6 276.3 9.2 8.3" class="wtri" aria-hidden="true"><path fill="#00D200" d="M731.5,276.86l-3.68,6.37c-.32.55.08,1.24.72,1.24h7.36c.64,0,1.030-.69.72-1.24l-3.69-6.37C732.61,276.3,731.82,276.3,731.5,276.86Z"/><rect fill="#000" x="731.81" y="278.62" width=".61" height="3.41"/><rect fill="#000" x="731.81" y="282.8" width=".61" height=".61"/></svg>${esc(c.warnTitle || '商品注意事項')} <em>WARNING</em></h3><ul>${c.warn.map((x, n) => `<li>${b2(x, E.warn[n])}</li>`).join('')}</ul></div></div>`;
   }
   function renderPdp(sc, { behind = false } = {}) {
     const p = st.sv.product;
@@ -487,7 +487,7 @@
   }
   function renderSummary(sc) {
     const tx = st.sv.transaction; const s = tx.summary;
-    const seen = Array.isArray(s.seenClauseIds) ? t('k.u.of', { a: s.seenClauseIds.length, b: 15 }) : '—';
+    const seen = Array.isArray(s.seenClauseIds) ? t('k.u.of', { a: s.seenClauseIds.length, b: st.terms?.document?.clauses?.length || 19 }) : '—';
     field('k');
     page(sc, `<div class="narrow"><div class="done-top"><div><h1 class="h1">${tb('k.done.title')}</h1>
       <p class="lead">${tb('k.done.sub')}</p></div>${Man.mosaic(litTags())}</div>
@@ -505,7 +505,14 @@
   }
   function renderReveal(sc) {
     const r = st.reveal;
-    page(sc, `<div class="reveal"><aside><p class="prompt">${tb(r.promptKey)}</p>
+    // 黑色幽默：拿須知全文的正常閱讀時間，對照他實際停留的秒數
+    const plain = (r.document.clauses || []).map((c) => c.title + c.segments.map((x) => x.text).join('')).join('') + (r.document.intro || '');
+    const zhChars = plain.replace(/[^\u4e00-\u9fff]/g, '').length, enWords = ((CC.termsEn()?.clauses || []).map((c) => c.segments.map((x) => x.text).join(' ')).join(' ').match(/\S+/g) || []).length;
+    const need = Math.max(1, Math.round(zhChars / 400)), dwell = r.summary?.dwellSeconds ?? 0;
+    const read = Math.min(100, Math.round((dwell / (need * 60)) * 100));
+    const speed = b2(`須知全文約 ${zhChars} 字，正常閱讀約需 ${need} 分鐘；您停留了 ${dwell} 秒，${read >= 100 ? '時間是夠了，但本店不保證您有讀進去。' : `大約夠讀完 ${read}%。`}`,
+      `The terms run about ${enWords} words, roughly ${need} min to read. You stayed ${dwell} seconds — ${read >= 100 ? 'long enough, though we make no promise you took any of it in.' : `enough for about ${read}% of it.`}`);
+    page(sc, `<div class="reveal"><aside><p class="prompt">${tb(r.promptKey)}</p><p class="rv-speed">${speed}</p>
       <div class="stack"><button class="btn ghost" id="nx" type="button">${tb('k.rv.next')}</button>
       <button class="btn" id="go" type="button">${tb('k.rv.go')}</button></div></aside>
       <div class="doc" id="doc">${CC.renderTerms(r.document, { fragments: r.fragments, showIds: false })}</div></div>`);

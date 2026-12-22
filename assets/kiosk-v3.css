@@ -595,3 +595,12 @@ html body .b-story .b-body p.b-key{font-weight:700!important}
 @keyframes fxSquash{0%,34%,62%,100%{transform:scale(1,1)}40%,55%{transform:scale(1.08,.7)}}
 .fx-thud{transform-origin:50% 100%;animation:fxThud 2.4s ease-out infinite}
 @keyframes fxThud{0%,38%,50%,100%{transform:translateY(0)}42%{transform:translateY(1.2px)}}
+/* v60 交易須知回顧：閱讀時間對照 */
+.reveal aside .rv-speed{margin:20px 0 28px;color:#00D200;font-size:24px;line-height:1.5}.reveal aside .rv-speed .en{display:block;color:#AAAAAA;font-size:16px;margin-top:6px}
+@media (max-width:700px),(max-height:500px){.reveal aside .rv-speed{font-size:15px;margin:10px 0 16px}.reveal aside .rv-speed .en{font-size:11px}}
+/* v60 生活習慣 68 項：4 欄 × 17 列，一頁放得下 */
+@media (orientation:portrait){html body .chips.many{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:20px 0 20px!important}
+  html body .chips.many .chip{height:56px!important;min-height:0!important;font-size:20px!important;padding:0 8px!important;line-height:1.1!important}
+  html body .chips.many .chip .en{font-size:11px!important;margin-top:2px!important}
+  html body .tag-top .mosaic{height:260px!important}}
+
