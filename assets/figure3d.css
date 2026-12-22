@@ -1,0 +1,28 @@
+/* 立體壓克力人物：純 HTML／CSS，沒有圖檔也沒有 JS。
+   --size 是人物高度；厚度固定為高度的 1/7（實物 7 公分高、1 公分厚）。想看實際大小就設 --size:7cm。
+   人物直立，像玩具展示轉盤一樣往同一個方向轉，12 秒一圈（要斜著放就改 --tilt）。滑鼠移上去會暫停。 */
+.f3{--size:70vh;--tilt:0deg;--u:calc(var(--size)/165.5);width:calc(var(--u)*var(--w,84.2));height:var(--size);perspective:calc(var(--size)*3.2);position:relative;margin:auto}
+.f3 *{box-sizing:border-box}
+.f3-t,.f3-r{position:absolute;inset:0;transform-style:preserve-3d}
+.f3-t{transform:rotateX(-10deg) rotateZ(var(--tilt))}
+.f3-r{animation:f3spin 12s linear infinite}
+@keyframes f3spin{from{transform:rotateY(-30deg)}to{transform:rotateY(330deg)}}
+.f3:hover .f3-r,.f3:hover .f3-ft::after,.f3:hover .f3-bk::after{animation-play-state:paused}
+.f3 .f3-p{position:absolute;inset:0}.f3 .f3-p svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.f3 .f3-edge polygon{fill:none;stroke:#fff;stroke-width:.55;stroke-linejoin:round}
+.f3 .f3-pr{transform:translateZ(calc(var(--u)*11.32))}
+.f3 .f3-ft{transform:translateZ(calc(var(--u)*11.82))}
+.f3 .f3-bk{transform:translateZ(calc(var(--u)*-11.82))}.f3 .f3-bk .f3-edge{opacity:.6}
+.f3 .f3-gh{transform:translateZ(calc(var(--u)*-11.22));opacity:.16}
+.f3 .f3-ft::before,.f3 .f3-bk::before,.f3 .f3-ft::after,.f3 .f3-bk::after{content:"";position:absolute;inset:0;clip-path:var(--clip,polygon(34.50% 0.00%,65.44% 0.00%,65.44% 14.32%,95.72% 14.32%,100.00% 16.50%,100.00% 59.09%,75.77% 59.09%,75.77% 100.00%,24.23% 100.00%,24.23% 59.09%,0.00% 59.09%,0.00% 16.50%,4.28% 14.32%,34.50% 14.32%))}
+.f3 .f3-ft::before{background:linear-gradient(115deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.1))}
+.f3 .f3-bk::before{background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.1) 50%,rgba(255,255,255,.2))}
+/* 反光隨著轉動掃過正面與背面 */
+.f3 .f3-ft::after,.f3 .f3-bk::after{background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.34) 47%,rgba(255,255,255,.08) 52%,rgba(255,255,255,.2) 54%,transparent 58%) 0 0/300% 100%;animation:f3glint 12s linear infinite}
+@keyframes f3glint{0%{background-position:0% 0}50%{background-position:100% 0}100%{background-position:0% 0}}
+/* 側壁：靠正面的地方折射出印刷的顏色，往背面變透明 */
+.f3 .f3-w{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--l));height:calc(var(--u)*23.64);transform-origin:0 0;transform:translateZ(calc(var(--u)*11.82)) rotateZ(var(--a)) rotateX(-90deg);
+  border:solid rgba(255,255,255,.55);border-width:0 calc(var(--u)*.3);background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.06) 22%,rgba(255,255,255,.12) 60%,rgba(255,255,255,.42) 92%,rgba(255,255,255,.2))}
+.f3 .f3-w::before{content:"";position:absolute;inset:0;background:var(--c);-webkit-mask:linear-gradient(transparent 4%,rgba(0,0,0,.82) 5%,rgba(0,0,0,.6) 52%,rgba(0,0,0,.12) 56%,rgba(0,0,0,.28) 84%,transparent);mask:linear-gradient(transparent 4%,rgba(0,0,0,.82) 5%,rgba(0,0,0,.6) 52%,rgba(0,0,0,.12) 56%,rgba(0,0,0,.28) 84%,transparent)}
+.f3-s{position:absolute;left:-12%;right:-12%;bottom:-5%;height:10%;background:radial-gradient(closest-side,rgba(255,255,255,.2),transparent);pointer-events:none;z-index:-1}
+@media (prefers-reduced-motion:reduce){.f3-r,.f3 .f3-ft::after,.f3 .f3-bk::after{animation:none}.f3-r{transform:rotateY(-30deg)}}

@@ -1,0 +1,98 @@
+/* 中文字型：思源黑體 Noto Sans CJK TC（子集 woff2，scripts/build-fonts.py 產生） */
+@font-face{font-family:'COPY Zev Hei';src:url('ZevHeiTC-VF.woff2') format('woff2');font-weight:250 700;font-stretch:100% 125%;font-display:swap}
+@font-face{font-family:'COPY Noto Sans Mono TC';src:url('NotoSansMonoTC-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'COPY Noto Sans Mono TC';src:url('NotoSansMonoTC-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'CC Sans';src:url('CCSans-Regular.otf') format('opentype');font-weight:400;font-display:swap}
+.logo-en{font-family:'CC Sans',var(--sans,sans-serif);font-weight:350;font-size:30px;letter-spacing:.02em;line-height:1}
+/* Copy Co. 品牌色（01）：#000000 #00D200 #5A5A5A #AAAAAA #FFFFFF */
+:root{
+  --k:#000;--g:#00D200;--d:#5A5A5A;--l:#AAAAAA;--w:#fff;
+  --sans:"COPY Zev Hei","Noto Sans TC","PingFang TC","Heiti TC","Microsoft JhengHei",sans-serif;
+  --mono:"COPY Noto Sans Mono TC","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);font-weight:350;background:var(--w);color:var(--k);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.mono{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+
+/* ---------- 公開站 ---------- */
+.site-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:var(--k);color:var(--w);position:sticky;top:0;z-index:5}
+.logo{font-weight:700;letter-spacing:.08em;text-decoration:none;display:flex;align-items:baseline;gap:10px}
+.logo b{font-size:20px}.logo span{font-family:var(--mono);font-size:12px;color:var(--g);letter-spacing:.25em}
+.site-h nav{display:flex;gap:18px;align-items:center;font-size:14px}
+.site-h nav a{text-decoration:none;color:var(--l)}.site-h nav a:hover,.site-h nav a[aria-current]{color:var(--w)}
+.langbtn{background:transparent;border:1px solid var(--d);color:var(--w);padding:4px 10px;font-size:13px}
+.simbar{background:var(--g);color:var(--k);font-size:13px;padding:6px 24px;font-weight:700}
+main.wrap{max-width:1120px;margin:0 auto;padding:32px 24px 80px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--d);text-transform:uppercase}
+h1{font-size:32px;line-height:1.25;margin:6px 0 10px;letter-spacing:.02em}
+h2{font-size:20px;margin:32px 0 10px}
+.lead{color:var(--d);max-width:64ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:24px}
+.card{border:1px solid var(--k);background:var(--w);text-decoration:none;display:flex;flex-direction:column}
+.card .img{aspect-ratio:3/4;background:repeating-linear-gradient(135deg,#fff 0 8px,#fff 8px 16px);display:grid;place-items:center;color:var(--d);font-family:var(--mono);font-size:12px}
+.card .img img{width:100%;height:100%;object-fit:cover}
+.card .meta{padding:10px 12px;border-top:1px solid var(--k)}
+.card .id{font-family:var(--mono);font-size:12px;letter-spacing:.1em}
+.card .nm{font-weight:700}
+.card.draft{border-color:var(--l);color:var(--d)}.card.draft .meta{border-color:var(--l)}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;border:1px solid currentColor;padding:1px 6px;margin:2px 4px 2px 0}
+.pending{color:var(--d);font-style:italic}
+.mask{display:inline-block;background:var(--k);color:transparent;user-select:none;border-radius:1px}
+.notice{border-left:4px solid var(--g);background:#fff;padding:10px 14px;margin:16px 0}
+.warn{border-left:4px solid var(--k);background:#fff;padding:10px 14px;margin:16px 0}
+.footer{border-top:1px solid var(--k);padding:20px 24px;font-size:12px;color:var(--d);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--k);background:var(--k);color:var(--w);padding:12px 22px;font-weight:700;letter-spacing:.04em;text-decoration:none;min-height:48px}
+.btn:hover{background:#000}
+.btn.ghost{background:var(--w);color:var(--k)}
+.btn.green{background:var(--g);border-color:var(--g);color:var(--k)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+input.code{font-family:var(--mono);font-size:28px;letter-spacing:.15em;text-transform:uppercase;padding:12px 14px;border:2px solid var(--k);width:100%;max-width:320px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{border-bottom:1px solid #AAAAAA;padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--d)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 條款文件 ---------- */
+.terms{font-size:15px;line-height:1.8}
+.terms h3{font-size:16px;margin:18px 0 4px}
+.terms .clause{padding:4px 8px;margin:0 -8px;transition:opacity .4s}
+.terms .clause .cid{font-family:var(--mono);font-size:11px;color:var(--d);margin-right:6px}
+.terms.dim .clause{opacity:.28}
+.terms.dim .clause.on{opacity:1}
+.terms mark{background:transparent;color:inherit;transition:background .6s, box-shadow .6s}
+.terms mark.hl{background:var(--g);box-shadow:0 0 0 2px var(--g)}
+@media (prefers-reduced-motion: reduce){.terms .clause,.terms mark{transition:none}}
+
+/* ---------- 人物副本 ---------- */
+.copy-sec{border:1px solid var(--k);padding:16px;margin:12px 0}
+.copy-sec h3{margin:0 0 8px;font-family:var(--mono);font-size:13px;letter-spacing:.1em}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tri > div{border-top:3px solid var(--k);padding-top:6px}
+.tri > div:nth-child(2){border-color:var(--g)}
+.tri > div:nth-child(3){border-color:var(--l)}
+@media (max-width:640px){.tri{grid-template-columns:1fr}h1{font-size:26px}}
+
+/* 手機版頁首與明細 */
+.site-h nav a{white-space:nowrap}
+table.t tr.total th{color:var(--k);font-family:var(--sans);font-size:18px;border-top:2px solid var(--k)}
+@media (max-width:640px){
+  .site-h{flex-wrap:wrap;padding:10px 16px;gap:8px}
+  .logo span{display:none}
+  .site-h nav{width:100%;justify-content:space-between;gap:10px;font-size:13px}
+  .simbar{padding:6px 16px;font-size:12px}
+  main.wrap{padding:24px 16px 64px}
+  .pv{grid-template-columns:1fr !important}
+}
+
+.brandlogo{height:22px;width:auto;display:inline-block;vertical-align:middle}
+.site-h .logo{align-items:center}
+.pv-imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv-imgs figure{margin:0}.pv-imgs figcaption{font-size:12px;color:var(--d);margin-top:4px}
+
+.fullcopy{display:block;width:100%;min-height:80vh;border:0;margin-top:16px}

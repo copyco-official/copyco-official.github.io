@@ -1,0 +1,25 @@
+/* 展場黑底版：只在 32 吋螢幕的「人物副本」頁套用，手機查詢頁不受影響 */
+.kiosk body{background:#000;color:#fff;zoom:1.4}
+.kiosk body,.kiosk .m,.kiosk .pid,.kiosk .en,.kiosk .stats b,.kiosk .y,.kiosk .t,.kiosk h1 small,.kiosk .price b,.kiosk .sh .no,.kiosk .lh span,.kiosk footer b{font-family:'Google Sans Flex','Noto Sans TC','Noto Sans CJK TC',sans-serif;font-variant-numeric:tabular-nums}
+.kiosk section{border-top-color:#00D200}
+.kiosk .hero{padding:36px 20px 40px}.kiosk .hero .brand{display:none}
+.kiosk .photo{border:0}.kiosk .tags span{border:0}
+.kiosk .price{background:#00D200}
+.kiosk .sh .no{color:#000;border:0}
+.kiosk .en,.kiosk .pf span,.kiosk .br .k,.kiosk .lg .a,.kiosk .ie,.kiosk .spr,.kiosk .dr .a,.kiosk .dr .c,.kiosk .di .m,.kiosk .fc .m,.kiosk .un,.kiosk .leg,.kiosk .fc-w,.kiosk .note,.kiosk .lv.k .ex,.kiosk .lv.r .ex{color:#AAAAAA}
+.kiosk .pf,.kiosk .body .br,.kiosk .lg,.kiosk .dr,.kiosk .tgr{border-color:#5A5A5A}
+.kiosk .br.pv b{background:#00D200;color:#000}
+.kiosk .edu{border-color:#5A5A5A}.kiosk .ed:before{border-color:#000}
+.kiosk .exp span,.kiosk .u5 li,.kiosk .tgr i{border-color:#AAAAAA}.kiosk .tgr i.m{color:#000;border-color:#00D200}
+.kiosk .card,.kiosk .ic,.kiosk .lv,.kiosk .sp,.kiosk .fq,.kiosk .u5{border-color:#5A5A5A}
+.kiosk .card.dark{border-color:#00D200}
+.kiosk .iu,.kiosk .fc-u{background:#00D200;color:#000}.kiosk .iu span{color:#000}
+.kiosk .lh i{border-color:#fff}
+.kiosk .lv.g{border-color:#00D200}.kiosk .lv.k{border-color:#fff}
+.kiosk .bar,.kiosk .fc-b,.kiosk .fb{background:#5A5A5A}.kiosk .bar i,.kiosk .fc-b i{border-right-color:#fff}.kiosk .fb i{background:#00D200}
+.kiosk .dg{background:#5A5A5A}.kiosk .dr.hi{background:none;box-shadow:inset 6px 0 0 #00D200;padding-left:14px}
+.kiosk .fc .m{font-size:11px}
+.kiosk .u5-pic svg{fill:#fff}
+.kiosk footer{margin-bottom:0}
+.kiosk .photo{background:#000;object-fit:contain}
+@media (max-width:700px){.kiosk body{zoom:1.12}}

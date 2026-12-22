@@ -1,0 +1,727 @@
+// 副本商行 展場購物（電腦螢幕優先）。伺服器為狀態權威；前端只渲染與回報可觀察事件。
+(() => {
+  const { t, L, esc, $, $$, tb, b2 } = CC;
+  const qs = new URLSearchParams(location.search);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (qs.get('terminalKey')) { CC.store.set('cc.terminalKey', qs.get('terminalKey')); history.replaceState(null, '', location.pathname); }
+  const terminalKey = () => CC.store.get('cc.terminalKey') || 'dev-terminal-key';
+  const SID = 'cc.kiosk.sid';
+  const ss = { get() { try { return sessionStorage.getItem(SID); } catch { return null; } }, set(v) { try { sessionStorage.setItem(SID, v); } catch {} }, del() { try { sessionStorage.removeItem(SID); } catch {} } };
+
+  const fresh = () => ({
+    sv: null, offset: 0, sub: 'idle', doneSub: 'summary', tags: [], notice: { maxPct: 0, bottom: false, seen: new Set() },
+    scan: { buf: '', last: 0, locked: false, state: '', code: null }, reco: null, terms: null, reveal: null, copy: null,
+    print: { job: null, html: null, started: false }, learnIdx: 0, timers: {}, busy: false, videoStart: 0, img: 'front', view: 'shop',
+  });
+  let st = fresh();
+  st.offline = false;
+  st.mockBranch = CC.store.get('cc.mockBranch') || 'normal';
+
+  // ---------- API ----------
+  async function api(method, path, body) {
+    const r = await fetch(path, { method, cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Terminal-Key': terminalKey() }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (j && j.serverNow) st.offset = j.serverNow - Date.now();
+    if (!r.ok) { const e = new Error(j.error || 'http_' + r.status); e.status = r.status; e.body = j; throw e; }
+    return j;
+  }
+  const sapi = (m, p, b) => api(m, `/api/kiosk/s/${st.sv.sessionId}${p}`, b);
+  const now = () => Date.now() + st.offset;
+  async function act(fn) { if (st.busy) return; st.busy = true; try { await fn(); } catch (e) { onErr(e); } finally { st.busy = false; } }
+  function onErr(e) {
+    if (e.status === 410 && e.body?.view) return ended(e.body.view);
+    if (e.status === 409 && e.body?.view) return accept(e.body.view);
+    console.warn(e); toast(t('k.error'));
+  }
+  function toast(m) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = m; document.body.append(el); setTimeout(() => el.remove(), 3200); }
+  function accept(sv) {
+    st.sv = sv; if (sv.lang !== CC.getLang()) CC.setLang(sv.lang, false);
+    if (sv.status === 'ended') return ended(sv);
+    if (st.view !== 'shop') return header(); // 瀏覽品牌頁時只更新狀態，回到「商品選購」再接續原步驟
+    render();
+  }
+
+  // ---------- 共用片段 ----------
+  const packSvg = () => Man.scene('pack', 'ph');
+  const pimg = (src) => (src ? `<img src="${esc(src)}" alt="">` : packSvg());
+  const pname = (p) => L(p.name) || p.productId;
+  // 標準字：有正式 SVG 才用圖，缺檔時顯示文字（不用行內事件，符合 CSP）
+  // 中英擇一顯示：繁中為「副本商行」、英文為「Copy Co.」；有正式標準字 SVG 時用圖
+  const brandName = () => (CC.getLang() === 'en' ? 'Copy Co.' : '副本商行');
+  // 標準字：中文版 logo-{w|k}.svg，英文版 logo-en-{w|k}.svg
+  const logo = (v) => (CC.getLang() === 'en' ? `<img src="media/brand/logo-en-${v}.svg" alt="Copy Co.">` : window.__logo ? `<img src="media/brand/logo-${v}.svg" alt="${brandName()}">` : `<span>${brandName()}</span>`);
+
+  // ---------- 頁首 ----------
+  // 品牌網站導覽：品牌理念｜資料加工｜商品選購；購物進行中切頁會保留進度
+  const NAV = [['about', 'k.nav.about'], ['process', 'k.nav.process'], ['shop', 'k.nav.shop']];
+  function header() {
+    const hd = $('#hd'); hd.hidden = false;
+    const inShop = st.view === 'shop';
+    hd.className = 'hd';
+    hd.innerHTML = `<button class="brand" id="home" type="button">${logo('g')}</button>
+      <nav class="nav">${NAV.map(([v, k]) => `<button type="button" data-v="${v}" ${st.view === v ? 'aria-current="page"' : ''}><span>${tb(k)}</span></button>`).join('')}</nav>
+      <div class="acts">${st.sub === 'session' ? `<button class="tbtn" id="leaveBtn" type="button"><span>${tb('k.leave')}</span></button>` : ''}</div>`;
+    $$('.nav button', hd).forEach((b) => (b.onclick = () => go(b.dataset.v)));
+    $('#home').onclick = goHome;
+    if ($('#leaveBtn')) $('#leaveBtn').onclick = leave;
+  }
+  // 點標誌：不管在哪一頁都回到主頁。已結帳但收據還沒印出時，先把收據印完
+  async function goHome() {
+    if (st.sub === 'lock' || (st.sv?.transaction && st.sub === 'session' && !resolved())) return leave();
+    if (st.sub === 'session') await sapi('POST', '/exit').catch(() => {});
+    reset();
+  }
+  function go(view) {
+    if (st.view === view) return;
+    st.view = view;
+    $$('.simscan').forEach((x) => x.remove());
+    render();
+    if (view === 'shop') focusSink();
+  }
+
+  // ---------- 主渲染 ----------
+  function render() {
+    clearInterval(st.timers.tick); clearInterval(st.timers.rv); clearTimeout(st.timers.film);
+    header();
+    field('k');
+    const sc = $('#screen');
+    if (st.view !== 'shop') { $('#modal').hidden = true; sc.scrollTop = 0; return KBrand[st.view](sc, { go }); }
+    if (st.sub === 'idle') return renderIdle(sc);
+    if (st.sub === 'ended') return renderEnd(sc);
+    if (st.sub === 'lock') return renderLock(sc);
+    ({ video: renderVideo, realnotice: renderReal, notice: renderTerms, tags: renderTags, pick: renderScan, scan: renderScan, preview: renderPdp, offers: renderOffers, learn: renderLearn, confirm: renderCheckout, done: renderDone }[st.sv.stage])(sc);
+  }
+  // 版面底色：k＝大面積黑、g＝大面積螢光綠（一個步驟只用一種底）
+  const field = (f) => { document.body.dataset.field = f; };
+  const page = (sc, html) => { sc.innerHTML = `<div class="wrap">${html}</div>`; sc.scrollTop = 0; };
+
+  // 1 待機：只有「開始購物」；右上角自由切換中英
+  function renderIdle(sc) {
+    $('#modal').hidden = true;
+    // 待機：黑底、大型綠色小人連續往右滑；整個畫面都可以按
+    sc.innerHTML = `<section class="idle" id="poster">
+      <div class="track" aria-hidden="true"><div class="lane">${Array.from({ length: 12 }, () => Man.svg('stand', 'runner')).join('')}</div></div>
+      ${st.offline ? `<p class="off">${esc(t('k.offline'))}</p>` : `<button class="enter" id="start" type="button"><span aria-label="${esc(t('k.idle.start'))}">${[...t('k.idle.start')].map((c, i) => `<i aria-hidden="true" style="--n:${[0, 2, 1, 3][i % 4] + Math.floor(i / 4) * 1.5}">${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('')}</span><small class="en" lang="en">Start Shopping</small></button>`}</section>`;
+    // 滑鼠靠近「開始購物」：字像接觸不良的燈一樣逐字亮起，游標換成綠色箭頭；觸控則在按下時亮起
+    const idle = $('#poster'), word = $('#start');
+    const near = (e) => { const r = word.getBoundingClientRect(), m = phone() ? 40 : 110; idle.classList.toggle('near', e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m); };
+    idle.onpointermove = (e) => { if (e.pointerType === 'mouse') near(e); };
+    idle.onpointerleave = (e) => { if (e.pointerType === 'mouse') idle.classList.remove('near'); };
+    let entering = false;
+    idle.onclick = async () => { if (entering) return; entering = true; if (!reduce && !idle.classList.contains('near')) { idle.classList.add('near'); await new Promise((r) => setTimeout(r, 620)); } await enter(); entering = false; };
+    const enter = () => act(async () => {
+      const lang = CC.getLang();
+      st = { ...fresh(), mockBranch: st.mockBranch, offline: st.offline };
+      const sv = await api('POST', '/api/kiosk/sessions', { lang });
+      ss.set(sv.sessionId); st.sub = 'session'; accept(sv);
+    });
+  }
+
+  // 2 品牌影片
+  async function renderVideo(sc) {
+    const secs = Math.max(30, st.sv.timing.videoSeconds || 0); // 保險時間；intro.html 播完（27 秒）會自己通知
+    const has = await fetch('media/brand-film.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+    if (st.sv.stage !== 'video') return;
+    // 沒有拍好的影片時，直接播網站裡的 30 秒商行介紹動畫（intro.html，與平板循環播放的同一支）
+    sc.innerHTML = `<section class="dark film-s" style="padding:0;justify-content:center">${has ? `<div class="film"><video src="media/brand-film.mp4" autoplay playsinline></video></div>` : `<iframe class="intro-f" src="intro.html" title="${CC.getLang() === 'en' ? 'Copy Co. introduction' : '副本商行介紹影片'}" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`}
+      <button class="skip" id="skip" type="button"><span>${tb('k.skip')}</span></button></section>`;
+    const done = () => { if (st.sv.stage === 'video') act(async () => { const v = await sapi('POST', '/video-done'); smooth(() => accept(v)); }); };
+    if (!st.videoStart) st.videoStart = Date.now();
+    clearTimeout(st.timers.video);
+    // 有拍好的影片（media/brand-film.mp4）時播到影片結束為止，不受動畫秒數限制；120 秒是保險
+    st.timers.video = setTimeout(done, has ? 120000 : Math.max(0, secs * 1000 - (Date.now() - st.videoStart)));
+    const v = $('video', sc); if (v) v.onended = done;
+    $('#skip').onclick = done;
+  }
+  // intro.html 播完會通知（目前 27 秒），不用等滿 30 秒
+  addEventListener('message', (e) => { if (e.data && e.data.ccIntroDone && st.sv?.stage === 'video' && $('.intro-f') && $('#skip')) $('#skip').click(); });
+
+  // 3 真實資料使用告知
+  function renderReal(sc) {
+    if (st.agreed) return renderNick(sc);
+    page(sc, `<div class="narrow"><h1 class="h1">${tb('k.real.title')}</h1>
+      <ul class="notice-list">${[1, 2, 3, 4].map((i) => `<li>${Man.scene(['shop', 'scan', 'receiptOnly', 'leave'][i - 1])}<span>${tb('k.real.' + i)}</span></li>`).join('')}</ul>
+      <button class="btn wide" id="go" type="button">${tb('k.real.go')}</button></div>`);
+    $('#go').onclick = () => { st.agreed = true; render(); };
+  }
+
+  // 會員暱稱：只收英文字母、一律大寫，用 CC Sans 顯示。只放在記憶體（st.nick）供收據列印，不送到後端，體驗結束即清除
+  const NICK_MAX = 10;
+  function renderNick(sc) {
+    st.nick = st.nick || '';
+    page(sc, `<div class="narrow nick"><h1 class="h1">${b2('第一次來到副本商行？', 'First time at Copy Co.?')}</h1><p class="lead">${b2('親愛的新會員，我們該如何稱呼您？', 'Dear new member, what shall we call you?')}</p>
+      <div class="nk" id="nk" role="status" aria-live="polite"></div>
+      <div class="kb" id="kb">${['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((r, i) => `<div>${[...r].map((c) => `<button type="button" data-c="${c}">${c}</button>`).join('')}${i === 2 ? `<button type="button" class="del" data-c="del">${b2('刪除', 'Delete')}</button>` : ''}</div>`).join('')}</div>
+      <button class="btn wide" id="go" type="button">${b2('加入會員', 'Join')}</button></div>`);
+    $$('#kb button').forEach((b) => (b.onclick = () => nickKey(b.dataset.c)));
+    $('#go').onclick = () => act(async () => accept(await sapi('POST', '/realnotice-ok')));
+    nickKey('');
+  }
+  function nickKey(c) {
+    if (c === 'del') st.nick = st.nick.slice(0, -1);
+    else if (/^[A-Z]$/.test(c) && st.nick.length < NICK_MAX) st.nick += c;
+    $('#nk').innerHTML = `<span>${esc(st.nick)}</span><i></i>`;
+    const n = $('#nk'); n.style.fontSize = ''; if (n.scrollWidth > n.clientWidth) n.style.fontSize = `${(parseFloat(getComputedStyle(n).fontSize) * n.clientWidth * 0.97) / n.scrollWidth}px`; // 太寬的名字自動縮小
+    $('#go').disabled = !st.nick;
+  }
+  document.addEventListener('keydown', (e) => { // 現場若有實體鍵盤也能打
+    if (!$('#kb') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[a-z]$/i.test(e.key)) nickKey(e.key.toUpperCase()); else if (e.key === 'Backspace') nickKey('del'); else if (e.key === 'Enter' && st.nick && e.target.tagName !== 'BUTTON') $('#go').click(); else return;
+    e.preventDefault();
+  });
+
+  // 4 交易須知：記錄捲動與逐條可視
+  async function renderTerms(sc) {
+    if (!st.terms || st.terms.lang !== CC.getLang()) st.terms = await (await fetch(`/api/public/terms/current?lang=${CC.getLang()}`)).json();
+    const d = st.terms.document;
+    page(sc, `<div class="narrow"><h1 class="h1">${tb('k.terms.title')}</h1>
+      <div class="doc" id="doc">${CC.renderTerms(d, { showIds: false })}</div>
+      <label class="agree"><input type="checkbox" id="chk"><span>${b2(d.confirm, CC.termsEn()?.confirm)}</span></label>
+      <button class="btn wide" id="go" type="button" disabled>${tb('k.terms.go')}</button></div>`);
+    const box = $('#doc');
+    const measure = () => {
+      st.notice.maxPct = Math.max(st.notice.maxPct, Math.min(100, Math.round(((box.scrollTop + box.clientHeight) / box.scrollHeight) * 100)));
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) st.notice.bottom = true;
+    };
+    box.addEventListener('scroll', measure, { passive: true }); measure();
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) st.notice.seen.add(e.target.dataset.cid); }), { root: box, threshold: 0.6 });
+    $$('.clause', box).forEach((c) => io.observe(c));
+    $('#chk').onchange = (e) => { $('#go').disabled = !e.target.checked; };
+    $('#go').onclick = () => act(async () => { io.disconnect(); accept(await sapi('POST', '/consent', { consent: true, termsVersion: st.terms.version, maxScrollPct: st.notice.maxPct, reachedBottom: st.notice.bottom, seenClauseIds: [...st.notice.seen] })); });
+  }
+
+  // 每一項習慣固定對應小人身上的一格
+  const litTags = () => { const all = window.__cfg.tags.tags; return st.tags.map((k) => all.findIndex((x) => x.key === k)).filter((i) => i >= 0); };
+  // 5 三個生活標籤
+  function renderTags(sc) {
+    const all = window.__cfg.tags.tags;
+    page(sc, `<div class="tag-top"><div><h1 class="h1">${tb('k.tags.title')}</h1><p class="lead">${tb('k.tags.sub')}</p><p class="count" id="cnt"></p></div>${Man.mosaic()}</div>
+      <div class="chips many">${all.map((x) => `<button type="button" class="chip" data-k="${esc(x.key)}" aria-pressed="${st.tags.includes(x.key)}"><span>${b2(CC.tagLabel(x), x.en)}</span></button>`).join('')}</div>
+      <div class="bar"><button class="btn wide" id="go" type="button">${tb('k.tags.go')}</button></div>`);
+    const lit = () => litTags();
+    const sync = () => { Man.light($('.mosaic', sc), lit()); $('#cnt').innerHTML = `${t('k.tags.count', { n: `<b>${st.tags.length}</b>` })}<small class="en" lang="en">${st.tags.length} selected</small>`; $('#go').disabled = st.tags.length < 1; $$('.chip').forEach((b) => b.setAttribute('aria-pressed', st.tags.includes(b.dataset.k))); };
+    $$('.chip').forEach((b) => (b.onclick = () => { const k = b.dataset.k; if (st.tags.includes(k)) st.tags = st.tags.filter((x) => x !== k); else st.tags.push(k); sync(); }));
+    sync();
+    $('#go').onclick = () => act(async () => { const r = await sapi('POST', '/tags', { tags: st.tags }); st.reco = null; accept(r); });
+  }
+
+  // 7 掃描：專用輸入集中接收、Enter 結尾、只在掃描階段觸發
+  const scanning = () => st.view === 'shop' && st.sub === 'session' && st.sv?.stage === 'scan' && $('#staff').hidden;
+  const touch = () => matchMedia('(pointer:coarse)').matches || phone(); // 手機沒有掃描器，不取得輸入焦點，內建鍵盤才不會跳出來
+  const focusSink = () => { if (scanning() && !touch()) $('#scanSink').focus({ preventScroll: true }); };
+  // 條碼槍＝鍵盤輸入。全形數字也收；有 Enter／Tab 就送出，沒有的話收滿 20 碼停 150ms 也送出
+  const scanKey = (key) => {
+    if (!scanning()) return false;
+    const n = performance.now();
+    if (n - st.scan.last > 800) st.scan.buf = '';
+    st.scan.last = n;
+    clearTimeout(st.timers.scanIdle);
+    if (key === 'Enter' || key === 'Tab') { const c = st.scan.buf; st.scan.buf = ''; if (c) onScan(c); return true; }
+    if (key.length !== 1) return false;
+    const ch = key.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
+    st.scan.buf += ch;
+    if (/^[0-9]{20}$/.test(st.scan.buf)) st.timers.scanIdle = setTimeout(() => { const c = st.scan.buf; st.scan.buf = ''; if (c) onScan(c); }, 150);
+    return true;
+  };
+  document.addEventListener('keydown', (e) => {
+    if (!scanning() || (e.target.closest && e.target.closest('.simscan,.staff'))) return;
+    if (scanKey(e.key)) e.preventDefault();
+  }, true);
+  // 外層 index.html 收到的按鍵（焦點不在這個畫面時）也轉進來
+  addEventListener('message', (e) => { if (e.data && e.data.ccKey) scanKey(e.data.ccKey); });
+  $('#scanSink').addEventListener('blur', () => setTimeout(focusSink, 50));
+  document.addEventListener('submit', (e) => { if (scanning()) e.preventDefault(); }, true);
+
+  async function onScan(code) {
+    if (st.scan.locked) return;
+    if (!/^[0-9]{20}$/.test(code)) return scanState('k.scan.bad', 'err');
+    st.scan.locked = true; st.scan.code = code; scanState('k.scan.reading', 'busy');
+    try {
+      const sv = await sapi('POST', '/scan', { barcode: code });
+      setTimeout(() => { st.scan.locked = false; st.scan.state = ''; st.img = 'front'; accept(sv); }, reduce ? 0 : 500);
+    } catch (e) {
+      st.scan.locked = false;
+      if (e.status === 422) return scanState('k.scan.bad', 'err');
+      if (e.message === 'unknown_barcode') return scanState('k.scan.unknown', 'err');
+      if (e.message === 'not_published') return scanState('k.scan.unpublished', 'err');
+      if (e.status === 410) return onErr(e);
+      scanState('k.scan.fail', 'err', true);
+    }
+  }
+  function scanState(key, cls, retry) {
+    st.scan.state = key; st.scan.cls = cls; st.scan.retry = retry;
+    const el = $('#scanState'); if (!el) return;
+    el.className = 'scanstate ' + (cls || '');
+    el.innerHTML = cls === 'busy' ? `<span class="spin"></span>` : key ? `${esc(t(key))}${retry ? ` <button class="link" id="retry" type="button">${esc(t('k.retry'))}</button>` : ''}` : '';
+    if ($('#retry')) $('#retry').onclick = () => onScan(st.scan.code);
+  }
+  async function renderScan(sc) {
+    if (!st.reco) st.reco = await sapi('GET', '/recommendation').catch(() => null);
+    if (st.sv.stage !== 'scan') return;
+    const r = st.reco;
+    const p = r && r.pick ? r.product : null;
+    field('k');
+    page(sc, `<div class="scanstage"><div><h1 class="h1">${tb('k.scan.title')}</h1><p class="lead">${tb('k.scan.sub')}</p>
+      <div class="scanstate" id="scanState" role="status" aria-live="polite"></div></div>
+      <div class="scanart">${backCardSvg()}<div class="beam"></div></div></div>
+      ${p ? `<div class="reco"><div class="pimg">${pimg(p.images?.front)}</div>
+        <div><p class="muted">${tb('k.reco.title')}</p><div class="nm">${esc(pname(p))}</div><div class="muted">${esc(p.productId)}</div>
+        ${r.common.length ? `<p class="lbl">${tb('k.reco.common')}</p><div class="tags">${r.common.map((x) => `<span class="tag on">${esc(CC.tagLabel(x))}</span>`).join('')}</div>` : ''}
+        <p class="muted note">${tb('k.reco.note')}</p></div></div>${(phone() || noScanner()) ? `<button class="btn wide" id="pickReco" type="button">${b2('就是他了！', 'That’s the one!')}</button>` : ''}` : ''}`);
+    if ($('#pickReco') && $('.reco')) { $('.reco').style.cursor = 'pointer'; $('.reco').onclick = (e) => { if (e.target.id !== 'pickReco') $('#pickReco').click(); }; }
+    if ($('#pickReco')) $('#pickReco').onclick = async () => { const x = (await api('GET', '/api/kiosk/products')).find((q) => q.productId === p.productId); if (x) typeScan(x.barcode); };
+    if (st.scan.state) scanState(st.scan.state, st.scan.cls, st.scan.retry);
+    focusSink();
+    if (!$('#pickReco')) simScanner(); // 手機沒有掃描器：直接點推薦的人物
+  }
+  const backCardSvg = () => `<svg class="bars" viewBox="0 0 435 200" preserveAspectRatio="none" fill="#fff" aria-hidden="true">${CCReceipt.bars(200)}</svg>`;
+
+  // 模擬掃描器（硬體可切模擬；工作人員面板或 ?sim=1 開啟）
+  const phone = () => matchMedia('(max-width:700px),(max-height:500px)').matches;
+  // 沒有條碼槍時（用網址開的修改／預覽環境，或加 ?dev=1）：推薦的人物可以直接點選。展場用 START 啟動檔（file://）開，不會出現。
+  const noScanner = () => location.protocol !== 'file:' || qs.get('dev') === '1';
+  const typeScan = (code) => { for (const ch of `${code}`) document.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); };
+  async function simScanner() {
+    $$('.simscan').forEach((x) => x.remove());
+    return; // 模擬掃描已撤掉：展場一律用實體條碼槍
+    const prods = await api('GET', '/api/kiosk/products');
+    const el = document.createElement('div');
+    el.className = 'simscan';
+    el.innerHTML = `<span>${esc(t('staff.mockScan'))}</span><select>${prods.map((p) => `<option value="${p.barcode}">${p.productId}</option>`).join('')}</select><button type="button">${esc(t('k.scan.send'))}</button>`;
+    document.body.append(el);
+    $('button', el).onclick = () => { typeScan($('select', el).value); el.remove(); };
+  }
+
+  // 8 商品頁（部分預覽 P1／P2）
+  function previewSpecs(p) {
+    const pv = L(p.preview) || {};
+    const kv = (rows) => (rows && rows.length ? `<div class="kv">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : `<p class="empty">${esc(t('common.pending'))}</p>`);
+    // 一份連貫的檔案：寫到一半被像素遮住，越往下越模糊
+    const rows = window.CCTeaser?.[p.productId];
+    const px = (x) => x.split(/(\{\d+\})/).map((y) => (/^\{/.test(y) ? CCPixel(+y.slice(1, -1)) : esc(y))).join('');
+    if (!rows) return `<div class="specs"><div class="spec">${kv([...(pv.p1?.basics || []), ...(pv.p2?.stats || [])])}</div></div>`;
+    return `<section class="tz" aria-label="${esc(t('k.pdp.locked'))}"><dl>${rows.map(([a, b]) => `<div><dt>${px(a)}${window.CCEN?.[a] ? `<small class="en" lang="en">${esc(CCEN[a])}</small>` : ''}</dt><dd>${px(b)}</dd></div>`).join('')}</dl><div class="fog" aria-hidden="true"></div><p class="tz-l">${tb('k.pdp.locked')}</p></section>`;
+  }
+  // 共用商品資訊（2026.12.17 共用設定）
+  function infoSpecs(p) {
+    const c = CCInfo.get();
+    const E = CCInfo.all.en, row = ([a, b], [x, y]) => `<div><span>${b2(a, x)}</span><b>${b2(b, y)}</b></div>`;
+    const comp = (p.composition || []).filter((x) => x && x.count > 0 && x.cat < 10);
+    return `<div class="specs info">
+      <div class="spec"><h3>${esc(c.infoTitle)} <em>${esc(CCInfo.all.en.infoTitle)}</em></h3><div class="kv">${[[c.productLbl, c.product], [c.priceLbl, c.price], c.maker, c.service, c.hours].map((x, n) => row(x, [[E.productLbl, E.product], [E.priceLbl, ''], [E.maker[0], ''], [E.service[0], ''], [E.hours[0], '']][n])).join('')}</div></div>
+      <div class="spec"><h3>${esc(c.ingTitle)} <em>${esc(CCInfo.all.en.ingTitle)}</em></h3><ul class="ing2">${c.ing.map((x, n) => `<li>${esc(x)}<em>${esc(CCInfo.all.en.ing[n])}</em></li>`).join('')}</ul></div>
+      ${comp.length ? `<div class="spec"><h3>${esc(c.compTitle)} <em>${esc(CCInfo.all.en.compTitle)}</em></h3><div class="comp">${comp.map((x) => `<div>${CCInfo.icon(x.cat)}<b>${esc(CCInfo.all['zh-TW'].comp[x.cat])}</b><em>${esc(CCInfo.all.en.comp[x.cat])}</em><span>${x.count}・${x.pct}%</span></div>`).join('')}</div></div>` : ''}
+      <div class="spec"><h3>${esc(c.labelTitle)} <em>${esc(E.labelTitle)}</em></h3><div class="kv lab">${c.labels.map((x, n) => row(x, E.labels[n])).join('')}</div></div>
+      <div class="spec warn"><h3><svg viewBox="0 0 24 24" class="wtri" aria-hidden="true"><path d="M12 3 22 20H2z" fill="#00D200"/><path d="M12 9v5M12 16.5v1.5" stroke="#000" stroke-width="2"/></svg>WARNING${c.warnTitle ? '｜' + esc(c.warnTitle) : ''}</h3><ul>${c.warn.map((x, n) => `<li>${b2(x, E.warn[n])}</li>`).join('')}</ul></div></div>`;
+  }
+  function renderPdp(sc, { behind = false } = {}) {
+    const p = st.sv.product;
+    const imgs = [['front', p.images?.front], ['figure', p.images?.figure]].filter(([, s]) => s);
+    const cur = imgs.find(([k]) => k === st.img)?.[1] || imgs[0]?.[1];
+    page(sc, `<div class="pdp"><div class="gallery"><div class="main" id="fig">${window.CCFigure?.[p.productId] || pimg(cur)}</div>
+      ${imgs.length > 1 ? `<div class="thumbs">${imgs.map(([k, s]) => `<button type="button" data-i="${k}" aria-pressed="${s === cur}"><img src="${esc(s)}" alt=""></button>`).join('')}</div>` : ''}</div>
+      <div><div class="series">${esc(L(p.seriesName) || '')}　${esc(p.productId)}</div>
+      <h1 class="name">${esc(pname(p))}</h1>
+      <div class="price">NT$${p.price ?? 199}</div>
+      ${(p.mainTags || []).length ? `<div class="mtags">${p.mainTags.map((x) => `<span>#${esc(L(x))}</span>`).join('')}</div>` : ''}
+      ${L(p.summary) ? `<p class="sum">${b2(L(p.summary), p.summary.en)}</p>` : ''}
+      ${(p.tags || []).length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(CC.tagLabel(x))}</span>`).join('')}</div>` : ''}
+      <div class="cta"><button class="btn" id="buy" type="button">${tb('k.pdp.buy')}</button><button class="btn ghost" id="rescan" type="button">${tb('k.pdp.rescan')}</button></div>
+      ${previewSpecs(p)}${infoSpecs(p)}</div></div>`);
+    $$('.thumbs button').forEach((b) => (b.onclick = () => { st.img = b.dataset.i; renderPdp(sc); }));
+    if (behind) return;
+    $('#buy').onclick = () => act(async () => accept(await sapi('POST', '/buy')));
+    $('#rescan').onclick = rescan;
+  }
+  function rescan() { st.scan = { buf: '', last: 0, locked: false, state: '' }; $('#modal').hidden = true; act(async () => accept(await sapi('POST', '/rescan'))); }
+
+  // 9 優惠：商品頁上的彈窗，依各自分支
+  function renderOffers(sc) {
+    if (!$('.pdp', sc)) renderPdp(sc, { behind: true });
+    const o = st.sv.offer;
+    const c = window.__cfg.offers[o.offerKey][CC.getLang()], e = window.__cfg.offers[o.offerKey].en;
+    const m = $('#modal'); m.hidden = false;
+    let inner;
+    if (o.phase === 'form') {
+      inner = `<h2>${b2(c.form.title, e.form.title)}</h2><div class="form">${c.form.fields.map((f, i) => `<label>${b2(f, e.form.fields[i])}<input id="f${i}" autocomplete="off" spellcheck="false"></label>`).join('')}</div>
+        <div class="acts"><button class="btn" type="button" id="fsub">${b2(c.form.submit, e.form.submit)}</button><button class="link" type="button" id="dec">${b2(c.form.abandon, e.form.abandon)}</button></div>`;
+    } else {
+      const r = o.phase === 'retry' ? c.retry : null, w = r ? c.retry : c, v = r ? e.retry : e;
+      inner = `${o.deadline ? `<i class="tbar"><i id="ring"></i></i>` : ''}${o.deadline ? '<div class="cd" id="secs"></div>' : ''}<h2>${b2(w.title, v.title)}</h2><p class="body">${b2(w.body, v.body)}</p>
+        <div class="acts"><button class="btn ${r ? 'green' : ''}" type="button" id="acc">${b2(w.accept, v.accept)}</button><button class="link" type="button" id="dec">${b2(w.decline, v.decline)}</button></div>
+        <p class="cond">${b2(c.condition, e.condition)}</p>`;
+    }
+    m.innerHTML = `<div class="sheet ph-${o.phase}" role="dialog" aria-modal="true" data-offer="${o.offerKey}" data-phase="${o.phase}">${inner}</div>`;
+    const round = o.round;
+    let sent = false;
+    const send = (action) => { if (sent) return; sent = true; act(async () => {
+      const v = await sapi('POST', '/offer', { round, action });
+      if (v.outcome === 'accepted') {
+        // A／B／C：先顯示約 2 秒模擬成功，再進入反問；D 立即警示
+        clearInterval(st.timers.tick);
+        m.innerHTML = `<div class="sheet ph-done" role="status">${Man.kv('cheer')}<h2>${b2(c.success || '', e.success)}</h2></div>`;
+        await new Promise((res) => setTimeout(res, reduce ? 800 : 2000));
+      }
+      if (v.stage !== 'offers') m.hidden = true;
+      accept(v);
+    }).finally(() => { sent = false; }); };
+    if ($('#acc')) $('#acc').onclick = () => send('accept');
+    $('#dec').onclick = () => send('decline');
+    if (o.phase === 'form') {
+      // 真的打進字才攔截（點欄位、還沒輸入都不跳警示）：只看有沒有字，內容立刻清掉，不保存、不送出
+      const ins = $$('.form input', m);
+      const typed = () => ins.some((x) => x.value !== '');
+      const intercept = (e) => { if (e.isComposing || !typed()) return; ins.forEach((x) => (x.value = '')); send('input'); };
+      ins.forEach((inp) => { inp.addEventListener('input', intercept); inp.addEventListener('compositionend', intercept); });
+      $('#fsub').onclick = () => { if (typed()) intercept({}); else if (!touch()) $('#f0').focus(); };
+      if (!touch()) $('#f0').focus();
+    }
+    if (o.deadline) {
+      const total = (o.phase === 'retry' ? 5 : 10) * 1000;
+      const ring = $('#ring');
+      const tick = () => {
+        const left = Math.max(0, o.deadline - now());
+        ring.style.transform = `scaleX(${left / total})`;
+        $('#secs').textContent = Math.ceil(left / 1000);
+        if (left <= 0) { clearInterval(st.timers.tick); send('timeout'); }
+      };
+      tick(); st.timers.tick = setInterval(tick, 100);
+    }
+  }
+
+  // 10 優惠反問 → 日常情境 → 風險 → 研究與案例（有查證內容才顯示）
+  function renderLearn(sc) {
+    $('#modal').hidden = true;
+    const o = st.sv.offer;
+    const lang = CC.getLang();
+    const c = window.__cfg.offers[o.accepted][lang].learn;
+    const com = window.__cfg.offers.__common?.[lang] || window.__cfg.common?.[lang];
+    const ce = window.__cfg.offers[o.accepted].en.learn, me = window.__cfg.offers.__common?.en || window.__cfg.common?.en;
+    const cases = [...(c.cases || []), ...((com && com.cases) || [])];
+    const slides = [];
+    slides.push(`${Man.kv('stop-man')}<p class="q">${b2(c.question, ce.question)}</p>${o.accepted === 'free' && c.intercept ? `<p class="s muted" style="margin-top:28px">${b2(c.intercept, ce.intercept)}</p>` : ''}`);
+    if (com) {
+      slides.push(`<p class="q q2">${b2(com.daily, me.daily)}</p>
+        <div class="daily">${com.groups.map(([g, items], n) => `<div><b>${b2(g, me.groups[n][0])}</b>${items.map((x, j) => `<span>${b2(x, me.groups[n][1][j])}</span>`).join('')}</div>`).join('')}</div>
+        <p class="s">${b2(c.scenario, ce.scenario)}</p>`);
+      slides.push(`<p class="lbl">${b2(com.riskTitle, me.riskTitle)}</p><div class="risks">${com.risks.map(([a, b], n) => `<div>${Man.kv('risk-man')}<b>${b2(a, me.risks[n][0])}</b><span>${b2(b, me.risks[n][1])}</span></div>`).join('')}</div>
+        <p class="muted" style="margin-top:24px">${b2(com.riskNote, me.riskNote)}</p>`);
+    }
+    if (cases.length) slides.push(`<p class="lbl">${tb('k.learn.cases')}</p><div class="cases">${cases.map((x) => `<div class="case"><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p><small>${esc(x.source || '')}</small></div>`).join('')}</div>`);
+    const i = Math.min(st.learnIdx, slides.length - 1);
+    const last = i === slides.length - 1;
+    field('k');
+    sc.innerHTML = `<section class="learn"><div class="slide">${slides[i]}</div>
+      <div class="nav"><div class="dots">${slides.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+      <button class="btn wide" id="next" type="button">${tb(last ? 'k.learn.go' : 'k.learn.next')}</button></div></section>`;
+    sc.scrollTop = 0;
+    $('#next').onclick = () => { if (!last) { st.learnIdx++; return renderLearn(sc); } act(async () => { st.learnIdx = 0; accept(await sapi('POST', '/learn-done')); }); };
+  }
+
+  // 11 結帳：傳單五元券（空白／0／1／2）→ 驚喜優惠、紙券、新客招待 → 實付 0
+  const VOUCHER = 5;
+  const parseV = (v) => { const x = String(v ?? '').trim(); if (x === '') return 0; return /^[0-2]$/.test(x) ? Number(x) : null; };
+  function priceView(offer, n) { // 僅供畫面即時顯示；金額以伺服器結帳結果為準
+    const disc = { friend: 50, code: 100, lottery: 0, free: 199 }[offer];
+    const used = offer === 'free' ? 0 : n;
+    const vd = Math.min(used * VOUCHER, 199 - disc);
+    return { list: 199, offer, offerDiscount: disc, voucherUsed: used, voucherDiscount: vd, newCustomerTreat: Math.max(0, 199 - disc - vd), paid: 0 };
+  }
+  function renderCheckout(sc) {
+    const p = st.sv.product; const offer = st.sv.offer.accepted;
+    const isFree = offer === 'free';
+    page(sc, `<h1 class="h1">${tb('k.co.title')}</h1>
+      <div class="checkout"><div><div class="item"><div class="pimg">${pimg(p.images?.front)}</div>
+        <div><div class="muted">${esc(p.productId)}</div><div class="nm">${esc(pname(p))}</div><div class="muted" style="margin-top:6px">${tb('k.co.qty')}</div></div></div></div>
+      <aside class="summary" id="sum"></aside></div>`);
+    const draw = () => {
+      const n = isFree ? 0 : parseV(st.voucher);
+      const pr = priceView(offer, n ?? 0);
+      $('#sum').innerHTML = `<div class="ln"><span>${tb('k.co.sub')}</span><span>NT$${pr.list}</span></div>
+        <div class="ln minus"><span>${tb('k.co.offer')}</span><span>−NT$${pr.offerDiscount}</span></div>
+        ${pr.voucherUsed ? `<div class="ln minus"><span>${esc(t('k.co.voucher'))} × ${pr.voucherUsed}</span><span>−NT$${pr.voucherDiscount}</span></div>` : ''}
+        <div class="ln minus"><span>${tb('k.co.treat')}</span><span>−NT$${pr.newCustomerTreat}</span></div>
+        <div class="tot"><span>${tb('k.co.total')}</span><b>NT$0</b></div>
+        <p class="note">${tb('k.co.note')}</p>
+        <button class="btn" id="pay" type="button" ${n === null || st.offline ? 'disabled' : ''}>${tb('k.co.pay')}</button><div id="payMsg" role="status" class="muted" style="margin-top:12px">${st.offline ? esc(t('k.offline')) : ''}</div>`;
+      $('#pay').onclick = checkout;
+    };
+    draw();
+  }
+  async function checkout() {
+    const b = $('#pay'); b.disabled = true; b.innerHTML = `<span class="spin" style="width:24px;height:24px;border-width:3px"></span>`;
+    try { st.doneSub = 'receipt'; accept(await sapi('POST', '/checkout', { flyerVouchers: st.sv.offer.accepted === 'free' ? '' : (st.voucher ?? '') })); }
+    catch (e) {
+      if (e.status && e.status < 500 && e.status !== 409) { b.disabled = false; return onErr(e); }
+      try { const sv = await sapi('GET', ''); if (sv.transaction) return accept(sv); } catch {} // 回應遺失：以恢復鍵重取同一交易
+      $('#payMsg').textContent = t('k.co.offline'); b.disabled = false; b.textContent = t('k.co.pay');
+    }
+  }
+
+  // 12 結帳後：操作足跡 → 條款畫記 → 解鎖 P1／P2（同時自動列印）
+  function renderDone(sc) { ({ receipt: renderPaper, summary: renderSummary, reveal: renderReveal, copy: renderCopy }[st.doneSub])(sc); }
+  // 確認結帳後：收據從上方綠色出紙口由上往下一行一行印出來，實體收據機同時列印
+  function renderPaper(sc) {
+    field('k');
+    sc.innerHTML = `<section class="pout"><i class="pslot"></i><div class="pwin" id="pwin"></div><p class="prompt" id="pst" role="status">${tb('receipt.print')}</p>
+      <button class="btn wide" id="go" type="button" disabled>${tb('common.next')}</button></section>`;
+    st.paperDone = false;
+    $('#go').onclick = () => { st.doneSub = 'summary'; render(); };
+    if (!st.print.started) startPrint('initial', { early: 'checkout' }); else paperState();
+  }
+  function paperState() {
+    const win = $('#pwin'); if (!win) return;
+    if (st.print.html && !win.firstChild) {
+      const mm = 96 / 25.4, w = (window.CC_SITE?.paperMm || 58) * mm, h = (CCReceipt.heightMm(window.CC_SITE?.paperMm) + 4) * mm;
+      const s = Math.min((win.clientHeight - 12) / h, (win.clientWidth * 0.86) / w);
+      win.innerHTML = `<div class="paper" style="width:${w * s}px;height:${h * s}px"><iframe title="receipt" scrolling="no" style="width:${w}px;height:${h}px;transform:scale(${s})"></iframe></div>`;
+      const f = $('iframe', win), p = $('.paper', win);
+      f.onload = () => p.classList.add('go'); f.srcdoc = st.print.html;
+      const end = () => { st.paperDone = true; paperState(); };
+      if (reduce) end(); else p.addEventListener('animationend', end, { once: true });
+    }
+    const x = st.print.job?.status, bad = ['not_sent', 'paused', 'unknown'].includes(x);
+    $('#pst').innerHTML = !st.paperDone ? tb('receipt.print') : bad ? tb('receipt.paused') : resolved() ? tb('receipt.collect') : tb('receipt.sent');
+    $('#go').disabled = !st.paperDone;
+  }
+  function renderSummary(sc) {
+    const tx = st.sv.transaction; const s = tx.summary;
+    const seen = Array.isArray(s.seenClauseIds) ? t('k.u.of', { a: s.seenClauseIds.length, b: 15 }) : '—';
+    field('k');
+    page(sc, `<div class="narrow"><div class="done-top"><div><h1 class="h1">${tb('k.done.title')}</h1>
+      <p class="lead">${tb('k.done.sub')}</p></div>${Man.mosaic(litTags())}</div>
+      <div class="stats">
+        <div class="stat"><span>${tb('k.done.dwell')}</span><b>${s.dwellSeconds} ${esc(t('k.u.sec'))}</b></div>
+        <div class="stat"><span>${tb('k.done.scroll')}</span><b>${s.maxScrollPct}%</b></div>
+        <div class="stat"><span>${tb('k.done.seen')}</span><b>${esc(seen)}</b></div>
+        <div class="stat"><span>${tb('k.done.confirm')}</span><b>✓</b></div>
+        <div class="stat"><span>${tb('k.done.tags')}</span><b>${s.tagsCount} ${esc(t('k.u.items'))}</b></div>
+        <div class="stat"><span>${tb('k.done.product')}</span><b class="sm">${esc(tx.productId)}</b></div>
+        <div class="stat"><span>${tb('k.done.decl')}</span><b>${s.declines + s.timeouts} ${esc(t('k.u.times'))}</b></div>
+        <div class="stat"><span>${tb('k.done.acc')}</span><b class="sm">${tb('offer.' + s.accepted)}</b></div></div>
+      <div class="done-go"><button class="btn wide" id="go" type="button">${tb('k.done.go')}</button></div></div>`);
+    $('#go').onclick = () => act(async () => { st.reveal = await sapi('GET', `/reveal?lang=${CC.getLang()}`); st.doneSub = 'reveal'; render(); });
+  }
+  function renderReveal(sc) {
+    const r = st.reveal;
+    page(sc, `<div class="reveal"><aside><p class="prompt">${tb(r.promptKey)}</p>
+      <div class="stack"><button class="btn ghost" id="nx" type="button">${tb('k.rv.next')}</button>
+      <button class="btn" id="go" type="button">${tb('k.rv.go')}</button></div></aside>
+      <div class="doc" id="doc">${CC.renderTerms(r.document, { fragments: r.fragments, showIds: false })}</div></div>`);
+    const box = $('#doc'); const terms = $('.terms', box);
+    // 可視範圍未觸及才如實指出；已觸及時詢問是否記得（不判斷實際閱讀）
+    const seen = r.summary && Array.isArray(r.summary.seenClauseIds) ? new Set(r.summary.seenClauseIds) : null;
+    if (seen) r.revealedClauseIds.forEach((id) => { const el = $(`[data-cid="${id}"] p`, box); if (el) el.insertAdjacentHTML('afterend', `<span class="unseen ${seen.has(id) ? 'seen' : ''}">${tb(seen.has(id) ? 'k.rv.remember' : 'k.rv.unseen')}</span>`); });
+    let i = -1;
+    const all = () => { clearInterval(st.timers.rv); terms.classList.remove('dim'); $$('mark', box).forEach((m) => m.classList.add('hl')); };
+    const step = () => {
+      i++; if (i >= r.revealedClauseIds.length) return all();
+      terms.classList.add('dim');
+      const el = $(`[data-cid="${r.revealedClauseIds[i]}"]`, box); el.classList.add('on'); $$('mark', el).forEach((m) => m.classList.add('hl'));
+      box.scrollTo({ top: el.offsetTop - 24, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    $('#nx').onclick = () => { clearInterval(st.timers.rv); step(); };
+    $('#go').onclick = () => act(async () => { clearInterval(st.timers.rv); st.copy = await sapi('GET', '/copy'); st.doneSub = 'copy'; render(); });
+    all(); // 不自動跳動：條文全部標好，由使用者自己滑動對照（按「下一條」才會帶到下一處）
+  }
+  function renderCopy(sc) {
+    const c = st.copy;
+    if (!st.print.started) startPrint(); // 解鎖後自動列印收據
+    page(sc, `<div class="dossier"><div>${c.fullPage ? '' : `<div class="muted">${esc(c.productId)}${c.copyNo ? `　${esc(c.copyNo)}` : ''}</div>
+      <h1 class="h1" style="margin-top:6px">${esc(pname(c))}</h1>`}
+      ${CCDossier.has(c.productId) ? '<div class="dsw" id="ds"></div>' : c.fullPage ? CC.fullCopy(c, { dark: true }) : CC.copySections(c)}
+      <p class="closing">${tb('brand.closing')}</p><button class="btn wide" id="rFinish2" type="button">${tb('k.rc.finish')}</button></div>
+      <aside class="side"><div class="rcard" id="rcard"></div></aside></div>`);
+    if ($('#ds')) CCDossier.mount($('#ds'), c.productId);
+    $('#rFinish2').onclick = () => $('#rFinish').click();
+    receiptCard();
+  }
+
+  // ---------- 列印 ----------
+  function printer() {
+    const mode = st.sv?.printMode || 'mock';
+    if (window.CC_SITE?.printing()) return CCPrint.BrowserPrinter(); // 展場收據機
+    if (mode === 'qz') return CCPrint.QzPrinter({ terminalKey, printerName: st.print.qzPrinter });
+    if (mode === 'manual') return CCPrint.ManualPrinter();
+    return CCPrint.MockPrinter(() => st.mockBranch, () => receiptCard());
+  }
+  async function startPrint(kind = 'initial', extra = {}) {
+    st.print.started = true; st.print.phase = 'prepare'; receiptCard();
+    try {
+      const info = await sapi('GET', '/print');
+      const dr = await sapi('GET', '/digital-receipt');
+      st.print.html = CCReceipt.html({ ...st.sv.transaction, qrSvg: dr.qrSvg, name: st.nick }, { paperMm: window.CC_SITE?.paperMm }); st.print.job = info.job; st.print.qzPrinter = info.qzPrinter;
+      if (kind === 'initial' && info.job.attempts.length) { st.print.phase = null; return receiptCard(); }
+      const a = await sapi('POST', '/print/attempts', { kind, ...extra });
+      st.print.job = a.job; st.print.phase = null; receiptCard();
+      printer().print({ html: st.print.html, jobRef: `CC-${st.sv.transaction.customerNumber}-${a.attemptId}` }, async (status, errorClass) => {
+        try { st.print.job = (await sapi('POST', `/print/attempts/${a.attemptId}`, { status, errorClass })).job; } catch (e) { console.warn(e); }
+        receiptCard();
+      });
+    } catch (e) { st.print.phase = null; onErr(e); }
+  }
+  const STATUS = {
+    prepare: ['s-busy', 'receipt.prepare'], pending: ['s-busy', 'receipt.prepare'], submitting: ['s-busy', 'receipt.print'], sent: ['s-busy', 'receipt.sent'],
+    confirmed: ['s-ok', 'receipt.collect'], paused: ['s-bad', 'receipt.paused'], not_sent: ['s-bad', 'receipt.paused'], unknown: ['s-bad', 'print.waitStaff'], staff_handover: ['', 'staff.assistance'],
+  };
+  const resolved = () => ['confirmed', 'staff_handover'].includes(st.print.job?.status);
+  function receiptCard() {
+    paperState();
+    const el = $('#rcard'); if (!el) return;
+    const s = st.print.phase === 'prepare' ? 'prepare' : st.print.job?.status || 'pending';
+    const [cls, key] = STATUS[s] || STATUS.pending;
+    const showSlip = st.sv?.printMode === 'mock' && st.print.html && ['sent', 'confirmed', 'paused', 'unknown'].includes(s);
+    el.innerHTML = `<div class="rstate ${cls}"><span class="dot"></span><span>${tb(key)}</span></div>
+      ${['paused', 'unknown'].includes(s) ? `<p class="err">${esc(t('staff.assistance'))}</p>` : ''}
+      ${showSlip ? `<div class="slip"><iframe title="receipt" id="slip"></iframe></div>` : ''}
+      ${s === 'not_sent' ? `<button class="btn ghost" id="rRetry" type="button">${esc(t('k.retry'))}</button>` : ''}
+      <button class="btn ghost" id="rDigital" type="button">${tb('receipt.digital')}</button>
+      <button class="btn" id="rFinish" type="button" ${resolved() ? '' : 'disabled'}>${tb('k.rc.finish')}</button>`;
+    if (showSlip) $('#slip').srcdoc = st.print.html;
+    if ($('#rRetry')) $('#rRetry').onclick = () => startPrint('retry');
+    $('#rDigital').onclick = digital;
+    $('#rFinish').onclick = finish;
+  }
+  async function digital() {
+    try {
+      const d = await sapi('GET', '/digital-receipt');
+      const m = $('#modal'); m.hidden = false;
+      m.innerHTML = `<div class="sheet"><h2>${tb('receipt.digital')}</h2>
+        <div class="qr">${d.qrSvg}</div>
+        <p class="code" data-code>${esc(CCReceipt.serialOf(d.customerNumber))}</p>
+        <div class="acts"><button class="btn" type="button" id="close">${tb('common.back')}</button></div></div>`;
+      $('#close').onclick = () => { m.hidden = true; m.innerHTML = ''; };
+    } catch (e) { onErr(e); }
+  }
+  function finish() { act(async () => { try { ended(await sapi('POST', '/finish')); } catch (e) { if (e.message === 'print_unresolved') toast(t('finish.waitReceipt')); else throw e; } }); }
+
+  // ---------- 離開、結束、重置 ----------
+  async function leave() {
+    if (st.sv?.transaction && !st.print.started) { st.copy = st.copy || (await sapi('GET', '/copy').catch(() => null)); startPrint('initial', { early: 'exit' }); st.doneSub = st.copy ? 'copy' : 'summary'; return render(); }
+    if (st.sv?.transaction && !resolved()) return lock();
+    $('#modal').hidden = true;
+    await act(async () => ended(await sapi('POST', '/exit')));
+  }
+  // 換頁時柔和交疊：完成體驗 → 感謝光臨 → 首頁（不支援的瀏覽器直接換頁）
+  function smooth(draw) {
+    if (reduce || !document.startViewTransition) return draw();
+    const v = document.startViewTransition(draw);
+    [v.ready, v.finished, v.updateCallbackDone].forEach((x) => x.catch(() => {}));
+  }
+  function ended(sv) {
+    st.sv = sv;
+    const job = sv.printJob || st.print.job;
+    if (sv.transaction && job && !['confirmed', 'staff_handover'].includes(job.status)) { st.print.job = job; return lock(); }
+    st.sub = 'ended'; st.view = 'shop'; smooth(render);
+    clearTimeout(st.timers.end); st.timers.end = setTimeout(reset, 7000);
+  }
+  function lock() { $('#modal').hidden = true; st.sub = 'lock'; st.view = 'shop'; render(); }
+  function renderLock(sc) {
+    sc.innerHTML = `<section class="dark"><div><p class="slogan">${esc(t('finish.waitReceipt'))}</p><div class="mark m2">${esc(t('staff.assistance'))}</div>
+      <div class="start"><button class="btn" id="open" type="button">${esc(t('staff.title'))}</button></div></div></section>`;
+    $('#open').onclick = openStaff;
+  }
+  function renderEnd(sc) {
+    $('#modal').hidden = true;
+    sc.innerHTML = `<section class="dark bye">${Man.crowd(9, 3, { skip: 13 })}<div class="mark">${tb('k.end.title').replace('，', '，<br>')}</div><p class="slogan">${tb('k.end.sub')}</p></section>`;
+  }
+  function reset() {
+    ss.del(); Object.values(st.timers).forEach((x) => { clearTimeout(x); clearInterval(x); });
+    st = { ...fresh(), mockBranch: st.mockBranch, offline: st.offline };
+    $$('.simscan').forEach((x) => x.remove()); $('#modal').hidden = true; $('#modal').innerHTML = '';
+    CC.setLang('zh-TW', false); smooth(render);
+  }
+
+  // ---------- 無操作與心跳 ----------
+  let lastInput = Date.now(), lastPing = 0;
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((ev) => document.addEventListener(ev, () => {
+    lastInput = Date.now();
+    if (st.sub === 'session' && Date.now() - lastPing > 15000) { lastPing = Date.now(); sapi('POST', '/ping').then((v) => { st.offset = v.serverNow - Date.now(); }).catch(onErr); }
+  }, { capture: true, passive: true }));
+  setInterval(async () => {
+    if (st.sub !== 'session' || st.busy) return; // 動作進行中（如優惠成功提示）不打斷
+    if (st.sv.timing.idleResetSeconds > 0 && Date.now() - lastInput >= st.sv.timing.idleResetSeconds * 1000) {
+      if (st.sv.transaction && !st.print.started) startPrint('initial', { early: 'idle' });
+      if (st.sv.transaction && !resolved()) return lock();
+      return reset();
+    }
+    try {
+      const sv = await sapi('GET', '');
+      if (sv.status === 'ended') ended(sv);
+      else if (sv.stage !== st.sv.stage || (sv.offer && st.sv.offer && (sv.offer.round !== st.sv.offer.round || sv.offer.phase !== st.sv.offer.phase))) accept(sv);
+    } catch (e) { onErr(e); }
+  }, 4000);
+
+  // ---------- 網路：斷線時暫停新交易 ----------
+  async function checkNet() {
+    const ok = await fetch('/api/kiosk/health', { cache: 'no-store', headers: { 'X-Terminal-Key': terminalKey() } }).then((r) => r.ok).catch(() => false);
+    if (ok === !st.offline) return;
+    st.offline = !ok;
+    if (st.sub === 'idle' || st.sv?.stage === 'confirm') render();
+  }
+  setInterval(checkNet, 5000);
+
+  // ---------- 工作人員 ----------
+  async function pinOk() {
+    if (st.pin && Date.now() - st.pinAt < 120000) return st.pin;
+    const pin = prompt(t('staff.pin')); if (!pin) return null;
+    try { await api('POST', '/api/kiosk/staff/check', { pin }); st.pin = pin; st.pinAt = Date.now(); return pin; } catch { toast('PIN ✗'); return null; }
+  }
+  async function openStaff() {
+    const pin = await pinOk(); if (!pin) return;
+    const panel = $('#staff'); panel.hidden = false;
+    const health = await printer().health().catch((e) => ({ error: String(e) }));
+    const hasTx = !!st.sv?.transaction; const stage = st.sv?.stage;
+    const prods = await api('GET', '/api/kiosk/products').catch(() => []);
+    panel.innerHTML = `<div class="panel"><h2>${esc(t('staff.title'))}</h2><p class="mono">${esc(st.sv?.printMode || '')}｜${esc(JSON.stringify(health))}${st.sv?.isTest ? '｜TEST' : ''}</p>
+      ${stage === 'scan' && st.sub === 'session' ? `<div class="grp"><b>${esc(t('kiosk.scan.staff'))}</b><input id="mBar" placeholder="${esc(t('staff.manualBarcode'))}" inputmode="numeric" maxlength="20" style="width:300px"> <button class="btn" id="mBarGo" type="button">${esc(t('staff.submit'))}</button><br>
+        <select id="mPick">${prods.map((p) => `<option>${p.productId}</option>`).join('')}</select> <button class="btn" id="mPickGo" type="button">${esc(t('staff.pickProduct'))}</button></div>` : ''}
+      ${hasTx && !st.print.started ? `<div class="grp"><button class="btn" id="sEarly" type="button">${esc(t('staff.earlyPrint'))}</button></div>` : ''}
+      ${hasTx && st.print.started ? `<div class="grp"><b>${esc(st.print.job?.status || '')}</b><button class="btn" id="sConfirm" type="button">${esc(t('staff.confirmPaper'))}</button>
+        <label><input type="checkbox" id="sTray"> ${esc(t('staff.checkTray'))}</label> <button class="btn ghost" id="sReprint" type="button">${esc(t('receipt.reprint'))}</button>
+        <button class="btn ghost" id="sHand" type="button">${esc(t('staff.handover'))}</button></div>` : ''}
+      <div class="grp"><b>${esc(t('staff.printerBranch'))}</b><select id="sBranch">${['normal', 'paper', 'unknown', 'offline'].map((b) => `<option value="${b}" ${b === st.mockBranch ? 'selected' : ''}>${esc(t('print.' + b))}</option>`).join('')}</select>
+        <button class="btn ghost" id="sTest" type="button">${esc(t('k.staff.testPrint'))}</button>
+</div>
+      <div class="grp"><button class="btn" id="sReset" type="button">${esc(t('staff.reset'))}</button><button class="btn ghost" id="sClose" type="button">${tb('common.back')}</button></div></div>`;
+    const close = () => { panel.hidden = true; panel.innerHTML = ''; focusSink(); };
+    const after = () => { if (st.sub === 'lock') { if (st.sv.status === 'ended') return ended({ ...st.sv, printJob: st.print.job }); st.sub = 'session'; } render(); };
+    $('#sClose').onclick = close;
+    $('#sBranch').onchange = (e) => { st.mockBranch = e.target.value; CC.store.set('cc.mockBranch', st.mockBranch); };
+    $('#sTest').onclick = () => printer().print({ html: `<html><body style="font:12px sans-serif;width:48mm;margin:0">Copy Co. TEST PRINT<br>${new Date().toLocaleString()}<br>48mm ────────────</body></html>`, jobRef: 'TEST' }, (s) => toast(`TEST ${s}`));
+    if ($('#mBarGo')) $('#mBarGo').onclick = () => { const v = $('#mBar').value.trim(); close(); onScan(v); };
+    if ($('#mPickGo')) $('#mPickGo').onclick = () => act(async () => { const sv = await sapi('POST', '/staff-pick', { pin, productId: $('#mPick').value }); close(); accept(sv); });
+    if ($('#sEarly')) $('#sEarly').onclick = () => { close(); startPrint('initial', { early: 'staff', pin }); render(); };
+    if ($('#sConfirm')) $('#sConfirm').onclick = () => act(async () => { st.print.job = (await sapi('POST', '/print/staff-confirm', { pin })).job; close(); after(); });
+    if ($('#sHand')) $('#sHand').onclick = () => act(async () => { st.print.job = (await sapi('POST', '/print/handover', { pin })).job; close(); after(); });
+    if ($('#sReprint')) $('#sReprint').onclick = () => { if (!$('#sTray').checked) return toast(t('staff.checkTray')); close(); startPrint('reprint', { pin, trayChecked: true }); };
+    $('#sReset').onclick = () => act(async () => { if (st.sv) await sapi('POST', '/staff-reset', { pin }).catch(() => {}); close(); reset(); });
+  }
+  $('#staffBtn').onclick = openStaff;
+
+  // ---------- 啟動：恢復鍵 ----------
+  (async () => {
+    window.__cfg = await CC.load();
+    const exists = (u) => fetch(u, { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+    window.__logo = { w: await exists('media/brand/logo-w.svg'), k: await exists('media/brand/logo-k.svg') };
+    CC.setLang('zh-TW', false);
+    const sid = ss.get();
+    if (sid) {
+      try {
+        const sv = await api('GET', `/api/kiosk/s/${sid}`);
+        st.sub = 'session';
+        if (sv.printJob) { st.print.started = sv.printJob.attempts.length > 0; st.print.job = sv.printJob; }
+        if (sv.status === 'ended') return ended(sv);
+        if (sv.stage === 'done' && st.print.started) {
+          // 已送印：回到人物副本與收據，不重印
+          st.sv = sv;
+          st.copy = await sapi('GET', '/copy').catch(() => null);
+          if (st.copy) { st.doneSub = 'copy'; st.print.html = (await sapi('GET', '/print').catch(() => ({}))).receiptHtml; }
+        }
+        return accept(sv);
+      } catch { ss.del(); }
+    }
+    render();
+  })();
+})();

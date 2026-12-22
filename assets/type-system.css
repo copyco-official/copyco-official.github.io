@@ -1,0 +1,110 @@
+/* 副本商行｜規範自動套用的樣式（搭配 type-system.js）。直式展場 1080×1920 專用。 */
+@media (orientation:portrait) and (min-width:701px){
+  /* ---- 字體：中文宙黑體／英文 Google Sans Flex，字寬字重取自最接近的規範級別 ---- */
+  [data-t][data-t][data-t][data-t^="tc-"]{font-family:var(--tc-font)!important}
+  [data-t][data-t][data-t][data-t^="en-"]{font-family:var(--en-font)!important}
+  [data-t][data-t][data-t][data-t="tc-h1"],[data-t][data-t][data-t][data-t="tc-h2"]{font-weight:700!important;font-stretch:125%!important}
+  [data-t][data-t][data-t][data-t="tc-h3"]{font-weight:350!important;font-stretch:110%!important}
+  [data-t][data-t][data-t][data-t="tc-body"]{font-weight:250!important;font-stretch:110%!important}
+  [data-t][data-t][data-t][data-t="en-h1"],[data-t][data-t][data-t][data-t="en-h2"]{font-weight:700!important;font-stretch:140%!important}
+  [data-t][data-t][data-t][data-t="en-h3"]{font-weight:400!important;font-stretch:120%!important}
+  [data-t][data-t][data-t][data-t="en-body"],[data-t][data-t][data-t][data-t="en-translation"]{font-weight:200!important;font-stretch:120%!important}
+  /* 字級剛好是規範級別時，字距與行高也一起照規範 */
+  [data-t][data-t][data-t][data-t^="tc-"][data-ex]{letter-spacing:0!important;line-height:normal!important}
+  [data-t][data-t][data-t][data-t="en-h1"][data-ex]{letter-spacing:.05em!important;line-height:90px!important}
+  [data-t][data-t][data-t][data-t="en-h2"][data-ex]{letter-spacing:.05em!important;line-height:80px!important}
+  [data-t][data-t][data-t][data-t="en-h3"][data-ex],[data-t][data-t][data-t][data-t="en-body"][data-ex],[data-t][data-t][data-t][data-t="en-translation"][data-ex]{letter-spacing:0!important;line-height:normal!important}
+  .enter[data-t][data-ex]{letter-spacing:.15em!important}   /* 「開始購物」：確認保留的例外 */
+
+  /* ---- 顏色：黑底＝白字，綠底＝黑字，英文翻譯＝中灰 #AAAAAA ---- */
+  [data-ink="ink"]{color:#fff!important}
+  [data-ink="tr"]{color:#AAAAAA!important}
+  :is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) [data-ink="ink"]{color:#000!important}
+  :is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) [data-ink="tr"]{color:#000!important}
+  :is(.btn,.chip,.tag,.tbtn,.skip,.enter,.vpick button,.kb button,.mtags,.lock,.hd .nav button) [data-ink]{color:inherit!important}
+
+  /* ---- 字框之間的距離（Figma Frame 2）：標題↔英文 6、標題組↔內文 28、內文↔翻譯 6 ---- */
+  small.en{display:block;margin-top:6px}
+  :is(h1,h2,h3,.h1,.prompt,.q)+:is(p,.lead,.doc,.b-body,ul,ol){margin-top:28px}
+  :is(h1,h2,h3,.h1,.prompt,.q)>small.en{margin-top:6px}
+}
+
+/* ---------- 按鈕（高 86、直角）----------
+   黑底：主按鈕＝綠底黑字；次按鈕＝中灰框白字
+        主 hover＝白底黑字；次 hover＝綠框綠字；選取＝綠底黑字；停用＝中灰框中灰字
+   綠底：主按鈕＝黑底綠字；次按鈕＝黑框黑字
+        主 hover＝白底黑字；次 hover＝白框白字；選取＝黑底白字；停用＝中灰框中灰字 */
+@media (orientation:portrait) and (min-width:701px){
+  .btn,.chip,.vpick button{border-radius:0!important;min-height:86px}
+  .btn,.summary .btn,.cta .btn{height:86px!important;border:0;background:#00D200;color:#000;box-shadow:none}
+  .btn .en{color:inherit!important}
+  .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #AAAAAA}
+  .btn:disabled,.btn.ghost:disabled{background:transparent!important;color:#AAAAAA!important;box-shadow:inset 0 0 0 1px #AAAAAA!important}
+  .btn:disabled .en{color:#AAAAAA!important}
+  .btn:not(:disabled):active,.btn:not(:disabled).on,.btn[aria-pressed=true]{background:#00D200;color:#000;box-shadow:none}
+  .chip{border:1px solid #AAAAAA;color:#fff;background:transparent}
+  .chip[aria-pressed=true]{background:#00D200!important;border-color:#00D200!important;color:#000!important}
+  @media (hover:hover){
+    .btn:not(:disabled):not(.ghost):hover{background:#fff;color:#000}
+    .btn.ghost:not(:disabled):hover{background:transparent;color:#00D200;box-shadow:inset 0 0 0 1px #00D200}
+    .btn.ghost:not(:disabled):active,.btn.ghost:not(:disabled).on{background:#00D200;color:#000;box-shadow:none}
+    .chip:not([aria-pressed=true]):hover{border-color:#00D200;color:#00D200}
+    .chip[aria-pressed=true]:hover{background:#00D200!important;color:#000!important}
+  }
+  /* 綠底情境 */
+  :is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) .btn{background:#000;color:#00D200;box-shadow:none}
+  :is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) .btn.ghost,:is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) .link{background:transparent;color:#000;box-shadow:inset 0 0 0 1px #000}
+  :is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) .btn:not(:disabled):active,:is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) .btn:not(:disabled).on{background:#000;color:#fff;box-shadow:none}
+  :is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) .btn:disabled{background:transparent!important;color:#AAAAAA!important;box-shadow:inset 0 0 0 1px #AAAAAA!important}
+  @media (hover:hover){
+    :is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) .btn:not(:disabled):not(.ghost):hover{background:#fff;color:#000}
+    :is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) .btn.ghost:not(:disabled):hover,:is(.sheet,.b-hero,.pf,.ribbon,.infer2,.b-manifesto) .link:hover{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #fff}
+  }
+}
+
+/* ---------- 品牌理念頁的字框間距（對照 Figma Frame 2）---------- */
+@media (orientation:portrait) and (min-width:701px){
+  .b-row,.b-story,.b-vision{padding-top:100px!important;padding-bottom:100px!important}
+  .b-story{row-gap:6px!important}                                   /* 日期 ↔ 標題 6 */
+  .b-story h2{margin-bottom:28px!important}
+  .b-story .b-body p{margin:0!important}
+  .b-story .b-body p:first-child+p{margin-top:28px!important}       /* 標題組 ↔ 內文 28 */
+  .b-story .b-body p:first-child+p~p{margin-top:24px!important}
+  .b-vision .v1+.v2{margin-top:28px!important}
+  .b-svcs b{display:block;margin-bottom:28px!important}              /* 中標 ↔ 內文 28 */
+  .b-svcs b small.en{display:inline-block;margin:0 0 0 23px;vertical-align:bottom}
+  .b-svcs p{margin-top:0!important}
+}
+
+/* ---------- 綠／灰／白底一律不用灰字 ---------- */
+@media (orientation:portrait) and (min-width:701px){
+  [data-bg="light"][data-ink]:not(.x){color:#000!important}
+  /* 品牌理念綠底段落:文字全白(按鈕除外) */
+  .b-manifesto :is(h1,h2,h3,p,small,span,b,em,strong,div):not(.btn):not(.btn *)[data-ink],
+  .b-manifesto :is(h1,h2,h3,p,small,span,b,em,strong,div):not(.btn):not(.btn *){color:#fff!important}
+  .b-manifesto [data-bg="light"][data-ink]:not(.btn):not(.btn *){color:#fff!important}
+  /* 資料加工:足跡分級 綠／灰卡片全黑 */
+  .gr-g,.gr-g *,.gr-a,.gr-a *{color:#000!important}
+}
+
+/* 按鈕／連結內的文字(含英文)永遠跟著按鈕狀態變色(hover 反白) */
+@media (orientation:portrait) and (min-width:701px){
+  :is(.btn,.chip,.tag,.tbtn,.skip,.enter,.link,.vpick button,.kb button,.mtags,.lock,.hd .nav button) [data-ink][data-ink][data-ink],
+  :is(.btn,.chip,.tag,.tbtn,.skip,.enter,.link,.vpick button,.kb button,.mtags,.lock,.hd .nav button)[data-ink][data-ink][data-ink]{color:inherit!important}
+}
+
+@media (orientation:portrait) and (min-width:701px){
+  .ds .d-cover h1{letter-spacing:0!important;margin-left:0!important;font-weight:700!important;font-stretch:125%!important;font-family:var(--tc-font)!important;line-height:1.1!important}
+}
+
+@media (orientation:portrait) and (min-width:701px){
+  .sheet .link{height:86px!important;min-height:86px!important;border-radius:0!important}
+}
+
+/* ===== 規範修訂：按鈕中文字重統一（ZevHeiTC-N 350／寬 110／字距 0／行高 auto）=====
+   字級不動；英文小字（.en）維持原規範；Logo、數字鍵盤（CC Sans）、開場大按鈕 .enter 不在此列。
+   :is() 內放一個不存在的 #id，讓這組規則的權重高過 [data-t] 自動字級。 */
+:is(.btn,.link,.chip,.tbtn,.skip,.b-more,.hd .nav button,.vpick button,#_tc_button_),
+:is(.btn,.link,.chip,.tbtn,.skip,.b-more,.hd .nav button,.vpick button,#_tc_button_) :not(.en):not(.en *){
+  font-family:var(--tc-font)!important;font-weight:var(--tc-button-weight)!important;font-stretch:var(--tc-button-stretch)!important;
+  letter-spacing:var(--tc-button-ls)!important;line-height:var(--tc-button-lh)!important}

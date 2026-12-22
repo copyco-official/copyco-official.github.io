@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>副本商行｜商行介紹動畫</title>
+<link rel="stylesheet" href="assets/figure3d.css">
+<style>
+@font-face{font-family:'COPY Zev Hei';src:url('assets/ZevHeiTC-VF.woff2') format('woff2');font-weight:250 700;font-stretch:100% 125%}
+@font-face{font-family:'Google Sans Flex';src:url('assets/GoogleSansFlex-wdth.woff2') format('woff2');font-weight:100 1000}
+:root{--g:#00D200;--k:#000;--d:#5A5A5A;--m:#AAAAAA;--w:#FFF}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+body{display:flex;align-items:center;justify-content:center}
+#stage{width:min(100vw,calc(100vh*1600/1225));aspect-ratio:1600/1225;position:relative}
+svg#v{position:absolute;inset:0;width:100%;height:100%;font-family:'COPY Zev Hei','Noto Sans TC',sans-serif} /* 動畫全部用宙黑體（中英文都是） */
+.zh{font-family:'COPY Zev Hei','Noto Sans TC',sans-serif}
+/* 共用動畫 */
+.fade{animation:fade .6s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+.fall{animation:fall 1.4s cubic-bezier(.5,0,.9,.6) infinite}
+@keyframes fall{0%{opacity:0;transform:translateY(-120px)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(330px)}}
+.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.scan{animation:scan 2.2s linear both}
+@keyframes scan{from{transform:translateY(-40px)}to{transform:translateY(1225px)}}
+.slideL{animation:slideL 1.2s .3s cubic-bezier(.6,0,.3,1) both}
+@keyframes slideL{to{transform:translateX(-330px)}}
+.slideR{animation:slideR 1.2s .3s cubic-bezier(.6,0,.3,1) both}
+@keyframes slideR{to{transform:translateX(330px)}}
+.green{animation:togreen .4s both}
+@keyframes togreen{from{fill:var(--d)}to{fill:var(--g)}}
+.stamp{transform-box:fill-box;transform-origin:center;animation:stamp .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
+.glow{animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.35}to{opacity:1}}
+#sub text{transition:opacity .3s}
+.fly{animation:fly 2.2s cubic-bezier(.5,0,.2,1) both}
+@keyframes fly{0%{opacity:0;transform:translate(var(--dx),var(--dy))}12%,35%{opacity:1;transform:translate(var(--dx),var(--dy))}100%{opacity:1;transform:none}}
+#f3l{position:absolute;left:0;right:0;top:8%;height:52%;pointer-events:none}
+#f3l .f3out{display:flex;justify-content:center;align-items:center;gap:4%;height:100%;animation:out .4s 6.3s forwards}
+#f3l .f3in{animation:fade .5s both}
+#f3l .f3{--size:var(--f3size,40vh)}
+#f3l .f3-r{animation:f3sway 3.6s ease-in-out infinite alternate}
+@keyframes f3sway{from{transform:rotateY(-28deg)}to{transform:rotateY(22deg)}}
+.flick{animation:flick 1s steps(1) both}
+@keyframes flick{0%{opacity:0}20%{opacity:1}28%{opacity:.15}36%{opacity:1}52%{opacity:.3}60%,100%{opacity:1}}
+.cur{animation:cur 1.4s 6.8s cubic-bezier(.3,.7,.2,1) both}
+@keyframes cur{from{transform:translate(420px,380px)}to{transform:translate(0,0)}}
+.clk{animation:clk .3s 8.5s both}
+@keyframes clk{50%{transform:scale(.82)}}
+.press{animation:press .35s 8.5s both}
+@keyframes press{50%{opacity:.55}}
+.ripple{opacity:0;transform-box:fill-box;transform-origin:center;animation:ripple .7s 8.55s ease-out both}
+@keyframes ripple{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(3)}}
+.tog{color:#FFF;animation:tog .6s 3s both}
+@keyframes tog{to{color:#00D200}}
+.out{animation:out .4s both}
+@keyframes out{to{opacity:0}}
+</style>
+</head>
+<body>
+<div id="stage">
+<svg id="v" viewBox="0 0 1600 1225" aria-label="副本商行 商行介紹動畫">
+  <defs>
+    <clipPath id="cut"><rect width="1600" height="910"/></clipPath>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#AAAAAA"/><stop offset="1" stop-color="#5A5A5A"/>
+    </linearGradient>
+    <linearGradient id="silverV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#AAAAAA"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1225" fill="#000"/>
+  <!-- 場景 -->
+  <g id="scene"></g>
+  <!-- 字幕 -->
+  <g id="sub">
+    <text id="zh" class="zh" x="800" y="1025" text-anchor="middle" font-size="40" style="font-stretch:110%" font-weight="600" fill="#FFF"></text>
+    <text id="en" x="800" y="1085" text-anchor="middle" font-size="22" style="font-stretch:120%" font-weight="500" letter-spacing="2" fill="#AAAAAA"></text>
+  </g>
+  <rect id="scanline" x="0" y="0" width="1600" height="6" fill="#00D200" opacity="0"/>
+</svg>
+<div id="f3l"></div>
+</div>
+<script src="assets/man.js"></script>
+<script src="assets/figure3d.js"></script>
+<script>{ const st = document.getElementById('stage'), fit = () => st.style.setProperty('--f3size', st.clientHeight * 0.3 + 'px'); fit(); addEventListener('resize', fit); }</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const man = (x, y, h, color = '#00D200', pose = 'stand', cls = '') =>
+  `<g class="${cls}" style="color:${color}" fill="currentColor">${Man.at(x, y, h, pose)}</g>`;
+const card = (x, y, w = 150, fig = '#00D200', extra = '') => {
+  const h = w * 1.45;
+  return `<g transform="translate(${x} ${y})" ${extra}>
+    <rect width="${w}" height="${h}" rx="${w * .06}" fill="url(#silverV)"/>
+    <rect x="${w * .38}" y="${w * .07}" width="${w * .24}" height="${w * .06}" rx="${w * .03}" fill="#000"/>
+    <rect x="${w * .12}" y="${w * .2}" width="${w * .76}" height="${h * .72}" rx="${w * .04}" fill="#000"/>
+    ${man(w * .36, w * .3, h * .6, fig)}
+  </g>`;
+};
+const sq = (x, y, s, fill = '#00D200', cls = '', style = '') => `<rect class="${cls}" style="${style}" x="${x}" y="${y}" width="${s}" height="${s}" fill="${fill}"/>`;
+// 錢符號方塊：$ 取自設計師的「財務紀錄」icon（像素 $，在 42.08 見方的格子裡）
+const DOLLAR = '<rect x="11.11" y="10.74" width="19.84" height="2.83"/><rect x="11.11" y="19.63" width="19.84" height="2.83"/><rect x="11.11" y="28.51" width="19.84" height="2.83"/><rect x="11.11" y="13.58" width="2.83" height="6.05"/><rect x="13.95" y="13.58" width="2.83" height="6.05"/><rect x="25.29" y="22.46" width="2.83" height="6.05"/><rect x="28.12" y="22.46" width="2.83" height="6.05"/><rect x="19.42" y="7.91" width="2.83" height="26.27"/>';
+const msq = (x, y, s, fill = '#00D200', cls = '', style = '') => `<g class="${cls}" style="${style}"><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${fill}"/><g transform="translate(${x} ${y}) scale(${(s / 42.08).toFixed(4)})" fill="#000">${DOLLAR}</g></g>`;
+const T = (x, y, s, txt, o = {}) => `<text x="${x}" y="${y}" font-size="${s}" fill="${o.fill || '#FFF'}" text-anchor="${o.anchor || 'middle'}" font-weight="${o.w || 500}" class="${o.cls || ''}" letter-spacing="${o.ls || 0}" style="${o.style || ''}">${txt}</text>`;
+
+/* 場景（2026.12.21 新腳本：招牌亮燈開場、單純講述；全長 27.8 秒） */
+const SCENES = [
+  { d: 2.7, zh: '歡迎光臨副本商行。', en: 'WELCOME TO Copy Co.',
+    // 開場：招牌亮燈（置中版中英標準字）
+    draw: () => `<g class="flick"><image href="media/brand/logo-center-w.svg" x="340" y="320" width="920" height="298"/></g>
+` },
+  { d: 3.5, zh: '沒想到吧？生活中每一筆數位足跡，都能商品化。', en: 'DIDN’T SEE IT COMING? EVERY DIGITAL FOOTPRINT IN YOUR LIFE CAN BE A PRODUCT.',
+    draw: () => {
+      const L = ['搜尋', '按讚', '刷卡', '定位', '外送', '追劇', '打卡', '轉帳', '睡眠', '聊天', '購物', '通勤'];
+      let dots = '';
+      L.forEach((t, i) => { const x = 280 + (i % 6) * 180, y = 300 + Math.floor(i / 6) * 260;
+        dots += `<g class="pop" style="animation-delay:${(i * 0.12).toFixed(2)}s">${msq(x, y, 80, i % 3 ? '#5A5A5A' : '#00D200')}${T(x + 40, y + 125, 28, t, { fill: '#AAAAAA', cls: 'zh' })}</g>`; });
+      return dots;
+    } },
+  { d: 4.5, zh: '您搜尋資料、按讚、打卡、訂外送……其實每一步都在透露您是誰。', en: 'YOU SEARCH, LIKE, CHECK IN, ORDER DELIVERY… EVERY STEP TELLS US WHO YOU ARE.',
+    draw: () => {
+      const A = [['搜尋資料', 'SEARCH'], ['按讚', 'LIKE'], ['打卡', 'CHECK IN'], ['訂外送', 'DELIVERY']];
+      return A.map(([z, e], i) => { const y = 170 + i * 175, d = (i * 0.55).toFixed(2), w = Math.max(z.length * 46, e.length * 16) + 64; // 方塊寬度貼合文字
+        return `<g class="rise" style="animation-delay:${d}s">
+          <rect x="200" y="${y}" width="${w}" height="120" fill="#00D200"/>
+          ${T(232, y + 64, 44, z, { anchor: 'start', fill: '#000', w: 700, cls: 'zh' })}${T(232, y + 100, 20, e, { anchor: 'start', fill: '#000', ls: 3 })}
+          <line x1="${200 + w}" y1="${y + 60}" x2="1000" y2="${430 + i * 30}" stroke="#00D200" stroke-width="4"/></g>`; }).join('') +
+        `<g class="tog">${man(1040, 200, 640, 'currentColor')}</g>`;
+    } },
+  { d: 3, zh: '人們產生的一筆數位足跡，就像是一個小點。', en: 'EVERY FOOTPRINT A PERSON LEAVES IS JUST A SMALL DOT.',
+    draw: () => `${sq(740, 380, 120, '#00D200', 'pop')}` }, // 只有一個點，不寫字
+  { d: 4.1, zh: '但當同一個人的多個點串成線，我們就知道他生活的輪廓與軌跡。', en: 'BUT LINK ONE PERSON’S DOTS INTO A LINE, AND WE SEE THE SHAPE AND PATH OF THEIR LIFE.',
+    draw: () => {
+      const TM = ['07:40', '08:05', '09:12', '10:30', '12:18', '13:05', '15:47', '17:20', '18:30', '20:14', '22:56', '00:12'];
+      const row = TM.map((tm, i) => { const x = 230 + i * 100, d = (i * 0.1).toFixed(2);
+        return `<g class="pop" style="animation-delay:${d}s">${sq(x, 640, 50, '#00D200')}${T(x + 25, 735, 20, tm, { fill: '#AAAAAA', ls: 1 })}</g>`; }).join('');
+      return `<line x1="200" y1="665" x2="1400" y2="665" stroke="#5A5A5A" stroke-width="3" class="fade" style="animation-delay:1.2s"/>${row}` +
+        `<g class="fade" style="animation-delay:1.9s">${man(735, 240, 340, '#FFFFFF')}</g>`;
+    } },
+  { d: 10, zh: '每一筆數位足跡勾勒出人物樣貌，', en: 'EVERY FOOTPRINT SKETCHES OUT A PERSON,',
+    // 「人物副本」：六位商品的透明立體壓克力人偶（figure3d，與商品頁同一套）
+    html: () => `<div class="f3out">${['CC-A001', 'CC-A002', 'CC-A003', 'CC-A004', 'CC-A005', 'CC-A006'].map((id, k) => `<div class="f3in" style="animation-delay:${(3.8 + k * 0.17).toFixed(2)}s">${(window.CCFigure || {})[id] || ''}</div>`).join('')}</div>`,
+    subs: [[3.4, '副本商行將其分類、加工製成「人物副本」。', 'Copy Co. SORTS AND PROCESSES IT INTO A “PERSON COPY.”'], [6.4, '現在，開始盡情挑選吧！', 'NOW, GO AHEAD AND PICK WHATEVER YOU LIKE!']],
+    draw: () => {
+      // 一格一筆足跡：綠色小方塊先散落整個畫面，再聚攏拼成主視覺小人（專題_主視覺 的人形）。
+      // 每個部位各自切格子，部位之間的縫隙（頭與身、手與身、兩腳之間）完整保留；手臂外側上角是原本的圓角。
+      const PARTS = [[30.07, 0, 19.73, 24.52], [21.13, 29.31, 37.58, 69.36], [0, 29.31, 16.1, 69.36, 'L'], [63.75, 29.31, 16.1, 69.36, 'R'], [21.13, 103.94, 16.28, 64.64], [42.44, 103.94, 16.28, 64.64]];
+      const K = 3.1, X0 = 800 - 79.85 * K / 2, Y0 = 140, GAP = 0.9, TARGET = 8;
+      const rnd = (i, s) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
+      let cells = '', i = 0;
+      PARTS.forEach(([px, py, pw, ph, corner]) => {
+        const cols = Math.max(2, Math.round(pw / TARGET)), rows = Math.max(2, Math.round(ph / TARGET)), cw = pw / cols, ch = ph / rows;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
+          const x = X0 + (px + c * cw) * K, y = Y0 + (py + r * ch) * K, w = (cw - (c < cols - 1 ? GAP : 0)) * K, h = (ch - (r < rows - 1 ? GAP : 0)) * K;
+          const rad = 16.1 * K; // 手臂外側上角的圓角（原圖半徑 16.1）
+          const round = r === 0 && ((corner === 'L' && c === 0) || (corner === 'R' && c === cols - 1));
+          const clip = round ? (corner === 'L' ? `clip-path="inset(0 round ${rad}px 0 0 0)"` : `clip-path="inset(0 round 0 ${rad}px 0 0)"`) : '';
+          const f = rnd(i, 1);
+          cells += `<rect class="fly" ${clip} style="--dx:${(120 + f * 1360 - x).toFixed(0)}px;--dy:${(60 + rnd(i, 2) * 800 - y).toFixed(0)}px;animation-delay:${(rnd(i, 3) * 0.25).toFixed(2)}s" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#00D200"/>`;
+        }
+      });
+      return `<g class="out" style="animation-delay:3.5s">${cells}</g>
+        <g class="fade" style="animation-delay:6.5s">
+          <g class="press"><rect x="500" y="320" width="600" height="150" fill="#000" stroke="#00D200" stroke-width="5"/>${T(800, 400, 54, '開始購物', { fill: '#00D200', w: 700, cls: 'zh' })}${T(800, 445, 22, 'START SHOPPING', { fill: '#00D200', ls: 6 })}</g>
+          <circle class="ripple" cx="830" cy="420" r="40" fill="none" stroke="#00D200" stroke-width="4"/>
+          <g class="cur"><g transform="translate(830 420)"><g class="clk"><path d="M0 0V64L17 49L28 74L40 69L29 45H52Z" fill="#00D200" stroke="#000" stroke-width="3" stroke-linejoin="round"/></g></g></g>
+        </g>`;
+    } },
+];
+
+let i = -1, timer;
+function next() {
+  if (i === SCENES.length - 1) try { parent.postMessage({ ccIntroDone: true }, '*'); } catch (e) {} // 播完通知展場主畫面往下走
+  i = (i + 1) % SCENES.length;
+  const sc = SCENES[i];
+  if (i !== 0) $('scanline').style.opacity = 0;
+  (window._subT || []).forEach(clearTimeout); window._subT = [];
+  $('scene').innerHTML = sc.draw();
+  $('f3l').innerHTML = sc.html ? sc.html() : '';
+  const zh = $('zh'), en = $('en');
+  zh.style.opacity = en.style.opacity = 0;
+  const setSub = (a, b) => { zh.style.opacity = en.style.opacity = 0; setTimeout(() => { zh.textContent = a; en.textContent = b; zh.style.opacity = en.style.opacity = 1; }, 200); };
+  (sc.subs || []).forEach(([t, a, b]) => window._subT.push(setTimeout(() => setSub(a, b), t * 1000)));
+  setTimeout(() => { zh.textContent = sc.zh; en.textContent = sc.en; zh.style.opacity = en.style.opacity = 1; }, 250);
+  if (sc.after) sc.after();
+  timer = setTimeout(next, sc.d * 1000);
+}
+document.fonts.ready.then(next);
+// 點一下重新播放
+addEventListener('click', () => { clearTimeout(timer); i = -1; next(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>副本商行 Copy Co.</title>
+<meta name="claude:search" content="副本商行 Copy Co. 展場購物網站，32 吋直式螢幕版。觀眾選生活習慣、掃描人物商品、面對限時優惠並以 NT$0 結帳，最後看見自己的操作足跡與條款畫記。黑底、細線與大量留白，方塊拼成的螢光綠小人貫穿全程；手機開啟時自動換成手機版面；瀏覽器內模擬後端的可點擊原型。">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+.fit{position:absolute;left:50%;top:50%;transform-origin:0 0;box-shadow:0 0 0 1px #2a2a2a}
+.fit.phone{position:fixed;inset:0;left:0;top:0;width:100%!important;height:100%!important;transform:none!important;box-shadow:none}
+.fit iframe{width:100%;height:100%;border:0;display:block;background:#000}
+</style></head><body>
+<div class="fit" id="fit"><iframe data-src="kiosk.html?sim=1" title="副本商行"></iframe></div>
+<script src="assets/site-config.js"></script>
+<script>if (/resetcount/.test(location.search)) try { localStorage.removeItem("cc.counter"); } catch {}</script>
+<script src="backend.js"></script>
+<script>
+{
+  // 展場螢幕：32 吋直式 9:16（1080×1920）。整個畫面等比縮放置中，比例與現場一致。
+  // 網址加 ?landscape 可檢視橫式版面（1920×1080）。
+  const f = document.getElementById('fit');
+  const [W, H] = /landscape/.test(location.search) ? [1920, 1080] : [1080, 1920];
+  f.style.width = W + 'px'; f.style.height = H + 'px';
+  // 手機：不縮放，直接用手機版面
+  const vw = () => document.documentElement.clientWidth;
+  const isPhone = () => Math.min(vw(), screen.width) <= 480 || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 500);
+  const fit = () => {
+    f.classList.toggle('phone', isPhone());
+    const s = Math.min(innerWidth / W, innerHeight / H);
+    f.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  };
+  addEventListener('resize', fit); fit();
+  // 等 backend.js 載入完才開啟展場頁，避免第一次載入時空白
+  const fr = f.querySelector('iframe'); fr.src = fr.dataset.src;
+}
+</script>
+<script>
+// 條碼槍的按鍵如果落在外層（焦點不在主畫面），轉給主畫面
+addEventListener('keydown', (e) => {
+  const f = document.querySelector('iframe'); if (!f || !f.contentWindow) return;
+  if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Tab') { f.contentWindow.postMessage({ ccKey: e.key }, '*'); if (e.key === 'Tab') e.preventDefault(); }
+});
+</script>
+</body></html>

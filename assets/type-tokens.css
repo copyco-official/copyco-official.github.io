@@ -1,0 +1,83 @@
+/* 副本商行 Copy Co.｜網頁字體使用規範 V1.0（2026.12.19 確認）— 全站字體 Design Tokens
+   這支檔案是所有「規範有定義」的字體樣式的唯一來源；要改字級／粗細／字寬，只改這裡。
+   規範沒涵蓋的樣式（導覽、按鈕、小籤、14／12／20 的英文輔助字…）不在這裡，維持原狀。
+
+   英文 Google Sans Flex（純英文／數字／標點的文字塊）
+     en-h1 大標 64／700／寬140／字距 5%／行高 90px    en-h2 中標 48／700／寬140／5%／行高 80px
+     en-h3 小標 36／400／寬120／0／auto               en-body 內文 24／200／寬120／0／auto
+     en-translation 內文翻譯 16／200／寬120／0／auto（只用在「中文內文」旁的對照英文）
+   中文 宙黑體 ZevHeiTC-N（含中文的文字塊，整塊都用宙黑體，字距一律 0、行高 auto）
+     tc-h1 大標 64／700／寬125   tc-h2 中標 48／700／寬125
+     tc-h3 小標 36／350／寬110   tc-body 內文 24／250／寬110
+   字寬一律走字體本身的 wdth 軸（font-stretch），不使用 transform:scaleX()。
+   宙黑體另有「ideospace(IDSP)」軸；Figma 的樣式名稱是 …C90 A10（A10＝IDSP 10），
+   網站用的 woff2 已把 IDSP 固定在 10，字寬才會和 Figma 量到的一致。 */
+
+:root{
+  --en-wd-hi:140%;--en-wd:120%;
+  --tc-font:"COPY Zev Hei","Noto Sans TC",sans-serif;
+  --en-font:"Google Sans Flex","COPY Zev Hei",sans-serif;
+
+  --en-h1-size:64px;--en-h1-weight:700;--en-h1-stretch:140%;--en-h1-ls:.05em;--en-h1-lh:90px;
+  --en-h2-size:48px;--en-h2-weight:700;--en-h2-stretch:140%;--en-h2-ls:.05em;--en-h2-lh:80px;
+  --en-h3-size:36px;--en-h3-weight:400;--en-h3-stretch:120%;--en-h3-ls:0;--en-h3-lh:normal;
+  --en-body-size:24px;--en-body-weight:200;--en-body-stretch:120%;--en-body-ls:0;--en-body-lh:normal;
+  --en-translation-size:16px;--en-translation-weight:200;--en-translation-stretch:120%;--en-translation-ls:0;--en-translation-lh:normal;
+
+  --tc-h1-size:64px;--tc-h1-weight:700;--tc-h1-stretch:125%;--tc-h1-ls:0;--tc-h1-lh:normal;
+  --tc-h2-size:48px;--tc-h2-weight:700;--tc-h2-stretch:125%;--tc-h2-ls:0;--tc-h2-lh:normal;
+  --tc-h3-size:36px;--tc-h3-weight:350;--tc-h3-stretch:110%;--tc-h3-ls:0;--tc-h3-lh:normal;
+  --tc-body-size:24px;--tc-body-weight:250;--tc-body-stretch:110%;--tc-body-ls:0;--tc-body-lh:normal;
+  /* 按鈕中文（規範修訂）：字級沿用各按鈕原設定，只統一字重／字寬 */
+  --tc-button-weight:350;--tc-button-stretch:110%;--tc-button-ls:0;--tc-button-lh:normal;
+}
+
+/* 單一類別就能套用（HTML 可直接寫 class="tc-h1"），與標籤無關 */
+.en-h1,.en-h2,.en-h3,.en-body,.en-translation{font-family:var(--en-font)}
+.tc-h1,.tc-h2,.tc-h3,.tc-body{font-family:var(--tc-font)}
+.en-h1{font-size:var(--en-h1-size);font-weight:var(--en-h1-weight);font-stretch:var(--en-h1-stretch);letter-spacing:var(--en-h1-ls);line-height:var(--en-h1-lh)}
+.en-h2{font-size:var(--en-h2-size);font-weight:var(--en-h2-weight);font-stretch:var(--en-h2-stretch);letter-spacing:var(--en-h2-ls);line-height:var(--en-h2-lh)}
+.en-h3{font-size:var(--en-h3-size);font-weight:var(--en-h3-weight);font-stretch:var(--en-h3-stretch);letter-spacing:var(--en-h3-ls);line-height:var(--en-h3-lh)}
+.en-body{font-size:var(--en-body-size);font-weight:var(--en-body-weight);font-stretch:var(--en-body-stretch);letter-spacing:var(--en-body-ls);line-height:var(--en-body-lh)}
+.en-translation{font-size:var(--en-translation-size);font-weight:var(--en-translation-weight);font-stretch:var(--en-translation-stretch);letter-spacing:var(--en-translation-ls);line-height:var(--en-translation-lh)}
+.tc-h1{font-size:var(--tc-h1-size);font-weight:var(--tc-h1-weight);font-stretch:var(--tc-h1-stretch);letter-spacing:var(--tc-h1-ls);line-height:var(--tc-h1-lh)}
+.tc-h2{font-size:var(--tc-h2-size);font-weight:var(--tc-h2-weight);font-stretch:var(--tc-h2-stretch);letter-spacing:var(--tc-h2-ls);line-height:var(--tc-h2-lh)}
+.tc-h3{font-size:var(--tc-h3-size);font-weight:var(--tc-h3-weight);font-stretch:var(--tc-h3-stretch);letter-spacing:var(--tc-h3-ls);line-height:var(--tc-h3-lh)}
+.tc-body{font-size:var(--tc-body-size);font-weight:var(--tc-body-weight);font-stretch:var(--tc-body-stretch);letter-spacing:var(--tc-body-ls);line-height:var(--tc-body-lh)}
+
+/* ---------- 套用到現有頁面（展場 1080×1920 直式；規範未定義響應式，其他尺寸維持原狀） ---------- */
+@media (orientation:portrait) and (min-width:701px){
+  /* tc-h1 中文大標 */
+  .p-head h1,.lk h1,.brandpage .v1{font-family:var(--tc-font);font-size:var(--tc-h1-size);font-weight:var(--tc-h1-weight)!important;font-stretch:var(--tc-h1-stretch);letter-spacing:var(--tc-h1-ls);line-height:var(--tc-h1-lh)}
+  /* tc-h2 中文中標（「開始購物」另有字距 15%，屬規範外，維持原狀） */
+  .b-hero .b-ht p,.b-svcs b,.enter,.b-story .b-body p:first-child{font-family:var(--tc-font);font-size:var(--tc-h2-size);font-weight:var(--tc-h2-weight)!important;font-stretch:var(--tc-h2-stretch);line-height:var(--tc-h2-lh)}
+  .b-hero .b-ht p,.b-svcs b,.b-story .b-body p:first-child{letter-spacing:var(--tc-h2-ls)}
+  /* tc-h3 中文小標 */
+  .brandpage h2,.b-store b,.b-store .kv b{font-family:var(--tc-font);font-size:var(--tc-h3-size);font-weight:var(--tc-h3-weight)!important;font-stretch:var(--tc-h3-stretch);letter-spacing:var(--tc-h3-ls);line-height:var(--tc-h3-lh)}
+  /* tc-body 中文內文 */
+  .b-story .b-body p+p,.b-vision .v2,.b-svcs p,.p-lead,.p-flow p,.b-store span,.lead,.p-head p{font-family:var(--tc-font);font-size:var(--tc-body-size);font-weight:var(--tc-body-weight)!important;font-stretch:var(--tc-body-stretch);letter-spacing:var(--tc-body-ls);line-height:var(--tc-body-lh)}
+
+  /* en-h1 */
+  .brandpage h1,.b-date{font-family:var(--en-font);font-size:var(--en-h1-size);font-weight:var(--en-h1-weight)!important;font-stretch:var(--en-h1-stretch);letter-spacing:var(--en-h1-ls);line-height:var(--en-h1-lh)}
+  /* en-h3 英文小標：大標／中標下方的英文 */
+  .b-hero .b-ht p .en,.brandpage .v1 .en,.b-svcs b .en,.b-story .b-body p:first-child .en,.h1 .en,.prompt .en,.q .en,.lk h1 .en,.p-head h1 .en{font-size:var(--en-h3-size);font-weight:var(--en-h3-weight);font-stretch:var(--en-h3-stretch);letter-spacing:var(--en-h3-ls);line-height:var(--en-h3-lh)}
+  /* en-translation 內文翻譯：中文內文旁的對照英文 */
+  .b-story .b-body p+p .en,.b-vision .v2 .en,.b-svcs p .en,.p-lead .en,.p-flow p .en,.lead .en,.p-head p .en,.b-store span .en,.pls-t em .en,.notice-list .en,.b-bulk .en,.b-note .en{font-size:var(--en-translation-size);font-weight:var(--en-translation-weight);font-stretch:var(--en-translation-stretch);letter-spacing:var(--en-translation-ls);line-height:var(--en-translation-lh)}
+}
+
+/* ---------- 商品選購流程（開場動畫、須知、挑習慣、推薦、人物頁、折扣）套用 ----------
+   依角色對應到規範的四個層級：畫面大標→大標、動畫／彈窗標題→中標、區塊小標→小標、其餘說明／資料→內文。
+   導覽、按鈕、小籤、數字鍵盤、倒數大數字、價格數字等規範沒涵蓋的，不在這裡。 */
+@media (orientation:portrait) and (min-width:701px){
+  body .h1,body .pdp .name,body .closing,body .reveal .prompt{font-size:var(--tc-h1-size)!important;line-height:var(--tc-h1-lh)!important}
+  .film-s .ln,.pout .prompt,.sheet h2,.learn .q,.learn .q2,.learn .lbl{font-size:var(--tc-h2-size)!important;line-height:var(--tc-h2-lh)!important}
+  body .terms h2,body .nm,body .reco .nm,body .item .nm,body .tz-l,body .spec h3,body .clause h3{font-size:var(--tc-h3-size)!important;line-height:var(--tc-h3-lh)!important}
+  .kv span,.kv b,.tz dt,.tz dd,.comp b,.lead,.terms p,.clause p,.sum,.muted,.reco .lbl,.series,.sheet .body,.cond,.spec dd,.spec dt,.specs dd,.specs dt,.ing2,.count,.agree span,.spec li,.ing2 li,.slogan{font-size:var(--tc-body-size)!important;line-height:var(--tc-body-lh)!important}
+
+  /* 英文：標題下方 → en-h3；開場動畫的英文句 → en-body；說明文字旁的對照英文 → en-translation */
+  .h1 .en,.pdp .name .en,.closing .en,.reveal .prompt .en,.pout .prompt .en,.sheet h2 .en,.learn .q .en,.learn .q2 .en,.learn .lbl .en{font-size:var(--en-h3-size)!important;line-height:var(--en-h3-lh)!important}
+  .spec h3 em{font-size:var(--en-h3-size)!important;line-height:var(--en-h3-lh)!important}
+  .ing2 li em,.kv span .en,.tz dt .en,.comp em,.kv b .en{font-size:var(--en-translation-size)!important;line-height:var(--en-translation-lh)!important}
+  .film-s .ln .en{font-size:var(--en-body-size)!important;line-height:var(--en-body-lh)!important}
+  .lead .en,.terms p .en,.clause p .en,.sum .en,.muted .en,.reco .lbl .en,.series .en,.sheet .body .en,.cond .en,.spec dd .en,.spec dt .en,.specs dd .en,.specs dt .en,.count .en,.agree .en,.spec li .en,.slogan .en{font-size:var(--en-translation-size)!important;line-height:var(--en-translation-lh)!important}
+}

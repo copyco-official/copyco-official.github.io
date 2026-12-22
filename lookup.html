@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>副本查詢｜副本商行 Copy Co.</title><meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="assets/kiosk.css"><link rel="stylesheet" href="assets/kiosk-v2.css"><link rel="stylesheet" href="assets/kiosk-v3.css"><link rel="stylesheet" href="assets/dossier.css"><link rel="stylesheet" href="assets/figure3d.css">
+<style>
+html,body{height:auto;min-height:100%}body{overflow:auto;background:#000;color:#fff;user-select:text}
+.lk{max-width:640px;margin:0 auto;padding:28px 24px 48px;min-height:100vh;display:flex;flex-direction:column}
+.lk .logo{height:46px;align-self:flex-start}.lk .man{height:200px;width:auto;color:#00D200;margin:auto auto 0}
+.lk h1{font-size:28px;font-weight:350;margin:40px 0 20px}
+.lk .pid{display:flex;align-items:center;border:1px solid #5A5A5A}.lk .pid:focus-within{outline:2px solid #00D200}.lk .pid span{font:350 44px var(--sans);letter-spacing:.1em;color:#AAAAAA;padding-left:20px}.lk .pid input{border:0!important;outline:0!important;text-align:left!important;flex:1;min-width:0}.lk .hint{color:#AAAAAA!important;font-size:13px!important;margin:0 0 auto!important}.lk input{width:100%;height:84px;background:none;border:1px solid #5A5A5A;color:#fff;font:350 44px var(--sans);text-align:center;letter-spacing:.2em;border-radius:0}
+.lk input:focus{outline:2px solid #00D200}.lk .btn{width:100%;margin-top:12px}.lk p{min-height:1.6em;margin:14px 0 auto;color:#00D200;font-size:15px}
+.fullcopy{width:100%;display:block;border:0;background:#000}
+</style></head>
+<body data-field="k">
+<!-- 手機查詢頁：輸入人物編號（例 001 或 CC-A001）即可看該人物完整資料，回家也能繼續看。掃收據 QR 進來（網址帶 ?p=商品編號）會先填好編號。不需要後端 -->
+<main class="lk" id="lk"><img class="logo" src="media/brand/logo-g.svg" alt="副本商行"><span id="m"></span>
+<h1>請輸入人物編號<small class="en" lang="en">Enter the product ID</small></h1>
+<form id="f"><div class="pid"><span>CC-A</span><input id="serial" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="人物編號" placeholder="001"></div><button class="btn" type="submit">查看完整資料<small class="en" lang="en">View full file</small></button></form>
+<p id="msg" role="alert"></p>
+<p class="hint">編號印在收據與背卡上，例：CC-A001<small class="en" lang="en">Printed on your receipt and back card, e.g. CC-A001</small></p></main>
+<script src="assets/common.js"></script><script src="assets/brandinfo.js"></script><script src="assets/man.js"></script><script src="assets/figure3d.js"></script><script src="assets/teaser.js"></script><script src="assets/dossier-data.js"></script><script src="assets/dossier.js"></script>
+<script>
+m.outerHTML = Man.svg('stand');
+const qp = (new URLSearchParams(location.search).get('p') || '').toUpperCase();
+const num = (v) => { const d = String(v).toUpperCase().replace(/^CC-?A?/, '').replace(/\D/g, ''); return d ? 'CC-A' + d.padStart(3, '0').slice(-3) : ''; };
+if (CCDossier.has(qp)) serial.value = qp.slice(-3);
+serial.oninput = () => { serial.value = serial.value.replace(/\D/g, '').slice(0, 3); msg.textContent = ''; };
+f.onsubmit = (e) => {
+  e.preventDefault();
+  const pid = num(serial.value);
+  if (!pid || !CCDossier.has(pid)) { msg.innerHTML = '查無此人物編號，請確認收據上的編號<small class="en" lang="en" style="display:block">No copy found with this ID</small>'; return; }
+  document.body.innerHTML = '<div class="dsw" id="ds" style="--pad:0px"></div>';
+  CCDossier.mount(document.getElementById('ds'), pid);
+  try { history.replaceState(null, '', '?p=' + pid); } catch {}
+  scrollTo(0, 0);
+};
+</script></body></html>

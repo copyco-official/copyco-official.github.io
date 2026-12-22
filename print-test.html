@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="utf-8"><title>收據列印設定</title></head>
+<body style="font:16px sans-serif;padding:24px">
+
+<script src="assets/site-config.js"></script><script src="assets/dossier-data.js"></script><script src="assets/receipt.js"></script>
+<script>
+// 第一次設定用：跳出列印視窗，讓工作人員選好收據機、邊界「無」、取消「頁首和頁尾」。Chrome 會記住，之後展場列印就照這個設定。
+const html = CCReceipt.html({ completedAt: Date.now(), customerNumber: 1, price: { list: 199, paid: 0 }, productId: "CC-A003", qrSvg: '', name: 'TEST' }, { paperMm: (window.CC_SITE && CC_SITE.paperMm) || 58 });
+document.open(); document.write(html); document.close();
+addEventListener('load', () => setTimeout(() => print(), 800));
+</script></body></html>
