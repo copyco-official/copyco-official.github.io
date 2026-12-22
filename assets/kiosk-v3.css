@@ -586,3 +586,10 @@ html body .spec h3+.comp{margin-top:44px!important}
 @keyframes fxRamp{0%{transform:translate(-5px,2.6px);opacity:0}20%{opacity:1}75%{transform:translate(9px,-2.4px);opacity:1}100%{transform:translate(12px,-2.8px);opacity:0}}
 /* v47 品牌故事重點句：綠色＋粗 */
 html body .b-story .b-body p.b-key{font-weight:700!important}
+/* v53 裝訂建檔：壓頭下壓 */
+.fx-stamp{animation:fxStamp 2.2s cubic-bezier(.7,0,.3,1) infinite}
+@keyframes fxStamp{0%,15%,100%{transform:translateY(0)}38%,52%{transform:translateY(5.5px)}75%{transform:translateY(0)}}
+.fx-squash{transform-origin:50% 100%;animation:fxSquash 2.2s cubic-bezier(.7,0,.3,1) infinite}
+@keyframes fxSquash{0%,30%,62%,100%{transform:scale(1,1)}38%,52%{transform:scale(1.08,.72)}}
+.fx-thud{transform-origin:50% 100%;animation:fxThud 2.2s ease-out infinite}
+@keyframes fxThud{0%,36%,48%,100%{transform:translateY(0)}40%{transform:translateY(1.2px)}}

@@ -101,7 +101,11 @@ window.Factory = (() => {
     wrap([at(47), at(48), at(49)], 'fx-press');
     tag(at(127), 'fx-bob');
 
-    // 5 裝訂建檔：捲紙軸轉動、機台燈號
+    // 5 裝訂建檔：壓頭往下，把人壓進盒子（人被壓扁一下），再抬起
+    wrap([at(208), at(174)], 'fx-stamp'); // 綠色壓座不動，灰色壓頭往下
+    tag(at(176), 'fx-squash');
+    tag(at(157), 'fx-thud');
+    // 捲紙軸轉動、機台燈號
     [...at(209).children].slice(1).forEach((c) => tag(c, 'fx-spin', 'transform-box:view-box;transform-origin:203.8px 369px'));
     tag(at(159), 'fx-led'); tag(at(158), 'fx-led', 'animation-delay:.4s');
 
