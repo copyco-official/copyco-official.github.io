@@ -407,5 +407,3 @@ html body .bye .mark{line-height:1.38!important}
 @media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:24vh!important}html body .enter{margin-top:150px!important}}
 /* v101 開場直式：整組再往下一點點 */
 @media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:16vh!important}}
-/* v103 開場直式：整組再往上 */
-@media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:28vh!important}}
