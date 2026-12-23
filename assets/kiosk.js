@@ -447,11 +447,9 @@
       st.alarmKey = akey;
       const L = $('.learn', sc); L.classList.add('alarmed');
       const tri = '<svg viewBox="727.6 276.3 9.2 8.3" aria-hidden="true"><path fill="currentColor" d="M731.5,276.86l-3.68,6.37c-.32.55.08,1.24.72,1.24h7.36c.64,0,1.030-.69.72-1.24l-3.69-6.37C732.61,276.3,731.82,276.3,731.5,276.86Z"/><rect fill="#000" x="731.81" y="278.62" width=".61" height="3.41"/><rect fill="#000" x="731.81" y="282.8" width=".61" height=".61"/></svg>';
-      // 警示膠帶：設計師的小人膠帶（CSS 以單一小人單元無縫重複）
-      const tape = '';
       const al = document.createElement('div');
       al.className = 'alarm'; al.setAttribute('aria-hidden', 'true');
-      al.innerHTML = `<div class="al-flash"></div><div class="al-tape t1"><div>${tape}${tape}</div></div><div class="al-tape t2"><div>${tape}${tape}</div></div><div class="al-in">${tri}<b>警告</b><em>WARNING</em></div>`;
+      al.innerHTML = `<div class="al-flash"></div><div class="al-in">${tri}</div>`;
       document.body.append(al);
       setTimeout(() => al.remove(), reduce ? 600 : 2100);
     }
