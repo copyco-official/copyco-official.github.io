@@ -26,3 +26,4 @@
 .f3 .f3-w::before{content:"";position:absolute;inset:0;background:var(--c);-webkit-mask:linear-gradient(transparent 4%,rgba(0,0,0,.82) 5%,rgba(0,0,0,.6) 52%,rgba(0,0,0,.12) 56%,rgba(0,0,0,.28) 84%,transparent);mask:linear-gradient(transparent 4%,rgba(0,0,0,.82) 5%,rgba(0,0,0,.6) 52%,rgba(0,0,0,.12) 56%,rgba(0,0,0,.28) 84%,transparent)}
 .f3-s{position:absolute;left:-12%;right:-12%;bottom:-5%;height:10%;background:radial-gradient(closest-side,rgba(255,255,255,.2),transparent);pointer-events:none;z-index:-1}
 @media (prefers-reduced-motion:reduce){.f3-r,.f3 .f3-ft::after,.f3 .f3-bk::after{animation:none}.f3-r{transform:rotateY(-30deg)}}
+.f3.hold .f3-r,.f3.hold .f3-ft::after,.f3.hold .f3-bk::after{animation-play-state:paused}

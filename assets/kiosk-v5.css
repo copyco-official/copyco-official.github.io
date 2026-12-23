@@ -1,0 +1,244 @@
+/* 副本商行 v92｜最後載入（在 kiosk-fit.css 之後）
+   開場綠燈、影片置中、按鈕跟著內容、交易須知一次一條、生活習慣、掃描不跳動、
+   優惠窗、結帳收據、交易完成、捫心自問、人物頁、全站不頻閃與換行統一 */
+
+/* ---------- 全站：換行規則統一、文字不頻閃 ---------- */
+html body{line-break:strict;word-break:normal;overflow-wrap:break-word}
+html body :is(h1,h2,h3,p,li,dd,dt,small,.lead,.q,.s,.prompt,.slogan,.mark){text-wrap:pretty}
+html body :is(.film-s .ln,.h1,.lead,.learn .q,.reveal .prompt,.pout .prompt,.sheet h2,.sheet .body,.bye .slogan){word-break:normal;overflow-wrap:break-word}
+html body .nb{white-space:nowrap}
+/* 數字用等寬，跳動時旁邊的字不會左右晃 */
+html body #fpBar b,html body #fpBar em,html body .ds .dm b,html body .cd,html body #secs{font-variant-numeric:tabular-nums}
+html body #fpBar em{min-width:4.2ch;text-align:right}
+html body #fpBar i,html body .fp-count i,html body .ds .caret{animation:none!important}
+
+/* ---------- 1 開場：人物慢慢滑、不閃；「開始購物」往上、不規則綠燈閃 ---------- */
+html body .lane{animation-duration:6.5s}
+html body .idle{justify-content:center;padding-bottom:9vh}
+@media (orientation:portrait) and (min-width:701px){html body .enter{margin-top:28px}}
+@media (orientation:landscape) and (min-height:501px){html body .idle{padding-bottom:6vh}html body .enter{margin-top:8px}}
+/* 一個字一個節奏，像接觸不良的綠色燈管；每秒閃動不超過 3 次 */
+html body .enter i,html body .idle .enter i{animation:ccNeon var(--fd,4.6s) linear var(--fo,0s) infinite!important;color:#fff}
+html body .idle.near .enter i{animation:ccNeonOn .8s linear both!important}
+@keyframes ccNeon{
+  0%,9%{color:#fff;text-shadow:none}
+  10%,14%{color:#00D200;text-shadow:0 0 .1em #00D200,0 0 .45em #00D200}
+  15%,33%{color:#fff;text-shadow:none}
+  34%,36%{color:#00D200;text-shadow:0 0 .1em #00D200,0 0 .5em #00D200}
+  37%,41%{color:#2a2a2a;text-shadow:none}
+  42%,58%{color:#00D200;text-shadow:0 0 .08em #00D200,0 0 .4em #00D200,0 0 1em #00D200}
+  59%,100%{color:#fff;text-shadow:none}}
+@keyframes ccNeonOn{0%{color:#fff}30%{color:#00D200;text-shadow:0 0 .1em #00D200,0 0 .5em #00D200}45%{color:#2a2a2a;text-shadow:none}100%{color:#00D200;text-shadow:0 0 .08em #00D200,0 0 .4em #00D200,0 0 1.1em #00D200}}
+@media (prefers-reduced-motion:reduce){html body .enter i{animation:none!important}}
+
+/* ---------- 2 品牌影片：置中、往上 ---------- */
+html body .film-s.film-c{padding:0 0 10vh!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
+html body .film-s.film-c .intro-f,html body .film-s.film-c .film{width:100%;flex:1 1 auto;min-height:0;margin:0 auto}
+html body .film-s.film-c .skip{position:absolute;right:var(--pad,72px);bottom:4vh}
+
+/* ---------- 3 按鈕跟著內容：不壓到底，也不貼著上面 ---------- */
+html body .narrow,html body .narrow[style]{flex:none!important}
+html body .narrow > .btn:last-child,html body .narrow > .stack:last-child,html body .done-go{margin-top:clamp(56px,5vh,96px)!important}
+html body .bar{position:static;margin-top:clamp(40px,4vh,72px);padding:0;background:none}
+html body .learn{grid-template-rows:auto auto;align-content:start;padding-top:clamp(40px,6vh,120px)}
+html body .learn .slide{align-self:start}
+html body .learn > .nav{position:static;background:none;padding:0;margin-top:clamp(56px,5vh,96px)}
+@media (orientation:portrait) and (min-width:701px){html body .learn .stop-man{height:300px;margin:0 0 72px}}
+
+/* ---------- 4 交易須知：一次只出現一條 ---------- */
+html body .doc.one{--dh:clamp(300px,34vh,720px);box-sizing:border-box;scroll-snap-type:y mandatory;overscroll-behavior:contain;height:var(--dh)!important;max-height:none!important;flex:none!important;padding-top:0!important;padding-bottom:0!important}
+html body .doc.one .terms{margin:0;padding:0}
+html body .doc.one .tintro,html body .doc.one .clause{box-sizing:border-box;min-height:var(--dh);scroll-snap-align:start;scroll-snap-stop:always;margin:0!important;padding-top:28px;padding-bottom:28px}
+html body .doc.one .clause + .clause{border-top:0}
+html body .cl-n{margin:14px 0 0;text-align:right;color:#AAAAAA;font-family:var(--en-font);font-stretch:120%;font-size:22px;font-variant-numeric:tabular-nums}
+@media (orientation:landscape) and (min-height:501px){html body .doc.one{--dh:clamp(240px,30vh,420px)}html body .cl-n{font-size:18px}}
+@media (max-width:700px),(max-height:500px){html body .doc.one{--dh:44vh}html body .cl-n{font-size:12px;margin-top:8px}}
+html body .wrap:has(#chk){height:auto!important}
+
+/* ---------- 5 生活習慣：沒有進度條與分類，框高一點、間距鬆一點、字不閃 ---------- */
+html body .copy-meter,html body .tag-groups{display:none!important}
+html body .tag-top .cm-n{margin:10px 0 0;color:#AAAAAA;font-size:24px;line-height:1.5;font-weight:350;font-stretch:110%}
+html body .tag-top .cm-n .en{display:block;font-size:16px;margin-top:2px}
+html body .tag-top .cm-n.cm-ok{color:#00D200}
+html body .chip,html body .chips.many .chip{transition:none!important;animation:none!important}
+@media (min-width:701px) and (min-height:501px){
+  html body .wrap .chips.many{gap:14px 12px!important;margin:24px 0 0!important}
+  html body .wrap .chips.many .chip{height:64px!important;line-height:1.2}
+}
+@media (orientation:portrait) and (min-width:701px){
+  html body .tag-top .mosaic{height:200px!important}
+  html body .screen>.wrap:has(.tag-top){padding-top:40px;padding-bottom:48px}
+}
+@media (orientation:landscape) and (min-height:501px){
+  html body .wrap:has(> .tag-top){grid-template-rows:auto 1fr auto}
+  html body .wrap:has(> .tag-top) > .chips{grid-row:1 / span 2}
+  html body .wrap:has(> .tag-top) > .bar{grid-row:3}
+  html body .wrap.wrap:has(> .tag-top) > .chips.many{gap:10px 10px!important}
+  html body .wrap.wrap:has(> .tag-top) > .chips.many > .chip.chip{height:62px!important}
+  html body .tag-top .cm-n{font-size:18px}html body .tag-top .cm-n .en{font-size:13px}
+}
+@media (max-width:700px),(max-height:500px){
+  html body .tag-top .cm-n{font-size:12px;margin-top:6px}html body .tag-top .cm-n .en{font-size:9.5px}
+  html body .wrap .chips.many{gap:10px!important}
+  html body .wrap .chips.many .chip{height:56px!important}
+}
+
+/* ---------- 6 掃描：狀態列先留好位置，換頁時畫面不跳 ---------- */
+html body .scanstate,html body .scanstate:empty{height:72px!important;min-height:0!important;margin-top:20px!important;display:flex;align-items:center;overflow:visible}
+@media (max-width:700px),(max-height:500px){html body .scanstate,html body .scanstate:empty{height:40px!important;margin-top:10px!important}}
+html body .scanstate .ld,html body .scanstate svg{max-height:1.4em}
+html body .reco{cursor:default}
+
+/* ---------- 7 優惠窗：「放棄」的框跟著字寬；背景不閃 ---------- */
+html body .sheet .acts .link{box-sizing:border-box;width:auto;max-width:100%;min-width:0;display:inline-flex;flex-direction:column;align-items:center;white-space:nowrap;padding:14px 32px;line-height:1.3}
+html body .sheet .acts .link .en{white-space:nowrap}
+html body .sheet{max-width:calc(100vw - 2*var(--pad,72px));overflow:hidden}
+html body .sheet h2,html body .sheet .body,html body .sheet .cond{overflow-wrap:break-word}
+body:has(#modal:not([hidden])) .screen .f3-r,body:has(#modal:not([hidden])) .screen .f3-ft::after,body:has(#modal:not([hidden])) .screen .f3-bk::after{animation-play-state:paused}
+html body #modal:not([hidden]){animation:none}
+/* 警示三角形：完整顯示，不裁到右邊 */
+html body .alarm .al-in svg{overflow:visible}
+
+/* ---------- 8 結帳：寫成收據 ---------- */
+html body .co-r .rcpt{margin-top:40px;border-top:2px solid #fff;border-bottom:2px solid #fff;padding:28px 0 32px;font-size:26px;line-height:1.45}
+html body .rcpt .rh{display:flex;align-items:baseline;gap:16px;padding-bottom:20px;border-bottom:1px dashed #5A5A5A}
+html body .rcpt .rh b{font-size:32px;font-weight:700;font-stretch:125%}
+html body .rcpt .rh .lat{font-family:'CC Sans',var(--sans);color:#00D200;font-size:24px}
+html body .rcpt .rh small{margin-left:auto;color:#AAAAAA;font-size:20px}
+html body .rcpt .rh small .en{display:inline;margin-left:.4em}
+html body .rcpt .ri{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;padding:22px 0;border-bottom:1px dashed #5A5A5A}
+html body .rcpt .ri > div > b{display:block;font-size:30px;font-weight:700;font-stretch:125%}
+html body .rcpt .ri > div > b .en{display:block;font-size:17px;font-weight:200;color:#AAAAAA;margin-top:4px}
+html body .rcpt .ri .rid{display:block;margin-top:8px;color:#AAAAAA;font-size:22px}
+html body .rcpt .ri > b{font-size:28px;white-space:nowrap;font-weight:350}
+html body .rcpt .rr{display:flex;justify-content:space-between;gap:24px;padding:10px 0}
+html body .rcpt .rr span .en{display:inline;margin-left:.5em;font-size:16px;color:#AAAAAA}
+html body .rcpt .rr b{font-weight:350;white-space:nowrap}
+html body .rcpt .rr.minus b{color:#AAAAAA}
+html body .rcpt .rt{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:20px;border-top:1px dashed #5A5A5A}
+html body .rcpt .rt span{font-size:30px;font-weight:700}
+html body .rcpt .rt span .en{display:inline;margin-left:.4em;font-size:17px;font-weight:200;color:#AAAAAA}
+html body .rcpt .rt b{font-family:var(--en-font);font-size:96px;line-height:1;color:#00D200;font-weight:700;font-stretch:140%}
+html body .rcpt .rn{margin:18px 0 0;color:#AAAAAA;font-size:22px}
+html body .rcpt .rn .en{display:block;font-size:15px;margin-top:2px}
+html body .co-msg{margin-top:12px;min-height:1em}
+@media (orientation:landscape) and (min-height:501px){html body .co-r .rcpt{margin-top:24px;padding:20px 0 22px;font-size:22px}html body .rcpt .rt b{font-size:72px}html body .rcpt .ri{padding:14px 0}html body .rcpt .rr{padding:6px 0}}
+@media (max-width:700px),(max-height:500px){
+  html body .co-r .rcpt{margin-top:20px;padding:14px 0 16px;font-size:14px}
+  html body .rcpt .rh b{font-size:17px}html body .rcpt .rh .lat{font-size:13px}html body .rcpt .rh small{font-size:11px}
+  html body .rcpt .ri{padding:12px 0}html body .rcpt .ri > div > b{font-size:16px}html body .rcpt .ri > div > b .en{font-size:10px}html body .rcpt .ri .rid{font-size:12px}html body .rcpt .ri > b{font-size:15px}
+  html body .rcpt .rr{padding:5px 0}html body .rcpt .rr span .en,html body .rcpt .rt span .en{font-size:10px}
+  html body .rcpt .rt span{font-size:16px}html body .rcpt .rt b{font-size:44px}html body .rcpt .rn{font-size:12px}html body .rcpt .rn .en{font-size:9.5px}
+}
+
+/* ---------- 9 收據列印：只有收據與一行字，印完自動換頁 ---------- */
+html body .pout{justify-content:center}
+html body .pout .pwin{flex:0 1 auto;height:min(72%,1200px)}
+
+/* ---------- 10 交易完成 ---------- */
+html body .sm .h1{font-size:84px;line-height:1.15}
+html body .sm .sm-nick{font-family:'CC Sans',var(--sans);color:#00D200;font-weight:400;font-stretch:100%;letter-spacing:.02em;white-space:nowrap}
+html body .sm .h1 .en{display:block}
+html body .sm-st{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:48px;border-top:1px solid #5A5A5A;border-bottom:1px solid #5A5A5A}
+html body .sm-st > div{padding:24px 0 28px}
+html body .sm-st > div + div{border-left:1px solid #5A5A5A;padding-left:48px}
+html body .sm-st span{display:block;color:#AAAAAA;font-size:24px}
+html body .sm-st span .en{display:block;font-size:16px}
+html body .sm-st b{display:block;margin-top:8px;font-family:var(--en-font);font-size:88px;line-height:1;font-weight:700;font-stretch:140%;color:#fff;font-variant-numeric:tabular-nums}
+html body .sm-st b small{font-family:var(--tc-font);font-size:26px;font-weight:350;color:#AAAAAA;margin-left:.4em;font-stretch:110%}
+html body .sm-st b small .en{display:inline;margin-left:.3em}
+html body .sm-l{margin:56px 0 8px;font-size:36px;line-height:1.4;font-weight:700;font-stretch:125%}
+html body .sm-l .en{display:block;font-size:20px;font-weight:200;color:#AAAAAA;margin-top:6px}
+html body .sm-c .rk{padding:26px 0 28px;border-bottom:1px solid #333}
+html body .sm-c .rk:last-child{border-bottom:0}
+html body .rk .rk-t{margin:0 0 10px;color:#AAAAAA;font-size:20px}
+html body .rk .rk-t .en{display:inline;margin-left:.3em;font-size:14px}
+html body .rk .rk-t em{font-style:normal;color:#00D200;margin-right:.8em}
+html body .rk h3{margin:0;font-size:34px;line-height:1.35;font-weight:700;font-stretch:125%}
+html body .rk h3 .en{display:block;font-size:19px;font-weight:200;color:#AAAAAA;margin-top:4px}
+html body .rk p{margin:12px 0 0;font-size:25px;line-height:1.6}
+html body .rk p .en{display:block;font-size:17px;color:#AAAAAA;margin-top:4px}
+html body .rk small{display:block;margin-top:10px;color:#5A5A5A;font-size:18px}
+html body .rk small .en{display:inline;margin-left:.4em}
+html body .sm-r{margin:40px 0 0;color:#00D200;font-size:30px;font-weight:700;font-stretch:125%;line-height:1.45}
+html body .sm-r .en{display:block;color:#AAAAAA;font-size:18px;font-weight:200;margin-top:4px}
+@media (orientation:landscape) and (min-height:501px){
+  html body .sm .h1{font-size:52px}html body .sm-st{margin-top:24px}html body .sm-st > div{padding:14px 0 16px}html body .sm-st b{font-size:56px}
+  html body .sm-l{margin:28px 0 4px;font-size:26px}html body .sm-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+  html body .sm-c .rk{border-bottom:0;padding:16px 0}html body .rk h3{font-size:24px}html body .rk p{font-size:18px}html body .rk p .en{font-size:13px}html body .rk h3 .en{font-size:14px}
+  html body .sm-r{margin-top:20px;font-size:22px}
+}
+@media (max-width:700px),(max-height:500px){
+  html body .sm .h1{font-size:30px}html body .sm-st{margin-top:20px;gap:0 16px}html body .sm-st > div{padding:12px 0}html body .sm-st > div + div{padding-left:16px}
+  html body .sm-st span{font-size:12px}html body .sm-st span .en{font-size:9.5px}html body .sm-st b{font-size:34px}html body .sm-st b small{font-size:12px}
+  html body .sm-l{margin:28px 0 4px;font-size:17px}html body .sm-l .en{font-size:11px}
+  html body .rk .rk-t{font-size:11px}html body .rk .rk-t .en{font-size:9px}html body .rk h3{font-size:17px}html body .rk h3 .en{font-size:11px}html body .rk p{font-size:13px}html body .rk p .en{font-size:10px}html body .rk small{font-size:10px}
+  html body .sm-r{margin-top:20px;font-size:15px}html body .sm-r .en{font-size:10px}
+}
+
+/* ---------- 11 捫心自問：條款自己跑，沒注意到的字變綠色粗體 ---------- */
+html body .reveal .terms mark,html body .reveal .terms mark.hl{background:none;color:inherit;font-weight:inherit;transition:none}
+html body .reveal .terms mark.got{color:#00D200!important;font-weight:700!important;background:none}
+html body .reveal .terms.dim *{opacity:1}
+html body .reveal .unseen{display:none}
+
+/* ---------- 12 人物頁：只留整頁人物（上方收據區拿掉） ---------- */
+html body .dossier{display:block}
+html body .dossier > .side{display:none}
+/* 資訊揭露：不要白底；數字往中間；換行統一；捲動時字不閃 */
+html body .ds .d-edu,html body .ds .d-use{background:#000!important;color:#fff!important;--field:#000}
+html body .ds .d-edu .en,html body .ds .d-use .en{color:#AAAAAA!important}
+html body .ds .d-edu li{border-bottom-color:#5A5A5A!important}
+html body .ds .d-edu li .man,html body .ds .d-edu .em{color:#00D200}
+html body .ds .rv,html body .ds .rv.in{opacity:1!important;transform:none!important;transition:none!important}
+html body .ds .ga .pop{opacity:1!important;transition:none!important}
+html body .ds .d-stats{justify-items:center;text-align:center;grid-template-columns:1fr 1fr;column-gap:4cqw;padding-left:4cqw;padding-right:4cqw}
+html body .ds .d-stats b{margin-left:0!important}
+html body .ds .d-quote{text-wrap:pretty}
+
+/* ---------- 13 感謝光臨：置中 ---------- */
+html body .bye.bye-c{align-items:center!important;justify-content:center!important;text-align:center!important}
+html body .bye.bye-c .mark,html body .bye.bye-c .slogan{text-align:center;margin-left:auto;margin-right:auto}
+html body .bye.bye-c .crowd{margin-left:auto;margin-right:auto}
+
+/* ---------- 橫式補強：暱稱鍵盤、說明頁、收據、捫心自問 ---------- */
+@media (orientation:landscape) and (min-height:501px){
+  html body .nk{font-size:80px;height:112px;margin:36px 0 32px;padding-bottom:14px}
+  html body .kb{gap:10px;margin-bottom:8px}
+  html body .kb>div{gap:10px}
+  html body .kb button{width:84px;height:74px;font-size:34px}
+  html body .kb .del{width:180px;font-size:22px}
+  html body .learn{padding-top:24px}
+  html body .learn > .nav{margin-top:32px}
+  html body .learn .risks > div{padding:10px 0!important}
+  html body .pout .pwin{height:72vh}
+  html body .reveal{grid-template-columns:600px minmax(0,1fr)!important}
+  html body .reveal aside .prompt{font-size:44px}
+}
+@media (orientation:landscape) and (min-height:501px){html body .reveal .doc{max-height:calc(100vh - var(--hd) - var(--fph) - 64px)!important}}
+/* 一屏看完的微調 */
+html body .learn{padding-top:clamp(32px,3vh,64px)}
+@media (orientation:landscape) and (min-height:501px){
+  html body .learn .stop-man{height:20vh!important;margin-bottom:20px!important}
+  html body .learn .risks > div{padding:6px 0!important}
+  html body .learn .lbl{margin-bottom:16px!important}
+  html body .wrap.wrap:has(> .tag-top) > .chips.many > .chip.chip{height:52px!important}
+  html body .wrap.wrap:has(> .tag-top) > .chips.many{gap:8px 10px!important}
+  html body .screen>.wrap:has(> .tag-top){padding-top:28px}
+  html body .wrap:has(> .tag-top) > .bar{margin-top:24px}
+}
+@media (orientation:landscape) and (min-height:501px){html body .learn{padding-bottom:24px}}
+@media (orientation:landscape) and (min-height:501px){
+  html body .wrap:has(> .tag-top){grid-template-columns:400px minmax(0,1fr)!important;column-gap:48px!important}
+  html body .wrap.wrap:has(> .tag-top) > .chips.many > .chip.chip{padding:0 6px!important;line-height:1.15}
+  html body .wrap.wrap:has(> .tag-top) > .chips.many > .chip.chip .en{line-height:1.15}
+}
+html body .reveal .stack .btn{width:100%}
+html body .rcpt .rt b{line-height:1.12}
+@media (orientation:landscape) and (min-height:501px){
+  html body .idle{padding:4vh 0 4vh!important;--mh:min(52vh,560px)}
+  html body .enter{height:auto!important;margin-top:28px!important;padding:0 48px 30px!important;font-size:46px}
+}
+html body .bye.bye-c{display:flex!important;flex-direction:column;height:100%;min-height:100%;box-sizing:border-box;padding-top:0!important;padding-bottom:4vh!important}
+html body .bye.bye-c .crowd{width:min(60%,640px)!important;margin-bottom:64px!important}
+@media (orientation:landscape) and (min-height:501px){html body .bye.bye-c .crowd{width:auto!important;height:34vh;margin-bottom:40px!important}}

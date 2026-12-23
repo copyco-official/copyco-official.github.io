@@ -81,8 +81,8 @@
       if (fs > cap + 0.5) { e.style.setProperty('font-size', cap + 'px', 'important'); e.dataset.cap = '1'; }
     }
     var h = document.querySelector('.ds .d-cover h1');
-    if (h && h.offsetParent) {
-      var box = h.clientWidth, n = 0;
+    if (h && h.offsetParent && h.dataset.fw !== h.clientWidth + (document.fonts ? document.fonts.status : '')) { // 寬度沒變就不重算，避免捲動時名字一直縮放閃動
+      var box = h.clientWidth, n = 0; h.dataset.fw = box + (document.fonts ? document.fonts.status : '');
       h.style.removeProperty('font-size');
       var base = parseFloat(getComputedStyle(h).fontSize);
       h.style.setProperty('font-size', base + 'px', 'important');
@@ -95,7 +95,7 @@
   function queue() { if (!queued) { queued = true; requestAnimationFrame(scan); } } // 在畫面繪製前套用字重字寬，避免先細後粗的閃動
   function start() {
     scan();
-    new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; t = t.nodeType === 1 ? t : t.parentElement; if (!t || !t.closest || !t.closest('#fpBar')) return queue(); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'lang', 'hidden', 'aria-pressed', 'aria-current'] });
+    new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; t = t.nodeType === 1 ? t : t.parentElement; if (!t || !t.closest || !t.closest('#fpBar,.ds .dm,#secs,.cd,#cln')) return queue(); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'lang', 'hidden', 'aria-pressed', 'aria-current'] });
     window.addEventListener('resize', queue);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   }

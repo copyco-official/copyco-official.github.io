@@ -20,7 +20,7 @@
       }
 
       .st10 {
-        fill: #606060;
+        fill: #5A5A5A;
       }
 
       .st11 {
@@ -52,7 +52,7 @@
       }
 
       .st23 {
-        fill: #231815;
+        fill: #000000;
       }
 
       .st16, .st1, .st2, .st17, .st3, .st18, .st14, .st5, .st19 {
@@ -80,11 +80,11 @@
       }
 
       .st27 {
-        fill: #aaa9a9;
+        fill: #AAAAAA;
       }
 
       .st28 {
-        fill: #ababab;
+        fill: #AAAAAA;
       }
 
       .st26 {
@@ -92,7 +92,7 @@
       }
 
       .st6 {
-        stroke: #ababab;
+        stroke: #AAAAAA;
       }
 
       .st29 {

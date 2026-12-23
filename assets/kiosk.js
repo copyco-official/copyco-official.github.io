@@ -158,7 +158,7 @@
     // 待機：黑底、大型綠色小人連續往右滑；整個畫面都可以按
     sc.innerHTML = `<section class="idle" id="poster">
       <div class="track" aria-hidden="true"><div class="lane">${Array.from({ length: 12 }, () => Man.svg('stand', 'runner')).join('')}</div></div>
-      ${st.offline ? `<p class="off">${esc(t('k.offline'))}</p>` : `<button class="enter" id="start" type="button"><span aria-label="${esc(t('k.idle.start'))}">${[...t('k.idle.start')].map((c, i) => `<i aria-hidden="true" style="--n:${[0, 2, 1, 3][i % 4] + Math.floor(i / 4) * 1.5}">${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('')}</span><small class="en" lang="en">Start Shopping</small></button>`}</section>`;
+      ${st.offline ? `<p class="off">${esc(t('k.offline'))}</p>` : `<button class="enter" id="start" type="button"><span aria-label="${esc(t('k.idle.start'))}">${[...t('k.idle.start')].map((c, i) => `<i aria-hidden="true" style="--n:${[0, 2, 1, 3][i % 4] + Math.floor(i / 4) * 1.5};--fd:${[3.7, 5.3, 4.1, 6.2][i % 4]}s;--fo:${[-0.6, -2.9, -1.7, -4.3][i % 4]}s">${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('')}</span><small class="en" lang="en">Start Shopping</small></button>`}</section>`;
     // 滑鼠靠近「開始購物」：字像接觸不良的燈一樣逐字亮起，游標換成綠色箭頭；觸控則在按下時亮起
     const idle = $('#poster'), word = $('#start');
     const near = (e) => { const r = word.getBoundingClientRect(), m = phone() ? 40 : 110; idle.classList.toggle('near', e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m); };
@@ -180,7 +180,7 @@
     const has = await fetch('media/brand-film.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
     if (st.sv.stage !== 'video') return;
     // 沒有拍好的影片時，直接播網站裡的 30 秒商行介紹動畫（intro.html，與平板循環播放的同一支）
-    sc.innerHTML = `<section class="dark film-s" style="padding:0;justify-content:center">${has ? `<div class="film"><video src="media/brand-film.mp4" autoplay playsinline></video></div>` : `<iframe class="intro-f" src="intro.html" title="${CC.getLang() === 'en' ? 'Copy Co. introduction' : '副本商行介紹影片'}" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`}
+    sc.innerHTML = `<section class="dark film-s film-c">${has ? `<div class="film"><video src="media/brand-film.mp4" autoplay playsinline></video></div>` : `<iframe class="intro-f" src="intro.html" title="${CC.getLang() === 'en' ? 'Copy Co. introduction' : '副本商行介紹影片'}" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`}
       <button class="skip" id="skip" type="button" hidden><span>${tb('k.skip')}</span></button></section>`;
     const done = () => { if (st.sv.stage === 'video') act(async () => { const v = await sapi('POST', '/video-done'); smooth(() => accept(v)); }); };
     if (!st.videoStart) st.videoStart = Date.now();
@@ -235,7 +235,8 @@
     if (!st.terms || st.terms.lang !== CC.getLang()) st.terms = await (await fetch(`/api/public/terms/current?lang=${CC.getLang()}`)).json();
     const d = st.terms.document;
     page(sc, `<div class="narrow"><h1 class="h1">${tb('k.terms.title')}</h1>
-      <div class="doc" id="doc">${CC.renderTerms(d, { showIds: false })}</div>
+      <div class="doc one" id="doc">${CC.renderTerms(d, { showIds: false }).replace('<div class="terms"><h2', '<div class="terms"><section class="tintro"><h2').replace('</p><section class="clause"', '</p></section><section class="clause"')}</div>
+      <p class="cl-n" id="cln" aria-hidden="true"></p>
       <p class="skim">${b2('好多字要看？要不直接勾選「已詳閱」吧，像平常一樣。', 'So many words? Just tick “I’ve read it,” like you always do.')}</p>
       <label class="agree"><input type="checkbox" id="chk"><span>${b2(d.confirm, CC.termsEn()?.confirm)}</span></label>
       <button class="btn wide" id="go" type="button" disabled>${tb('k.terms.go')}</button></div>`);
@@ -245,7 +246,9 @@
       if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) st.notice.bottom = true;
     };
     box.addEventListener('scroll', measure, { passive: true }); measure();
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) st.notice.seen.add(e.target.dataset.cid); }), { root: box, threshold: 0.6 });
+    const cls = $$('.clause', box), cln = $('#cln');
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { st.notice.seen.add(e.target.dataset.cid); const k = cls.indexOf(e.target); if (k >= 0 && cln) cln.textContent = `${k + 1} / ${cls.length}`; } }), { root: box, threshold: 0.6 });
+    if (cln) cln.textContent = `1 / ${cls.length}`;
     $$('.clause', box).forEach((c) => io.observe(c));
     $('#chk').onchange = (e) => { $('#go').disabled = !e.target.checked; };
     $('#go').onclick = () => act(async () => { io.disconnect(); accept(await sapi('POST', '/consent', { consent: true, termsVersion: st.terms.version, maxScrollPct: st.notice.maxPct, reachedBottom: st.notice.bottom, seenClauseIds: [...st.notice.seen] })); });
@@ -260,19 +263,13 @@
     const GROUPS = [['帳號手機', 'Accounts', 12], ['付款購物', 'Shopping', 8], ['飲食', 'Food', 8], ['交通出門', 'Getting around', 8], ['社群', 'Social', 12], ['娛樂', 'Fun', 8], ['學習工作', 'Study & work', 8], ['健康', 'Health', 4]];
     const grpOf = []; GROUPS.forEach(([, , n], g) => { for (let k = 0; k < n; k++) grpOf.push(g); });
     if (st.tagGrp == null) st.tagGrp = -1;
-    page(sc, `<div class="tag-top"><div><h1 class="h1">${tb('k.tags.title')}</h1><p class="lead">${tb('k.tags.sub')}</p><p class="count" id="cnt"></p></div>${Man.mosaic()}</div>
-      <div class="copy-meter"><div class="cm-h"><span>${b2('副本完成度', 'Copy completion')}</span><b id="cmP">0%</b></div><div class="cm-t"><i id="cmBar"></i><em style="left:60%"></em></div><p class="cm-n" id="cmN"></p></div>
-      <div class="tag-groups" role="group" aria-label="分類">${[['全部', 'All']].concat(GROUPS).map(([z, e], g) => `<button type="button" class="tg" data-g="${g - 1}" aria-pressed="${st.tagGrp === g - 1}">${b2(z, e)}</button>`).join('')}</div>
+    page(sc, `<div class="tag-top"><div><h1 class="h1">${tb('k.tags.title')}</h1><p class="lead">${tb('k.tags.sub')}</p><p class="count" id="cnt"></p><p class="cm-n" id="cmN"></p></div>${Man.mosaic()}</div>
       <div class="chips many">${all.map((x, i) => `<button type="button" class="chip" data-k="${esc(x.key)}" data-g="${grpOf[i] ?? 7}" aria-pressed="${st.tags.includes(x.key)}"><span>${b2(CC.tagLabel(x), x.en)}</span></button>`).join('')}</div>
       <div class="bar"><button class="btn wide" id="go" type="button">${tb('k.tags.go')}</button></div>`);
     const lit = () => litTags();
     const sync = () => { Man.light($('.mosaic', sc), lit()); $('#cnt').innerHTML = `${t('k.tags.count', { n: `<b>${st.tags.length}</b>` })}<small class="en" lang="en">${st.tags.length} selected</small>`; $('#go').disabled = st.tags.length < 3; $$('.chip').forEach((b) => b.setAttribute('aria-pressed', st.tags.includes(b.dataset.k)));
-      const n = st.tags.length, pct = n ? Math.min(99, Math.round(12 + 88 * (1 - Math.exp(-n / 3.4)))) : 0;
-      $('#cmP').textContent = `${pct}%`; $('#cmBar').style.width = `${pct}%`; $('.copy-meter').classList.toggle('cm-ok', n >= 3);
+      const n = st.tags.length; $('#cmN').classList.toggle('cm-ok', n >= 3);
       $('#cmN').innerHTML = n >= 3 ? b2('可以配對了！選越多，副本越像您。', 'Ready to match! The more you pick, the more it looks like you.') : b2(`選 3 項就能配對，還差 ${3 - n} 項`, `Pick 3 to match — ${3 - n} to go`); };
-    const filt = () => { $$('.tg').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.g === st.tagGrp)); $$('.chip').forEach((b) => { b.hidden = st.tagGrp >= 0 && +b.dataset.g !== st.tagGrp; }); };
-    $$('.tg').forEach((b) => (b.onclick = () => { st.tagGrp = +b.dataset.g; filt(); }));
-    filt();
     $$('.chip').forEach((b) => (b.onclick = () => { const k = b.dataset.k; if (st.tags.includes(k)) st.tags = st.tags.filter((x) => x !== k); else st.tags.push(k); sync(); }));
     sync();
     $('#go').onclick = () => act(async () => { const r = await sapi('POST', '/tags', { tags: st.tags }); st.reco = null; accept(r); });
@@ -341,8 +338,7 @@
         <div><p class="muted">${tb('k.reco.title')}</p><div class="nm">${esc(pname(p))}</div><div class="muted">${esc(p.productId)}</div>
         ${r.common.length ? `<p class="lbl">${tb('k.reco.common')}</p><div class="tags">${r.common.map((x) => `<span class="tag on">${esc(CC.tagLabel(x))}</span>`).join('')}</div>` : ''}
         <p class="muted note">${tb('k.reco.note')}</p></div></div>${true ? `<button class="btn wide" id="pickReco" type="button">${b2('就是他了！', 'That’s the one!')}</button>` : ''}` : ''}`);
-    if ($('#pickReco') && $('.reco')) { $('.reco').style.cursor = 'pointer'; $('.reco').onclick = (e) => { if (e.target.id !== 'pickReco') $('#pickReco').click(); }; }
-    if ($('#pickReco')) $('#pickReco').onclick = async () => { const x = (await api('GET', '/api/kiosk/products')).find((q) => q.productId === p.productId); if (x) typeScan(x.barcode); };
+    if ($('#pickReco')) $('#pickReco').onclick = async () => { $('#pickReco').disabled = true; const x = (await api('GET', '/api/kiosk/products')).find((q) => q.productId === p.productId); if (x) typeScan(x.barcode); };
     if (st.scan.state) scanState(st.scan.state, st.scan.cls, st.scan.retry);
     focusSink();
   }
@@ -480,7 +476,7 @@
       st.alarmKey = akey;
       const L = $('.learn', sc); L.classList.add('alarmed');
       // 警示三角形：設計師提供的版本（綠底、白色內框、白色驚嘆號）
-      const tri = '<svg viewBox="982 308 167 152" aria-hidden="true"><path fill="#00D200" d="M1057.9,316.23l-71.57,123.96c-4.57,7.92,1.14,17.81,10.28,17.81h143.14c9.14,0,14.86-9.89,10.29-17.81l-71.57-123.96C1073.9,308.31,1062.47,308.31,1057.9,316.23Z"/><path fill="none" stroke="#fff" stroke-width="4" stroke-miterlimit="10" d="M1063.52,322.46l-67.4,118.37c-2.04,3.57.55,8.02,4.66,8.02h134.81c4.11,0,6.69-4.45,4.66-8.02l-67.4-118.37C1070.79,318.84,1065.58,318.84,1063.52,322.46Z"/><path fill="#fff" d="M1068.16,436.82q-4.28,0-7.17-2.76t-2.9-6.68,2.92-6.67,7.15-2.71,7.17,2.71,2.95,6.67-2.93,6.68T1068.16,436.82ZM1061.74,411.79l-2.29-51.16h17.47l-2.35,51.16H1061.74Z"/></svg>';
+      const tri = '<svg viewBox="976 302 179 164" aria-hidden="true"><path fill="#00D200" d="M1057.9,316.23l-71.57,123.96c-4.57,7.92,1.14,17.81,10.28,17.81h143.14c9.14,0,14.86-9.89,10.29-17.81l-71.57-123.96C1073.9,308.31,1062.47,308.31,1057.9,316.23Z"/><path fill="none" stroke="#fff" stroke-width="4" stroke-miterlimit="10" d="M1063.52,322.46l-67.4,118.37c-2.04,3.57.55,8.02,4.66,8.02h134.81c4.11,0,6.69-4.45,4.66-8.02l-67.4-118.37C1070.79,318.84,1065.58,318.84,1063.52,322.46Z"/><path fill="#fff" d="M1068.16,436.82q-4.28,0-7.17-2.76t-2.9-6.68,2.92-6.67,7.15-2.71,7.17,2.71,2.95,6.67-2.93,6.68T1068.16,436.82ZM1061.74,411.79l-2.29-51.16h17.47l-2.35,51.16H1061.74Z"/></svg>';
       const al = document.createElement('div');
       al.className = 'alarm'; al.setAttribute('aria-hidden', 'true');
       al.innerHTML = `<div class="al-flash"></div><div class="al-in">${tri}</div>`;
@@ -502,20 +498,23 @@
   function renderCheckout(sc) {
     const p = st.sv.product; const offer = st.sv.offer.accepted;
     const isFree = offer === 'free';
-    page(sc, `<h1 class="h1">${tb('k.co.title')}</h1>
-      <div class="checkout"><div><div class="item"><div class="pimg">${pimg(p.images?.front)}</div>
-        <div><div class="muted">${esc(p.productId)}</div><div class="nm">${esc(pname(p))}</div><div class="muted" style="margin-top:6px">${tb('k.co.qty')}</div></div></div></div>
-      <aside class="summary" id="sum"></aside></div>`);
+    // 結帳畫面寫成收據：品名、人物、數量、金額一行一行列出來
+    page(sc, `<div class="narrow co-r"><h1 class="h1">${tb('k.co.title')}</h1>
+      <div class="rcpt" id="sum"></div>
+      <button class="btn wide" id="pay" type="button">${tb('k.co.pay')}</button><div id="payMsg" role="status" class="muted co-msg">${st.offline ? esc(t('k.offline')) : ''}</div></div>`);
     const draw = () => {
       const n = isFree ? 0 : parseV(st.voucher);
       const pr = priceView(offer, n ?? 0);
-      $('#sum').innerHTML = `<div class="ln"><span>${tb('k.co.sub')}</span><span>NT$${pr.list}</span></div>
-        <div class="ln minus"><span>${tb('k.co.offer')}</span><span>−NT$${pr.offerDiscount}</span></div>
-        ${pr.voucherUsed ? `<div class="ln minus"><span>${esc(t('k.co.voucher'))} × ${pr.voucherUsed}</span><span>−NT$${pr.voucherDiscount}</span></div>` : ''}
-        <div class="ln minus"><span>${tb('k.co.treat')}</span><span>−NT$${pr.newCustomerTreat}</span></div>
-        <div class="tot"><span>${tb('k.co.total')}</span><b>NT$0</b></div>
-        <p class="note">${tb('k.co.note')}</p>
-        <button class="btn" id="pay" type="button" ${n === null || st.offline ? 'disabled' : ''}>${tb('k.co.pay')}</button><div id="payMsg" role="status" class="muted" style="margin-top:12px">${st.offline ? esc(t('k.offline')) : ''}</div>`;
+      const row = (a, b, cls = '') => `<div class="rr ${cls}"><span>${a}</span><b>${b}</b></div>`;
+      $('#sum').innerHTML = `<div class="rh"><b>副本商行</b><span class="lat">Copy Co.</span><small>${b2('消費明細', 'Receipt')}</small></div>
+        <div class="ri"><div><b>${b2('個人數位足跡全套組', 'Complete Personal Digital Footprint Set')}</b><span class="rid">${esc(p.productId)}　${esc(pname(p))}　× 1</span></div><b>NT$${pr.list}</b></div>
+        ${row(tb('k.co.sub'), `NT$${pr.list}`)}
+        ${row(tb('k.co.offer'), `−NT$${pr.offerDiscount}`, 'minus')}
+        ${pr.voucherUsed ? row(`${esc(t('k.co.voucher'))} × ${pr.voucherUsed}`, `−NT$${pr.voucherDiscount}`, 'minus') : ''}
+        ${row(tb('k.co.treat'), `−NT$${pr.newCustomerTreat}`, 'minus')}
+        <div class="rt"><span>${tb('k.co.total')}</span><b>NT$0</b></div>
+        <p class="rn">${tb('k.co.note')}</p>`;
+      $('#pay').disabled = n === null || st.offline;
       $('#pay').onclick = checkout;
     };
     draw();
@@ -535,10 +534,8 @@
   // 確認結帳後：收據從上方綠色出紙口由上往下一行一行印出來，實體收據機同時列印
   function renderPaper(sc) {
     field('k');
-    sc.innerHTML = `<section class="pout"><i class="pslot"></i><div class="pwin" id="pwin"></div><p class="prompt" id="pst" role="status">${tb('receipt.print')}</p>
-      <button class="btn wide" id="go" type="button" disabled>${tb('common.next')}</button></section>`;
+    sc.innerHTML = `<section class="pout"><i class="pslot"></i><div class="pwin" id="pwin"></div><p class="prompt" id="pst" role="status">${tb('receipt.print')}</p></section>`;
     st.paperDone = false;
-    $('#go').onclick = () => { st.doneSub = 'summary'; render(); };
     if (!st.print.started) startPrint('initial', { early: 'checkout' }); else paperState();
   }
   function paperState() {
@@ -553,25 +550,48 @@
       if (reduce) end(); else p.addEventListener('animationend', end, { once: true });
     }
     const x = st.print.job?.status, bad = ['not_sent', 'paused', 'unknown'].includes(x);
-    $('#pst').innerHTML = !st.paperDone ? tb('receipt.print') : bad ? tb('receipt.paused') : resolved() ? tb('receipt.collect') : tb('receipt.sent');
-    $('#go').disabled = !st.paperDone;
+    // 印完停一下下就自動換頁（不再顯示「請領取收據」與「下一步」）
+    $('#pst').innerHTML = bad && st.paperDone ? tb('receipt.paused') : tb('receipt.print');
+    if (st.paperDone && !bad && !st.timers.paper) st.timers.paper = setTimeout(() => { st.timers.paper = 0; if (st.doneSub === 'receipt' && $('#pwin')) { st.doneSub = 'summary'; smooth(render); } }, reduce ? 200 : 700);
+  }
+  // 交易完成：會員暱稱、在本店停留的時間與足跡；再依他選的生活習慣，列出真實發生過的外洩案例與研究
+  const RISK = [
+    ['臉書 5.33 億筆資料外洩', '2021 年，含電話、生日、居住地的用戶資料被免費貼上駭客論壇，台灣約 73 萬筆。', 'iThome，2021',
+      'Facebook: 533 million records leaked', 'In 2021, profiles with phone numbers, birthdays and locations were posted free on a hacker forum, about 730,000 of them from Taiwan.', 'iThome, 2021'],
+    ['解除分期付款詐騙', '歹徒常駭入電商資料庫，拿到姓名、電話與訂單內容，再假冒客服打電話騙錢。', '內政部警政署刑事警察局',
+      'The “cancel your instalments” scam', 'Fraudsters break into online shops’ databases for names, phone numbers and orders, then call posing as customer service.', 'Criminal Investigation Bureau, Taiwan'],
+    ['1.8 億筆外送訂單外洩', '2021 年，印度達美樂的訂單資料被做成搜尋網站，輸入手機號碼就查得到姓名、地址與下單位置。', 'The Next Web，2021',
+      '180 million delivery orders exposed', 'In 2021, Domino’s India order data became a searchable site: type in a phone number and see the name, address and order location.', 'The Next Web, 2021'],
+    ['4 個地點，認出 95% 的人', '研究分析 150 萬人的移動紀錄：只要知道 4 個時間與地點，就能認出其中 95% 的人。', 'Scientific Reports，2013',
+      'Four places single out 95% of people', 'A study of 1.5 million people’s movements found four time-and-place points enough to identify 95% of them.', 'Scientific Reports, 2013'],
+    ['按讚就能猜出您是誰', '研究只用臉書按讚紀錄，就推測出性傾向、政治立場與種族，準確率 85% 到 95%。', 'PNAS，2013',
+      'Your likes give you away', 'Using Facebook Likes alone, researchers predicted sexual orientation, political views and ethnicity with 85–95% accuracy.', 'PNAS, 2013'],
+    ['匿名評分，也認得出人', 'Netflix 公開去名化的觀影評分，研究者比對 IMDb 上的公開評分，就認出用戶與他們看過的片。', 'Narayanan & Shmatikov，2008',
+      'Anonymous ratings, named viewers', 'Netflix released “anonymised” film ratings; researchers matched them with public IMDb ratings and identified users and what they watched.', 'Narayanan & Shmatikov, 2008'],
+    ['7 億筆職場資料被兜售', '2021 年，含姓名、電話、職稱與工作經歷的 LinkedIn 資料被打包出售，開價 5,000 美元。', 'iThome，2021',
+      '700 million work profiles for sale', 'In 2021, LinkedIn data with names, phone numbers, job titles and work history was bundled and offered for US$5,000.', 'iThome, 2021'],
+    ['經期 App 把資料分給廣告平台', '美國聯邦貿易委員會指出，經期 App Flo 曾把經期、懷孕計畫等資料分享給 Facebook 與 Google 的分析服務。', '美國聯邦貿易委員會，2021',
+      'A period app shared with ad platforms', 'The US FTC found that the period app Flo shared data such as periods and pregnancy plans with Facebook’s and Google’s analytics.', 'US Federal Trade Commission, 2021'],
+  ];
+  const STRAVA = ['跑步路線，洩漏軍事基地', '2018 年，運動 App Strava 公開熱點圖，士兵的慢跑路線讓多處軍事基地的位置曝光。', 'WIRED，2018',
+    'Running routes exposed military bases', 'In 2018, the fitness app Strava published a heatmap; soldiers’ jogging routes revealed the locations of military bases.', 'WIRED, 2018'];
+  const GSIZE = [12, 8, 8, 8, 12, 8, 8, 4];
+  function riskPicks() {
+    const all = window.__cfg.tags.tags, grp = []; GSIZE.forEach((n, g) => { for (let k = 0; k < n; k++) grp.push(g); });
+    const by = new Map();
+    st.tags.forEach((k) => { const i = all.findIndex((x) => x.key === k); if (i < 0) return; const g = grp[i] ?? 0; if (!by.has(g)) by.set(g, []); by.get(g).push(all[i]); });
+    return [...by.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([g, tags]) => ({ tags, c: g === 7 && tags.some((x) => x.key === 'tag.fitness_app') && !tags.some((x) => x.key === 'tag.pet') ? STRAVA : RISK[g] }));
   }
   function renderSummary(sc) {
-    const tx = st.sv.transaction; const s = tx.summary;
-    const seen = Array.isArray(s.seenClauseIds) ? t('k.u.of', { a: s.seenClauseIds.length, b: st.terms?.document?.clauses?.length || 18 }) : '—';
+    const secs = fp.t0 ? Math.floor((Date.now() - fp.t0) / 1000) : (st.sv.transaction.summary?.dwellSeconds || 0);
+    const mmss = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
     field('k');
-    page(sc, `<div class="narrow"><div class="done-top"><div><h1 class="h1">${tb('k.done.title')}</h1>
-      <p class="lead">${tb('k.done.sub')}</p></div>${Man.mosaic(litTags())}</div>
-      <div class="stats">
-        <div class="stat"><span>${tb('k.done.dwell')}</span><b>${s.dwellSeconds} ${esc(t('k.u.sec'))}</b></div>
-        <div class="stat"><span>${tb('k.done.scroll')}</span><b>${s.maxScrollPct}%</b></div>
-        <div class="stat"><span>${tb('k.done.seen')}</span><b>${esc(seen)}</b></div>
-        <div class="stat"><span>${tb('k.done.confirm')}</span><b>✓</b></div>
-        <div class="stat"><span>${tb('k.done.tags')}</span><b>${s.tagsCount} ${esc(t('k.u.items'))}</b></div>
-        <div class="stat"><span>${tb('k.done.product')}</span><b class="sm">${esc(tx.productId)}</b></div>
-        <div class="stat"><span>${tb('k.done.decl')}</span><b>${s.declines + s.timeouts} ${esc(t('k.u.times'))}</b></div>
-        <div class="stat"><span>${tb('k.done.acc')}</span><b class="sm">${tb('offer.' + s.accepted)}</b></div></div>
-      <div class="done-go"><button class="btn wide" id="go" type="button">${tb('k.done.go')}</button></div></div>`);
+    page(sc, `<div class="narrow sm"><h1 class="h1">交易完成，<span class="sm-nick">${esc(st.nick || '')}</span><small class="en" lang="en">Purchase complete, ${esc(st.nick || '')}</small></h1>
+      <div class="sm-st"><div><span>${b2('您在本店停留', 'Time in store')}</span><b>${mmss}</b></div><div><span>${b2('您留下的足跡', 'Footprints you left')}</span><b>${fp.n}<small>${b2('筆', 'records')}</small></b></div></div>
+      <p class="sm-l">${b2('和您習慣相同的人，資料曾經這樣外流。', 'People with your habits have had their data leaked like this.')}</p>
+      <div class="sm-c">${riskPicks().map(({ tags, c }) => `<div class="rk"><p class="rk-t">${b2('您選了', 'You picked')}　${tags.slice(0, 2).map((x) => `<em>${esc(CC.tagLabel(x))}</em>`).join('')}</p><h3>${b2(c[0], c[3])}</h3><p>${b2(c[1], c[4])}</p><small>${/[\u4e00-\u9fff]/.test(c[2]) ? b2(c[2], c[5]) : esc(c[5])}</small></div>`).join('')}</div>
+      <p class="sm-r">${b2('下次按下「同意」之前，先把風險說明看完。', 'Next time, read the risks before you tap “Agree”.')}</p>
+      <button class="btn wide" id="go" type="button">${tb('k.done.go')}</button></div>`);
     $('#go').onclick = () => act(async () => { st.reveal = await sapi('GET', `/reveal?lang=${CC.getLang()}`); st.doneSub = 'reveal'; render(); });
   }
   function renderReveal(sc) {
@@ -584,24 +604,30 @@
     const speed = b2(`須知全文約 ${zhChars} 字，正常閱讀約需 ${need} 分鐘；您停留了 ${dwell} 秒，${read >= 100 ? '時間是夠了，但本店不保證您有讀進去。' : `大約夠讀完 ${read}%。`}`,
       `The terms run about ${enWords} words, roughly ${need} min to read. You stayed ${dwell} seconds — ${read >= 100 ? 'long enough, though we make no promise you took any of it in.' : `enough for about ${read}% of it.`}`);
     page(sc, `<div class="reveal"><aside><p class="prompt">${tb(r.promptKey)}</p><p class="rv-speed">${speed}</p>
-      <div class="stack"><button class="btn ghost" id="nx" type="button">${tb('k.rv.next')}</button>
-      <button class="btn" id="go" type="button">${tb('k.rv.go')}</button></div></aside>
+      <div class="stack"><button class="btn" id="go" type="button">${tb('k.rv.go')}</button></div></aside>
       <div class="doc" id="doc">${CC.renderTerms(r.document, { fragments: r.fragments, showIds: false })}</div></div>`);
     const box = $('#doc'); const terms = $('.terms', box);
     // 可視範圍未觸及才如實指出；已觸及時詢問是否記得（不判斷實際閱讀）
     const seen = r.summary && Array.isArray(r.summary.seenClauseIds) ? new Set(r.summary.seenClauseIds) : null;
     if (seen) r.revealedClauseIds.forEach((id) => { const el = $(`[data-cid="${id}"] p`, box); if (el) el.insertAdjacentHTML('afterend', `<span class="unseen ${seen.has(id) ? 'seen' : ''}">${tb(seen.has(id) ? 'k.rv.remember' : 'k.rv.unseen')}</span>`); });
-    let i = -1;
-    const all = () => { clearInterval(st.timers.rv); terms.classList.remove('dim'); $$('mark', box).forEach((m) => m.classList.add('hl')); };
-    const step = () => {
-      i++; if (i >= r.revealedClauseIds.length) return all();
-      terms.classList.add('dim');
-      const el = $(`[data-cid="${r.revealedClauseIds[i]}"]`, box); el.classList.add('on'); $$('mark', el).forEach((m) => m.classList.add('hl'));
-      box.scrollTo({ top: el.offsetTop - 24, behavior: reduce ? 'auto' : 'smooth' });
+    // 自己從頭跑過所有條款：跑到哪裡，他沒注意到的字就變成綠色粗體
+    $$('mark', box).forEach((m) => m.classList.add('hl'));
+    const marks = $$('mark', box); let raf = 0, t0 = 0;
+    const dur = Math.max(6000, Math.min(14000, (box.scrollHeight - box.clientHeight) * 4));
+    const run = (ts) => {
+      if (!box.isConnected) return;
+      if (!t0) t0 = ts;
+      const k = Math.min(1, (ts - t0) / dur);
+      box.scrollTop = (box.scrollHeight - box.clientHeight) * k;
+      const edge = box.scrollTop + box.clientHeight * 0.72;
+      marks.forEach((m) => { if (!m.classList.contains('got') && m.offsetTop < edge) m.classList.add('got'); });
+      if (k < 1) raf = requestAnimationFrame(run); else marks.forEach((m) => m.classList.add('got'));
     };
-    $('#nx').onclick = () => { clearInterval(st.timers.rv); step(); };
-    $('#go').onclick = () => act(async () => { clearInterval(st.timers.rv); st.copy = await sapi('GET', '/copy'); st.doneSub = 'copy'; render(); });
-    all(); // 不自動跳動：條文全部標好，由使用者自己滑動對照（按「下一條」才會帶到下一處）
+    const stopRun = () => cancelAnimationFrame(raf);
+    box.addEventListener('wheel', () => { stopRun(); marks.forEach((m) => m.classList.add('got')); }, { once: true, passive: true });
+    box.addEventListener('pointerdown', () => { stopRun(); marks.forEach((m) => m.classList.add('got')); }, { once: true });
+    if (reduce) marks.forEach((m) => m.classList.add('got')); else setTimeout(() => { raf = requestAnimationFrame(run); }, 700);
+    $('#go').onclick = () => act(async () => { stopRun(); st.copy = await sapi('GET', '/copy'); st.doneSub = 'copy'; render(); });
   }
   function renderCopy(sc) {
     const c = st.copy;
@@ -609,10 +635,9 @@
     page(sc, `<div class="dossier"><div>${c.fullPage ? '' : `<div class="muted">${esc(c.productId)}${c.copyNo ? `　${esc(c.copyNo)}` : ''}</div>
       <h1 class="h1" style="margin-top:6px">${esc(pname(c))}</h1>`}
       ${CCDossier.has(c.productId) ? '<div class="dsw" id="ds"></div>' : c.fullPage ? CC.fullCopy(c, { dark: true }) : CC.copySections(c)}
-      <p class="closing">${tb('brand.closing')}</p><button class="btn wide" id="rFinish2" type="button">${tb('k.rc.finish')}</button></div>
-      <aside class="side"><div class="rcard" id="rcard"></div></aside></div>`);
+      <p class="closing">${tb('brand.closing')}</p><button class="btn wide" id="rFinish2" type="button">${tb('k.rc.finish')}</button></div></div>`);
     if ($('#ds')) CCDossier.mount($('#ds'), c.productId);
-    $('#rFinish2').onclick = () => $('#rFinish').click();
+    $('#rFinish2').onclick = finish;
     receiptCard();
   }
 
@@ -702,7 +727,7 @@
   }
   function renderEnd(sc) {
     $('#modal').hidden = true;
-    sc.innerHTML = `<section class="dark bye">${Man.crowd(9, 3, { skip: 13 })}<div class="mark">${tb('k.end.title').replace('，', '，<br>')}</div><p class="slogan">${tb('k.end.sub')}</p></section>`;
+    sc.innerHTML = `<section class="dark bye bye-c">${Man.crowd(9, 3, { skip: 13 })}<div class="mark">${tb('k.end.title').replace('，', '，<br>')}</div><p class="slogan">${tb('k.end.sub')}</p></section>`;
   }
   function reset() {
     ss.del(); Object.values(st.timers).forEach((x) => { clearTimeout(x); clearInterval(x); });

@@ -18,18 +18,20 @@ window.CCDossier = (() => {
   // 沒有專屬插圖的推測：小人＋五格把握度
   const GEN = (n) => `${Man.at(0, 20, 260, 'stand')}${[0, 1, 2, 3, 4].map((i) => `<rect class="pop" style="--i:${i}" x="${170 + i * 46}" y="110" width="38" height="38" ${i < n ? `fill="${G}"` : 'fill="none" stroke="#5A5A5A" stroke-width="3"'}/>`).join('')}<text x="398" y="260" font-size="64" text-anchor="end">${n}/5</text>`;
   const art = (k, n = 3) => `<svg viewBox="-4 -4 408 308" fill="currentColor" class="ga ${k}" aria-hidden="true">${ART[k] ? ART[k]() : GEN(n)}</svg>`;
+  // 換行規則：「」裡的短詞、開頭「312 個足跡認證「…」」不拆行
+  const nb = (h) => h.replace(/^(\d+ ?個足跡認證「[^」<]{1,10}」)/, '<span class="nb">$1</span>').replace(/「([^」<]{1,10})」/g, (m) => `<span class="nb">${m}</span>`).replace(/<span class="nb">(<span class="nb">[^<]*<\/span>)<\/span>/g, '$1');
   const sure = (n) => `<span class="sure" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   function html(id) {
     const d = CCDossierData[id], C = CCInfo.all['zh-TW'].comp, E = CCInfo.all.en.comp;
     const fig = `media/products/${id}.svg`;
-    const P = d.she ? '她' : '他', total = d.stats[0][0], grd = d.grd || [268, 33, 11];
+    const P = '他', total = d.stats[0][0], grd = d.grd || [268, 33, 11];
     const tip = (side) => ([y, x, a, b, up]) => `<div class="tip ${side}${up ? ' up' : ''}" style="top:${y}%;--q:${x}%"><i></i><p><b>${z(a)}</b>${esc(b)}</p></div>`;
     const out = `<article class="ds"><div class="dm" aria-hidden="true">${Man.mosaic([], 'mini')}<span>${z('本店已替您整理')}</span><b><em id="dsn">0</em>／${d.stats[0][0]} 筆</b></div>
 
 <section class="d-cover"><h1>${esc(d.name)}</h1><div class="main d-fig" id="dsfig">${window.CCFigure?.[id] || `<img src="${fig}" alt="${esc(d.name)}">`}</div>
   <div class="d-who"><p class="lat">${esc(d.en)}</p><p>${z(d.role)}</p><p class="mtags">${d.tags.map((x) => `<span>#${esc(x)}</span>`).join('')}</p></div>
-  <p class="d-quote">${z(d.quote)}</p></section>
+  <p class="d-quote">${nb(z(d.quote))}</p></section>
 
 <section class="d-stats">${d.stats.map(([n, t], i) => `<p class="s${i}"><b data-n="${n}">${n}</b>${z(t)}</p>`).join('')}</section>
 
@@ -40,7 +42,7 @@ window.CCDossier = (() => {
   ${d.guess.slice().sort((a, b) => b[3] - a[3]).slice(0, 3).map(([k, a, b, n, how, use]) => `<div class="sr rv"><span class="gk"><span>${z(a)}</span>${sure(n)}</span><h3>${esc(b)}</h3><p class="how">${esc(how)}</p><p class="use">${esc(use)}</p></div>`).join('')}</section>
 
 <section class="d-find"><h2 class="rv">想找${P}，<br>不用問人。<small class="en" lang="en">To find him, no need to ask.</small></h2>
-  <div class="fd rv"><b>${esc(d.where[0][0])}</b><span>${esc(d.where[0][1])}</span><p>${esc(d.where[0][3])}</p></div>
+  <div class="fd rv"><b>${esc(d.where[0][0])}</b><span>${esc(d.where[0][1])}</span>${d.where[0][3] ? `<p>${esc(d.where[0][3])}</p>` : ''}</div>
   <div class="fn rv"><p class="lb2">${z(`買${P}一個，身邊 ${d.net.length} 個人一起奉送`)}</p>${d.net.slice(0, 3).map(([a, ap, w, how]) => `<p><b>${esc(a)}</b><span>${esc(how)}</span></p>`).join('')}</div></section>
 
 <section class="d-nx1"><h2 class="rv">${P}的下一步，<br>本店先排好了。<small class="en" lang="en">His next move, already lined up.</small></h2>
@@ -56,26 +58,15 @@ window.CCDossier = (() => {
 <section class="d-day"><h2 class="rv">左邊是${P}願意讓人知道的一天，<br><em>右邊是${P}最怕被看見的。</em><small class="en" lang="en">Left: the day he is happy to share. Right: what he fears you will see.</small></h2>
   <div class="road" id="dsroad"><i class="ln"></i><i class="lf"></i><span class="go">${M('stand')}</span>${d.day.map(([t, a, x, s, c]) => `<div class="ev ${s ? 'se' : ''} rv">${CCInfo.icon(c)}<b>${esc(t)}</b><span>${esc(a)}</span><p>${esc(x)}</p></div>`).join('')}</div></section>
 
-<section class="d-hours"><h2 class="rv">一格就是一筆。<br>${P}醒著，就有紀錄。<small class="en" lang="en">One square, one record. If he is awake, it is logged.</small></h2>
-  <div class="hrs">${d.hours.map(([h, g, k, a]) => `<div class="rv"><b>${h}</b><span>${'<i class="g"></i>'.repeat(g)}${'<i class="k"></i>'.repeat(k)}${'<i></i>'.repeat(a)}</span></div>`).join('')}</div>
-  <div class="grd rv"><p><i></i><b>${grd[0]}</b>${z(`灰的拼出${P}`)}</p><p><i class="k"></i><b>${grd[1]}</b>${z(`黑的看穿${P}`)}</p><p><i class="g"></i><b>${grd[2]}</b>${z(`綠的對付${P}`)}</p></div></section>
-
-<section class="d-guess"><h2 class="rv">${P}從沒說過，<br>但足跡替${P}說了。<small class="en" lang="en">He never said it. His footprints did.</small></h2>${d.guess.map(([k, a, b, n, how, use], i) => `<div class="gs g${i} rv">${art(k, n)}<div class="gt"><span class="gk"><span>${z(a)}</span>${sure(n)}</span><h3>${z(b)}</h3><p>${esc(how)}</p><p class="us">→ ${esc(use)}</p></div></div>`).join('')}</section>
-
-<section class="d-where"><h2 class="rv">想見${P}，<br>照這張表去就對了。<small class="en" lang="en">Want to meet him? Follow this schedule.</small></h2>${d.where.map(([a, t, bars, n]) => `<div class="wh rv"><h3>${z(a)}</h3><span>${esc(t)}</span><div class="br">${bars.map(([s, e]) => `<i style="left:${(s / 14.81).toFixed(2)}%;width:${((e - s) / 14.81).toFixed(2)}%">${M('stand')}</i>`).join('')}</div><p>${esc(n)}</p></div>`).join('')}<div class="ax"><span>09</span><span>15</span><span>21</span><span>03</span><span>09</span></div></section>
+<section class="d-where"><h2 class="rv">想見${P}，<br>照這張表去就對了。<small class="en" lang="en">Want to meet him? Follow this schedule.</small></h2>${d.where.map(([a, t, bars, n]) => `<div class="wh rv"><h3>${z(a)}</h3><span>${esc(t)}</span><div class="br">${bars.map(([s, e]) => `<i style="left:${(s / 14.81).toFixed(2)}%;width:${((e - s) / 14.81).toFixed(2)}%">${M('stand')}</i>`).join('')}</div>${n ? `<p>${esc(n)}</p>` : ''}</div>`).join('')}<div class="ax"><span>09</span><span>15</span><span>21</span><span>03</span><span>09</span></div></section>
 
 <section class="d-net"><h2 class="rv">買${P}一個，<br>身邊 ${d.net.length} 個人一起奉送。<small class="en" lang="en">Buy him, and get the ${d.net.length} people around him free.</small></h2><div class="nt" id="dsnet"><svg class="wires" aria-hidden="true"></svg><div class="hub">${M('stand')}</div>${d.net.map(([a, ap, n, u, one], i) => `<div class="pp p${i % 2} ${one ? 'one' : ''} rv" style="--z:${(0.5 + n / 24).toFixed(2)}">${M('stand')}<div><b>${z(a)}</b><span>${esc(ap)}・${n} 次</span><p>→ ${esc(u)}</p></div></div>`).join('')}</div><p class="d-note">${z(`灰色的人不知道${P}在看。`)}</p></section>
 
 <section class="d-comp"><h2 class="rv">都分類好了。<small class="en" lang="en">All sorted for you.</small></h2><div class="tm">${d.comp.map((r) => `<div style="flex-grow:${r.reduce((s, x) => s + x[1], 0)}">${r.map(([c, n]) => `<div class="tl rv" style="flex-grow:${n}">${CCInfo.icon(c)}<p><b>${esc(C[c])}</b><em>${esc(E[c])}</em></p><strong>${n}</strong></div>`).join('')}</div>`).join('')}</div></section>
 
-<section class="d-next"><h2 class="rv">${P}的下五步，<br>本店先排好了。<small class="en" lang="en">His next five moves, already lined up.</small></h2>${d.next.map(([n, a, b, c], i) => `<div class="nx rv" style="--p:${n}"><span class="fill">${M('stand')}<span>${M('stand')}</span></span><div><strong>${n}%</strong><h3>${z(a)}</h3><p>依據：${esc(b)}</p><p class="us">→ ${esc(c)}</p></div></div>`).join('')}</section>
-
-<section class="d-use"><h2 class="rv">一份副本，<br>五種用法。<small class="en" lang="en">One copy, five uses.</small></h2>${d.use.map(([k, a, b]) => `<div class="uu rv">${Man.scene(k)}<div><h3>${z(a)}</h3><p>${z(b)}</p></div></div>`).join('')}</section>
-
 </details>
 
 <section class="d-end"><div class="bx rv">${Man.scene('pack')}</div><h2 class="rv">${total} 筆，<br>本店都替您整理好了。<small class="en" lang="en">${total} records, all organised for you by Copy Co.</small></h2><p class="lb rv">${d.labels.map((x) => `<span>${esc(x)}</span>`).join('')}</p>
-  <details><summary>${z(`看 ${d.logCount || 44} 筆重點紀錄`)}</summary><div class="lg">${d.log.map((l) => (l.length < 2 ? `<h4>${esc(l[0])}</h4>` : `<div class="${/高危/.test(l[3]) ? 'hi' : ''}"><b>${esc(l[0])}</b><span>${esc(l[1])}</span><p>${esc(l[2])}</p></div>`)).join('')}</div></details>
   <p class="lat">YOUR DATA IS OUR BUSINESS.</p></section></article>`;
     // 女性人物：英文小標的代名詞一起換
     return d.she ? out.replace(/(<small class="en" lang="en">)(.*?)(<\/small>)/g, (m, a, b, c) => a + b.replace(/\bhe\b/g, 'she').replace(/\bHe\b/g, 'She').replace(/\bhis\b/g, 'her').replace(/\bHis\b/g, 'Her').replace(/\bhim\b/g, 'her') + c) : out;
