@@ -758,3 +758,43 @@ html body .alarm .t2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http
 html body .skim{margin:28px 0 0;color:#00D200;font-size:26px;line-height:1.5;font-weight:350;font-stretch:110%}
 html body .skim .en{display:block;color:#AAAAAA;font-size:18px;margin-top:4px}
 @media (max-width:700px),(max-height:500px){html body .skim{margin-top:14px;font-size:13px}html body .skim .en{font-size:10px}}
+
+/* v83 品牌影片：角落足跡計數 */
+.film-s{position:relative}
+html body .fp-count{position:absolute;left:56px;top:48px;z-index:3;display:flex;align-items:baseline;gap:12px;color:#00D200;font-size:26px;font-weight:350;font-stretch:110%;background:rgba(0,0,0,.72);padding:14px 22px;border:1px solid #00D200}
+html body .fp-count i{width:12px;height:12px;background:#00D200;align-self:center;animation:fpBlink 1s steps(1) infinite}
+html body .fp-count b{font-family:var(--en-font);font-weight:700;font-stretch:140%;font-size:40px;color:#fff;min-width:3ch;text-align:right}
+html body .fp-count .en{display:none}
+@keyframes fpBlink{50%{opacity:0}}
+/* v83 生活習慣：副本完成度、選 3 項提示、分類篩選 */
+html body .copy-meter{margin:28px 0 0}
+html body .copy-meter .cm-h{display:flex;justify-content:space-between;align-items:baseline;font-size:24px;font-weight:350;font-stretch:110%}
+html body .copy-meter .cm-h b{font-family:var(--en-font);font-weight:700;font-stretch:140%;font-size:44px;color:#00D200}
+html body .copy-meter .cm-t{position:relative;height:16px;background:#1a1a1a;border:1px solid #5A5A5A;margin-top:8px}
+html body .copy-meter .cm-t i{position:absolute;left:0;top:0;bottom:0;width:0;background:#00D200;transition:width .45s cubic-bezier(.2,1.4,.4,1)}
+html body .copy-meter .cm-t em{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff}
+html body .copy-meter .cm-n{margin-top:10px;color:#AAAAAA;font-size:22px}
+html body .copy-meter.ok .cm-n{color:#00D200}
+html body .tag-groups{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 8px}
+html body .tag-groups .tg{border:1px solid #5A5A5A;background:#000;color:#fff;padding:8px 18px;font-size:22px;font-weight:350;font-stretch:110%;line-height:1.2;text-align:left}
+html body .tag-groups .tg .en{display:block;font-size:13px;color:#AAAAAA}
+html body .tag-groups .tg[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+html body .tag-groups .tg[aria-pressed=true] .en{color:#5A5A5A}
+html body .chips .chip[hidden]{display:none}
+@media (max-width:700px),(max-height:500px){
+  html body .fp-count{left:12px;top:12px;font-size:12px;padding:6px 10px;gap:6px}
+  html body .fp-count b{font-size:18px}
+  html body .copy-meter .cm-h{font-size:13px}
+  html body .copy-meter .cm-h b{font-size:22px}
+  html body .copy-meter .cm-t{height:10px}
+  html body .copy-meter .cm-n{font-size:12px}
+  html body .tag-groups{gap:6px;margin:14px 0 4px}
+  html body .tag-groups .tg{padding:5px 10px;font-size:12px}
+  html body .tag-groups .tg .en{font-size:9px}
+}
+/* v83 手機版生活習慣：改 2 欄、字級縮小（原本 4 欄 20px 會互相重疊） */
+@media (max-width:700px),(max-height:500px){
+  html body .wrap .chips.many{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:14px 0 18px!important}
+  html body .wrap .chips.many .chip{height:50px!important;font-size:14px!important;padding:0 8px!important}
+  html body .wrap .chips.many .chip .en{font-size:10px!important}
+}
