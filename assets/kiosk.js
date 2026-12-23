@@ -748,7 +748,7 @@
       $('#close').onclick = () => { m.hidden = true; m.innerHTML = ''; };
     } catch (e) { onErr(e); }
   }
-  function finish() { act(async () => { try { ended(await sapi('POST', '/finish')); } catch (e) { if (e.message === 'print_unresolved') toast(t('finish.waitReceipt')); else throw e; } }); }
+  function finish() { act(async () => { try { ended(await sapi('POST', '/finish')); } catch (e) { if (e.message === 'print_unresolved') lock(); else throw e; } }); }
 
   // ---------- 離開、結束、重置 ----------
   async function leave() {
@@ -770,7 +770,8 @@
     st.sub = 'ended'; st.view = 'shop'; smooth(render);
     clearTimeout(st.timers.end); st.timers.end = setTimeout(reset, 7000);
   }
-  function lock() { $('#modal').hidden = true; st.sub = 'lock'; st.view = 'shop'; render(); }
+  // 不再停在「請洽工作人員」頁：收據狀態不明時也直接到感謝光臨，幾秒後回首頁
+  function lock() { $('#modal').hidden = true; st.sub = 'ended'; st.view = 'shop'; smooth(render); clearTimeout(st.timers.end); st.timers.end = setTimeout(reset, 7000); }
   function renderLock(sc) {
     sc.innerHTML = `<section class="dark"><div><p class="slogan">${esc(t('finish.waitReceipt'))}</p><div class="mark m2">${esc(t('staff.assistance'))}</div>
       <div class="start"><button class="btn" id="open" type="button">${esc(t('staff.title'))}</button></div></div></section>`;
