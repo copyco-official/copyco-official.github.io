@@ -412,3 +412,6 @@ html body .film-s.film-c{padding-bottom:26vh!important}
 /* 頂欄下方綠色光暈要露出來（足跡列在光暈底下） */
 html body .hd{position:relative;z-index:65}
 html body #fpBar{z-index:55!important}
+/* v106 交易須知：條文白字（英文翻譯維持灰） */
+html body #doc .terms :is(h2,h3,p),html body .doc .terms :is(h2,h3,p){color:#fff!important}
+html body .doc .terms :is(h2,h3,p) > small.en,html body .doc .terms small.en{color:#AAAAAA!important}

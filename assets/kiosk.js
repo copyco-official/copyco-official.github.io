@@ -262,9 +262,15 @@
       if (stopped || !box.isConnected) return stop();
       k++;
       if (k >= pages.length) { stop(); cue(); return; }
-      box.scrollTo({ top: pages[k].offsetTop - pages[0].offsetTop, behavior: reduce ? 'auto' : 'smooth' });
-      measure();
+      // 自己捲到下一條：先關掉吸附，用動畫捲過去（Safari／Chrome 都一樣順，不會被彈回原位）
+      box.style.scrollSnapType = 'none';
+      const from = box.scrollTop, to = pages[k].offsetTop - pages[0].offsetTop, t0 = performance.now(), D = reduce ? 1 : 420;
+      const ease = (x) => 1 - Math.pow(1 - x, 3);
+      const go = (now) => { const p = Math.min(1, (now - t0) / D); box.scrollTop = from + (to - from) * ease(p); if (p < 1) requestAnimationFrame(go); else measure(); };
+      requestAnimationFrame(go);
     }, 1300);
+    box.addEventListener('wheel', () => { stop(); box.style.scrollSnapType = ''; }, { passive: true, once: true });
+    box.addEventListener('pointerdown', () => { stop(); box.style.scrollSnapType = ''; }, { once: true });
     $('#chk').onchange = (e) => { $('#go').disabled = !e.target.checked; if (e.target.checked) stop(); };
     $('#go').onclick = () => act(async () => { stop(); io.disconnect(); accept(await sapi('POST', '/consent', { consent: true, termsVersion: st.terms.version, maxScrollPct: st.notice.maxPct, reachedBottom: st.notice.bottom, seenClauseIds: [...st.notice.seen] })); });
   }
