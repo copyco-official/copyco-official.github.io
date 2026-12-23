@@ -715,3 +715,28 @@ html body .brandpage>.fine{padding:0 var(--pad)}
 @media (orientation:landscape) and (min-height:501px){
   html body .hd .nav button[aria-current=page]::after{bottom:auto;top:calc(100% + 8px)}
 }
+
+/* v75 反問頁警示：全螢幕跳出（綠黑閃爍＋警示三角＋警示膠帶），之後內容震動彈入。不用紅色 */
+.alarm{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;animation:alOut .35s ease-in 1.7s forwards}
+.alarm .al-flash{position:absolute;inset:0;background:#000;animation:alFlash .9s steps(1) forwards}
+@keyframes alFlash{0%{background:#00D200}12%{background:#000}24%{background:#00D200}36%{background:#000}48%{background:#00D200}60%,100%{background:rgba(0,0,0,.92)}}
+.alarm .al-in{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;color:#00D200;transform:translate(-50%,-50%);animation:alSlam .55s cubic-bezier(.2,1.6,.4,1) .15s both,alShake .45s linear .7s 2}
+.alarm .al-in svg{width:min(56vw,560px);height:auto;display:block;filter:drop-shadow(0 0 40px #00D200)}
+.alarm .al-in b{margin-top:32px;font-family:var(--tc-font);font-weight:700;font-stretch:125%;font-size:min(16vw,160px);line-height:1;color:#00D200;letter-spacing:.06em}
+.alarm .al-in em{margin-top:12px;font-style:normal;font-family:var(--en-font);font-weight:700;font-stretch:140%;font-size:min(6vw,56px);letter-spacing:.2em;color:#fff}
+@keyframes alSlam{0%{transform:translate(-50%,-50%) scale(3.2);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes alShake{0%,100%{margin-left:0}20%{margin-left:-18px}40%{margin-left:16px}60%{margin-left:-12px}80%{margin-left:8px}}
+.alarm .al-tape{position:absolute;left:-10%;width:120%;height:min(9vh,110px);background:repeating-linear-gradient(-45deg,#00D200 0 40px,#000 40px 80px);display:flex;align-items:center;overflow:hidden;box-shadow:0 0 30px #00D200}
+.alarm .al-tape>div{display:flex;white-space:nowrap;animation:alTape 1.6s linear infinite}
+.alarm .al-tape span{display:inline-flex;align-items:center;gap:.5em;margin-right:1.2em;padding:.15em .6em;background:#000;color:#00D200;font-family:var(--en-font);font-weight:700;font-stretch:125%;font-size:min(4vh,44px)}
+.alarm .al-tape span svg{height:1em;width:auto}
+.alarm .t1{top:14%;transform:rotate(-6deg) translateX(-120%);animation:alIn1 .4s cubic-bezier(.2,.9,.3,1) .35s forwards}
+.alarm .t2{bottom:14%;transform:rotate(5deg) translateX(120%);animation:alIn2 .4s cubic-bezier(.2,.9,.3,1) .45s forwards}
+.alarm .t2>div{animation-direction:reverse}
+@keyframes alIn1{to{transform:rotate(-6deg) translateX(0)}}
+@keyframes alIn2{to{transform:rotate(5deg) translateX(0)}}
+@keyframes alTape{to{transform:translateX(-50%)}}
+@keyframes alOut{to{opacity:0;visibility:hidden}}
+.learn.alarmed .slide{animation:alPop .5s cubic-bezier(.2,1.5,.4,1) 1.85s both,alShake .4s linear 2.35s 1}
+@keyframes alPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.alarm{animation:alOut .2s 0.4s forwards}.alarm *{animation:none!important}.alarm .t1,.alarm .t2{transform:none}.learn.alarmed .slide{animation:none}}

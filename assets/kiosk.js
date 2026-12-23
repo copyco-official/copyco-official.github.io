@@ -441,6 +441,19 @@
       <div class="nav"><div class="dots">${slides.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
       <button class="btn wide" id="next" type="button">${tb(last ? 'k.learn.go' : 'k.learn.next')}</button></div></section>`;
     sc.scrollTop = 0;
+    // 第一頁（反問）出現時：全螢幕警示彈出——綠黑閃爍、警示三角重擊、警示膠帶橫掃，接著反問文字震動彈入
+    const akey = `${CC.store.get(SID) || ''}|${o.accepted}|${o.round ?? ''}`;
+    if (i === 0 && st.alarmKey !== akey) {
+      st.alarmKey = akey;
+      const L = $('.learn', sc); L.classList.add('alarmed');
+      const tri = '<svg viewBox="727.6 276.3 9.2 8.3" aria-hidden="true"><path fill="currentColor" d="M731.5,276.86l-3.68,6.37c-.32.55.08,1.24.72,1.24h7.36c.64,0,1.030-.69.72-1.24l-3.69-6.37C732.61,276.3,731.82,276.3,731.5,276.86Z"/><rect fill="#000" x="731.81" y="278.62" width=".61" height="3.41"/><rect fill="#000" x="731.81" y="282.8" width=".61" height=".61"/></svg>';
+      const tape = Array.from({ length: 8 }, () => `<span>${tri}警告 WARNING</span>`).join('');
+      const al = document.createElement('div');
+      al.className = 'alarm'; al.setAttribute('aria-hidden', 'true');
+      al.innerHTML = `<div class="al-flash"></div><div class="al-tape t1"><div>${tape}${tape}</div></div><div class="al-tape t2"><div>${tape}${tape}</div></div><div class="al-in">${tri}<b>警告</b><em>WARNING</em></div>`;
+      document.body.append(al);
+      setTimeout(() => al.remove(), reduce ? 600 : 2100);
+    }
     $('#next').onclick = () => { if (!last) { st.learnIdx++; return renderLearn(sc); } act(async () => { st.learnIdx = 0; accept(await sapi('POST', '/learn-done')); }); };
   }
 
