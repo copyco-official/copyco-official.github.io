@@ -17,10 +17,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <script>
 {
   // 展場螢幕：32 吋直式 9:16（1080×1920）。整個畫面等比縮放置中，比例與現場一致。
-  // 網址加 ?landscape 可檢視橫式版面（1920×1080）。
   const f = document.getElementById('fit');
   // 電腦橫式螢幕：改用 1920 寬的橫式版面，寬度貼齊視窗、高度隨視窗（不留黑邊）
-  const landscape = () => /landscape/.test(location.search) || (innerWidth > innerHeight * 1.05 && innerHeight > 500);
+  const landscape = () => false; // 只做直式：電腦橫式螢幕也固定顯示 1080×1920 直式版面，等比縮放置中
   let W = 1080, H = 1920;
   // 手機：不縮放，直接用手機版面
   const vw = () => document.documentElement.clientWidth;
