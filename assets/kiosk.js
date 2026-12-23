@@ -187,7 +187,7 @@
     clearTimeout(st.timers.video);
     // 有拍好的影片（media/brand-film.mp4）時播到影片結束為止，不受動畫秒數限制；120 秒是保險
     // 展場另有平板循環播放完整影片，這裡最多只播 10 秒；「略過」第 3 秒出現
-    st.timers.video = setTimeout(done, Math.max(0, 10000 - (Date.now() - st.videoStart)));
+    st.timers.video = setTimeout(done, Math.max(0, secs * 1000 - (Date.now() - st.videoStart))); // 完整播完（約 27 秒，播完會自己通知），不再 10 秒就切掉
     setTimeout(() => { const k = $('#skip'); if (k) k.hidden = false; }, Math.max(0, 3000 - (Date.now() - st.videoStart)));
 
     const v = $('video', sc); if (v) v.onended = done;
