@@ -808,7 +808,8 @@ html body .chips .chip[hidden]{display:none}
 #fpBar b{font-family:var(--en-font);font-weight:700;font-stretch:140%;font-size:24px;color:#fff;min-width:3.2ch;text-align:right}
 #fpBar em{font-style:normal;font-family:var(--en-font);font-weight:400;font-stretch:120%;font-size:18px;color:#AAAAAA;margin-left:.3em}
 @keyframes fpBlink{50%{opacity:0}}
-body.fp-on .screen{padding-top:var(--fph)}
+body.fp-on .screen{margin-top:var(--fph);height:calc(100vh - var(--hd) - var(--fph))}
+body.fp-on .wrap{min-height:calc(100vh - var(--hd) - var(--fph))}
 body.fp-on .modal,body.fp-on #modal{z-index:70}
 @media (max-width:700px),(max-height:500px){:root{--fph:26px}#fpBar{padding:0 14px;font-size:11px;gap:6px}#fpBar b{font-size:14px}#fpBar em{font-size:11px}#fpBar i{width:6px;height:6px}}
 /* v84 可讀性修正：橫式品牌故事日期縮小不擠到右欄；橫式頂欄按鈕高度隨文字；手機生活習慣標題不壓到小人方塊 */
@@ -833,3 +834,86 @@ html body .enter::after,html body .nk i{animation:none!important}
 :root{--fph:72px}
 html body #fpBar{border-bottom:0;background:transparent;height:auto;top:calc(var(--hd,112px) + 28px);left:auto;right:var(--pad,72px);padding:0}
 @media (max-width:700px),(max-height:500px){:root{--fph:34px}html body #fpBar{top:calc(var(--hd,56px) + 10px);right:14px}}
+
+/* v91 一屏看完：按鈕固定在畫面底部（不用往下滑才找得到）；生活習慣頁壓縮；橫式內容加寬、置中 */
+html body .bar{position:sticky;bottom:0;z-index:5;margin-top:auto;padding:28px 0 28px;background:linear-gradient(rgba(0,0,0,0),#000 32%)}
+html body .bar .btn{width:100%}
+@media (min-width:701px) and (min-height:501px){
+  html body .copy-meter{margin-top:16px}
+  html body .tag-groups{margin:16px 0 4px}
+  html body .wrap .chips.many{gap:8px!important;margin:12px 0 8px!important}
+  html body .wrap .chips.many .chip{height:48px!important}
+}
+@media (orientation:landscape) and (min-height:501px){
+  html body .wrap{max-width:1760px;padding-top:40px;padding-bottom:0}
+  html body .tag-top .mosaic{display:none}
+  html body .tag-top .h1{font-size:56px}
+  html body .tag-top .lead{margin-top:6px}
+  html body .wrap .chips.many{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+  html body .doc{max-height:calc(100vh - var(--hd) - var(--fph) - 430px)!important}
+}
+/* v91 橫式：生活習慣左右兩欄（左：標題、完成度、分類；右：68 項），掃描頁左右兩欄，交易須知置中，一屏看完 */
+@media (orientation:landscape) and (min-height:501px){
+  html body .wrap:has(> .tag-top){display:grid;grid-template-columns:500px minmax(0,1fr);column-gap:56px;grid-template-rows:auto auto auto 1fr auto;align-content:start}
+  html body .wrap:has(> .tag-top) > .tag-top{grid-column:1;grid-row:1}
+  html body .wrap:has(> .tag-top) > .copy-meter{grid-column:1;grid-row:2}
+  html body .wrap:has(> .tag-top) > .tag-groups{grid-column:1;grid-row:3;align-self:start}
+  html body .wrap:has(> .tag-top) > .chips{grid-column:2;grid-row:1 / span 4;align-self:start;margin-top:0!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  html body .wrap:has(> .tag-top) > .bar{grid-column:1 / -1;grid-row:5}
+  html body .wrap:has(> .tag-top) .chips.many .chip{height:46px!important}
+  html body .tag-top .h1{font-size:48px;white-space:normal}
+  html body .wrap:has(> .scanstage){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:72px;align-content:center;align-items:center}
+  html body .wrap:has(> .scanstage) > .scanstage{grid-column:1;grid-row:1 / span 2;display:block}
+  html body .wrap:has(> .scanstage) .scanart{max-height:44vh;margin-top:32px}
+  html body .wrap:has(> .scanstage) .scanart svg{max-height:44vh;width:auto}
+  html body .wrap:has(> .scanstage) > .reco{grid-column:2;grid-row:1;margin:0}
+  html body .wrap:has(> .scanstage) > #pickReco{grid-column:2;grid-row:2;margin-top:24px}
+  html body .narrow{margin-left:auto;margin-right:auto}
+}
+@media (orientation:portrait) and (min-width:701px){
+  html body .doc{max-height:calc(100vh - var(--hd) - var(--fph) - 720px)!important}
+}
+@media (orientation:landscape) and (min-height:501px){
+  html body .wrap:has(> .narrow){align-items:center}
+  html body .wrap > .narrow{width:100%;max-width:1200px;margin-left:auto;margin-right:auto}
+  html body .doc{max-height:calc(100vh - var(--hd) - var(--fph) - 600px)!important;min-height:220px}
+  html body .wrap .tag-top h1.h1{white-space:normal;font-size:44px}
+  html body .wrap:has(> .scanstage) .scanart{width:min(100%,520px);max-height:none;margin-top:24px}
+  html body .wrap:has(> .scanstage) .scanart svg{width:100%;height:auto;max-height:none}
+}
+@media (orientation:landscape) and (min-height:501px){
+  html body .wrap:has(> .tag-top) > .tag-top{display:block}
+  html body .wrap:has(> .tag-top) > .tag-top > svg,html body .wrap:has(> .tag-top) > .tag-top > :not(div){display:none}
+  html body .wrap:has(> .tag-top) > .tag-top .lead{font-size:18px;margin-top:8px}
+  html body .wrap:has(> .tag-top) > .tag-top .count{margin-top:8px}
+  html body .wrap:has(> .tag-top) > .copy-meter{margin-top:20px}
+  html body .wrap:has(> .tag-top) > .tag-groups .tg{padding:6px 12px;font-size:18px}
+  html body .wrap.wrap:has(> .tag-top) > .chips.many > .chip.chip{height:58px!important;min-height:0!important;font-size:17px!important;padding:0 8px!important}
+  html body .wrap.wrap:has(> .tag-top) > .chips.many > .chip.chip .en{font-size:11px!important}
+  html body .wrap:has(> .tag-top) > .chips.many{gap:6px!important}
+}
+@media (orientation:landscape) and (min-height:501px){
+  html body .wrap .tag-top h1.h1[data-t][data-t][data-t][data-t]{font-size:46px!important;line-height:1.15}
+  html body .wrap .tag-top h1.h1 small[data-t][data-t][data-t][data-t]{font-size:22px!important}
+  html body .wrap .tag-top p.lead[data-t][data-t][data-t][data-t],html body .wrap .tag-top p.lead [data-t][data-t][data-t][data-t]{font-size:17px!important}
+}
+/* v91 橫式說明頁：小人依視窗高度縮放、副本熱門用途排兩欄，一屏看完 */
+@media (orientation:landscape) and (min-height:501px){
+  html body .learn .stop-man{height:30vh!important;width:auto!important;margin:0 0 28px 0!important}
+  html body .learn .risks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
+  html body .learn .risks .risk-man,html body .learn .risks > div > svg{height:64px!important;width:auto!important}
+}
+/* 直式生活習慣：再壓縮一點，68 項與按鈕一屏看完 */
+@media (orientation:portrait) and (min-width:701px){
+  html body .wrap .chips.many{gap:6px!important;margin:10px 0 4px!important}
+  html body .wrap .chips.many .chip{height:42px!important}
+  html body .copy-meter{margin-top:10px}
+  html body .copy-meter .cm-n{margin-top:6px}
+  html body .tag-groups{margin:12px 0 2px}
+  html body .tag-groups .tg{padding:6px 14px}
+}
+/* 說明頁下一步按鈕固定在畫面底部 */
+html body .learn > .nav{position:sticky;bottom:0;z-index:5;background:linear-gradient(rgba(0,0,0,0),#000 30%);padding-top:28px;padding-bottom:24px}
+@media (orientation:landscape) and (min-height:501px){html body .learn .q{font-size:44px!important}}
+@media (orientation:portrait) and (min-width:701px){html body .wrap .chips.many .chip{height:40px!important}html body .wrap:has(> .tag-top) .tag-top{margin-bottom:0}}
+@media (orientation:landscape) and (min-height:501px){html body .learn .risks{grid-template-columns:repeat(2,minmax(0,1fr))}html body .learn .risks > div{grid-template-columns:64px minmax(0,1fr)!important;gap:2px 20px!important;padding:14px 0!important;font-size:18px!important}html body .learn .risks .scene,html body .learn .risks > div > svg{width:56px!important;height:auto!important}html body .learn .risks b{font-size:24px!important}}

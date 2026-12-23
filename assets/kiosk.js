@@ -340,7 +340,7 @@
       ${p ? `<div class="reco"><div class="pimg">${pimg(p.images?.front)}</div>
         <div><p class="muted">${tb('k.reco.title')}</p><div class="nm">${esc(pname(p))}</div><div class="muted">${esc(p.productId)}</div>
         ${r.common.length ? `<p class="lbl">${tb('k.reco.common')}</p><div class="tags">${r.common.map((x) => `<span class="tag on">${esc(CC.tagLabel(x))}</span>`).join('')}</div>` : ''}
-        <p class="muted note">${tb('k.reco.note')}</p></div></div>${(phone() || noScanner()) ? `<button class="btn wide" id="pickReco" type="button">${b2('就是他了！', 'That’s the one!')}</button>` : ''}` : ''}`);
+        <p class="muted note">${tb('k.reco.note')}</p></div></div>${true ? `<button class="btn wide" id="pickReco" type="button">${b2('就是他了！', 'That’s the one!')}</button>` : ''}` : ''}`);
     if ($('#pickReco') && $('.reco')) { $('.reco').style.cursor = 'pointer'; $('.reco').onclick = (e) => { if (e.target.id !== 'pickReco') $('#pickReco').click(); }; }
     if ($('#pickReco')) $('#pickReco').onclick = async () => { const x = (await api('GET', '/api/kiosk/products')).find((q) => q.productId === p.productId); if (x) typeScan(x.barcode); };
     if (st.scan.state) scanState(st.scan.state, st.scan.cls, st.scan.retry);
