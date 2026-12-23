@@ -119,7 +119,7 @@
 
   // 1 待機：只有「開始購物」；右上角自由切換中英
   // 公開網站（GitHub Pages）：只能看品牌理念、商品製程；商品選購只列型錄與試閱版，完整人物檔案須在實體門市完成交易
-  const publicWeb = () => qs.get('public') === '1' || (/\.github\.io$/.test(location.hostname) && qs.get('dev') !== '1');
+  const publicWeb = () => !(window.CC_SITE?.store && CC_SITE.store()) && (qs.get('public') === '1' || (/\.github\.io$/.test(location.hostname) && qs.get('dev') !== '1'));
   function renderPublicShop(sc) {
     $('#modal').hidden = true;
     const D = window.CCDossierData || {};
@@ -350,7 +350,7 @@
 
   const phone = () => matchMedia('(max-width:700px),(max-height:500px)').matches;
   // 沒有條碼槍時（用網址開的修改／預覽環境，或加 ?dev=1）：推薦的人物可以直接點選。展場用 START 啟動檔（file://）開，不會出現。
-  const noScanner = () => location.protocol !== 'file:' || qs.get('dev') === '1';
+  const noScanner = () => qs.get('dev') === '1' || (location.protocol !== 'file:' && !(window.CC_SITE?.store && CC_SITE.store()));
   const typeScan = (code) => { for (const ch of `${code}`) document.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); };
   // 8 商品頁（部分預覽 P1／P2）
   function previewSpecs(p) {

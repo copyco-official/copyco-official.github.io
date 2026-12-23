@@ -9,7 +9,9 @@ window.CC_SITE = {
   paperMm: 58,
 };
 window.CC_SITE.base = () => (window.CC_SITE.siteUrl || location.href.replace(/[^/]*([?#].*)?$/, '')).replace(/\/+$/, '');
-window.CC_SITE.printing = () => { const p = window.CC_SITE.printer; return p === 'on' || (p === 'auto' && (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))); };
+// 門市模式：展場螢幕直接開 https://copyco-official.github.io/store/ 就是完整體驗（可結帳、印收據、用條碼槍）；一般網址仍是公開版（只看品牌理念、製程、試閱）
+window.CC_SITE.store = () => { try { if (/[?&]store=1\b/.test(location.search)) sessionStorage.setItem('cc.store', '1'); return sessionStorage.getItem('cc.store') === '1' || /[?&]store=1\b/.test(location.search); } catch { return /[?&]store=1\b/.test(location.search); } };
+window.CC_SITE.printing = () => { const p = window.CC_SITE.printer; return p === 'on' || (p === 'auto' && (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || window.CC_SITE.store())); };
 // 收據查詢碼：只有掃收據 QR（網址帶 k）才能看完整人物副本；同一款商品的查詢碼固定
 window.CC_SITE.key = (pid) => { let h = 2166136261; for (const c of `${pid}|copyco-receipt-2026`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36).toUpperCase().padStart(6, '0').slice(-6); };
 // 收據序號：5 碼英數混合（看起來隨機），內含商品編號與檢查碼，可反查是哪一款商品；同一筆交易的收據與螢幕顯示相同

@@ -65,3 +65,10 @@
 - 客服專線改為 02-5207-6520（backend.js 的數位收據頁尾、brandinfo.js、about.js）。
 - 宙黑體 woff2 用 ZevHeiTC-N-VF.otf 重新輸出：收錄全站用到的字（2013 字，含全形標點與英數），字重 250–700、字寬 100–125、IDSP 固定 10。
 - 之後新增文字，在網站資料夾執行：`python3 make_font.py . assets/ZevHeiTC-VF.woff2 assets/ZevHeiTC-VF.woff2`（需要 fonttools、brotli；make_font.py 裡的 otf 路徑改成你電腦上的檔案位置）。
+
+
+## 展場用 GitHub 網址（門市模式）
+- 展場螢幕開：https://copyco-official.github.io/store/ → 完整體驗（暱稱、交易須知、條碼槍、優惠、結帳、印收據）。
+- 觀眾手機掃 QR 開的一般網址仍是公開版：只看品牌理念、商品製程、商品型錄（試閱版）、收據序號查詢。
+- 用「啟動展場_線上版_Windows.bat」（或 Mac 版）開啟：全螢幕＋不跳列印視窗，收據直接送到預設印表機。需要網路。
+- 沒網路時改用原本的「啟動展場_Windows.bat」（開本機檔案，離線也能用）。
