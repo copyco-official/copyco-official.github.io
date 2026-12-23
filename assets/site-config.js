@@ -9,7 +9,7 @@ window.CC_SITE = {
   paperMm: 58,
   // 評論區：Google Apps Script「網頁應用程式」網址（https://script.google.com/macros/s/……/exec）。
   // 照「評論區設定步驟.md」部署後貼在這裡；留空時，評論只存在送出的那支手機上，別人看不到。
-  reviewsApi: '',
+  reviewsApi: 'https://script.google.com/macros/s/AKfycbzxLykYAOkQkGSpHiWH0pC1ryWc0KB7-JQ6AnGDNwWjewZxfEUUid8GryoNspaHXWbj/exec',
 };
 window.CC_SITE.base = () => (window.CC_SITE.siteUrl || location.href.replace(/[^/]*([?#].*)?$/, '')).replace(/\/+$/, '');
 // 門市模式：展場螢幕直接開 https://copyco-official.github.io/store/ 就是完整體驗（可結帳、印收據、用條碼槍）；一般網址仍是公開版（只看品牌理念、製程、試閱）
