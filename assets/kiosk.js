@@ -215,6 +215,7 @@
     const d = st.terms.document;
     page(sc, `<div class="narrow"><h1 class="h1">${tb('k.terms.title')}</h1>
       <div class="doc" id="doc">${CC.renderTerms(d, { showIds: false })}</div>
+      <p class="skim">${b2('好多字要看？要不直接勾選「我已詳閱上述交易須知」吧，像平常一樣。', 'So many words? Just tick “I have read the terms above,” like you always do.')}</p>
       <label class="agree"><input type="checkbox" id="chk"><span>${b2(d.confirm, CC.termsEn()?.confirm)}</span></label>
       <button class="btn wide" id="go" type="button" disabled>${tb('k.terms.go')}</button></div>`);
     const box = $('#doc');
