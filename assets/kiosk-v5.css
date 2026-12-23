@@ -405,3 +405,5 @@ html body .close-c #rFinish2{transition:opacity .9s ease .6s}
 html body .bye .mark{line-height:1.38!important}
 /* v100 開場直式：人物往下一些；「開始購物」再往下、和人物拉開 */
 @media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:24vh!important}html body .enter{margin-top:150px!important}}
+/* v101 開場直式：整組再往下一點點 */
+@media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:16vh!important}}
