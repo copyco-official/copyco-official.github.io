@@ -87,11 +87,11 @@
   const fp = { n: 0, t0: 0, iv: null };
   function fpBar() {
     let el = $('#fpBar');
-    const on = st.view === 'shop' && st.sub === 'session' && !publicWeb();
+    const on = st.view === 'shop' && st.sub === 'session' && !publicWeb() && !st.sv?.transaction; // 交易完成後不再計時
     document.body.classList.toggle('fp-on', on);
     if (!on) { if (el) el.hidden = true; return; }
     if (!el) { el = document.createElement('div'); el.id = 'fpBar'; el.setAttribute('aria-hidden', 'true'); document.body.append(el);
-      el.innerHTML = `<i></i><span class="l">${b2('正在收集您的足跡⋯⋯', 'Collecting your footprints…')}</span><b id="fpN">0</b><span class="u">${b2('筆', 'records')}</span><em id="fpT">00:00</em>`; }
+      el.innerHTML = `<i></i><span class="l">${b2('正在收集您的足跡⋯⋯', 'Collecting your footprints…')}</span><em id="fpT">00:00</em>`; }
     el.hidden = false;
     if (!fp.t0) { fp.t0 = Date.now(); fp.n = 3 + Math.floor(Math.random() * 6); }
     if (!fp.iv) fp.iv = setInterval(() => {
@@ -600,25 +600,25 @@
   }
   // 交易完成：會員暱稱、在本店停留的時間與足跡；再依他選的生活習慣，列出真實發生過的外洩案例與研究
   const RISK = [
-    ['臉書 5.33 億筆資料外洩', '2021 年，含電話、生日、居住地的用戶資料被免費貼上駭客論壇，台灣約 73 萬筆。', 'iThome，2021',
-      'Facebook: 533 million records leaked', 'In 2021, profiles with phone numbers, birthdays and locations were posted free on a hacker forum, about 730,000 of them from Taiwan.', 'iThome, 2021'],
-    ['解除分期付款詐騙', '歹徒常駭入電商資料庫，拿到姓名、電話與訂單內容，再假冒客服打電話騙錢。', '內政部警政署刑事警察局',
-      'The “cancel your instalments” scam', 'Fraudsters break into online shops’ databases for names, phone numbers and orders, then call posing as customer service.', 'Criminal Investigation Bureau, Taiwan'],
-    ['1.8 億筆外送訂單外洩', '2021 年，印度達美樂的訂單資料被做成搜尋網站，輸入手機號碼就查得到姓名、地址與下單位置。', 'The Next Web，2021',
-      '180 million delivery orders exposed', 'In 2021, Domino’s India order data became a searchable site: type in a phone number and see the name, address and order location.', 'The Next Web, 2021'],
-    ['4 個地點，認出 95% 的人', '研究分析 150 萬人的移動紀錄：只要知道 4 個時間與地點，就能認出其中 95% 的人。', 'Scientific Reports，2013',
-      'Four places single out 95% of people', 'A study of 1.5 million people’s movements found four time-and-place points enough to identify 95% of them.', 'Scientific Reports, 2013'],
-    ['按讚就能猜出您是誰', '研究只用臉書按讚紀錄，就推測出性傾向、政治立場與種族，準確率 85% 到 95%。', 'PNAS，2013',
-      'Your likes give you away', 'Using Facebook Likes alone, researchers predicted sexual orientation, political views and ethnicity with 85–95% accuracy.', 'PNAS, 2013'],
-    ['匿名評分，也認得出人', 'Netflix 公開去名化的觀影評分，研究者比對 IMDb 上的公開評分，就認出用戶與他們看過的片。', 'Narayanan & Shmatikov，2008',
-      'Anonymous ratings, named viewers', 'Netflix released “anonymised” film ratings; researchers matched them with public IMDb ratings and identified users and what they watched.', 'Narayanan & Shmatikov, 2008'],
-    ['7 億筆職場資料被兜售', '2021 年，含姓名、電話、職稱與工作經歷的 LinkedIn 資料被打包出售，開價 5,000 美元。', 'iThome，2021',
-      '700 million work profiles for sale', 'In 2021, LinkedIn data with names, phone numbers, job titles and work history was bundled and offered for US$5,000.', 'iThome, 2021'],
-    ['經期 App 把資料分給廣告平台', '美國聯邦貿易委員會指出，經期 App Flo 曾把經期、懷孕計畫等資料分享給 Facebook 與 Google 的分析服務。', '美國聯邦貿易委員會，2021',
-      'A period app shared with ad platforms', 'The US FTC found that the period app Flo shared data such as periods and pregnancy plans with Facebook’s and Google’s analytics.', 'US Federal Trade Commission, 2021'],
+    ['臉書 5.33 億筆資料外洩', '2021 年 4 月，資安公司 Hudson Rock 發現 106 國、5.33 億筆臉書用戶資料被免費貼上駭客論壇，台灣約 73 萬筆，含電話、生日、居住地。白話說：手機號碼一旦連上帳號，詐騙集團就知道該打給誰、怎麼稱呼您。', 'iThome，2021',
+      'Facebook: 533 million records leaked', 'In April 2021, security firm Hudson Rock found 533 million Facebook users’ records from 106 countries posted free on a hacker forum, about 730,000 from Taiwan, with phone numbers, birthdays and locations. In plain words: once your number is tied to an account, scammers know whom to call and what to call you.', 'iThome, 2021'],
+    ['解除分期付款詐騙', '刑事警察局統計，「解除分期付款」多年來都是受害件數最多的詐騙手法：歹徒駭入電商資料庫，拿到姓名、電話、訂單與付款方式，再假冒客服來電。白話說：對方說得出您買了什麼、花多少，您很難不信。', '內政部警政署刑事警察局',
+      'The “cancel your instalments” scam', 'Taiwan’s Criminal Investigation Bureau reports this has long been the most common scam: criminals break into online shops’ databases for names, phone numbers, orders and payment methods, then call posing as customer service. In plain words: when the caller knows what you bought and what you paid, it is hard not to believe them.', 'Criminal Investigation Bureau, Taiwan'],
+    ['1.8 億筆外送訂單外洩', '2021 年，印度達美樂約 1.8 億筆訂單外洩，被做成可以搜尋的網站：輸入手機號碼，就看得到姓名、地址和下單位置。白話說：每一次外送，都在替陌生人記下您住哪裡、幾點在家。', 'The Next Web，2021',
+      '180 million delivery orders exposed', 'In 2021, about 180 million Domino’s India orders leaked and became a searchable site: type in a phone number and see the name, address and order location. In plain words: every delivery tells a stranger where you live and when you are home.', 'The Next Web, 2021'],
+    ['4 個地點，認出 95% 的人', '2013 年，美國麻省理工學院等團隊在《Scientific Reports》分析 150 萬人、15 個月的手機位置紀錄，發現只要知道 4 個時間與地點，就能認出其中 95% 的人。白話說：就算拿掉名字，您的移動路線本身就是名字。', 'Scientific Reports，2013',
+      'Four places single out 95% of people', 'In 2013, a team led by MIT analysed 15 months of phone location data from 1.5 million people in Scientific Reports and found four time-and-place points enough to identify 95% of them. In plain words: remove the name, and your route still says who you are.', 'Scientific Reports, 2013'],
+    ['按讚就能猜出您是誰', '2013 年，英國劍橋大學與微軟研究院在《美國國家科學院院刊》分析 5.8 萬名美國臉書用戶，只看按讚紀錄，就推測出性傾向、政治立場與種族，準確率 85% 到 95%。白話說：您沒說出口的事，按讚已經替您說了。', 'PNAS，2013',
+      'Your likes give you away', 'In 2013, the University of Cambridge and Microsoft Research studied 58,000 US Facebook users in PNAS and, from Likes alone, predicted sexual orientation, political views and ethnicity with 85–95% accuracy. In plain words: what you never said out loud, your likes already did.', 'PNAS, 2013'],
+    ['匿名評分，也認得出人', '2008 年，美國德州大學奧斯汀分校的研究者，把 Netflix 公開的「匿名」觀影評分和 IMDb 上的公開評分比對，就認出用戶和他們看過的片。白話說：看過哪些片就足以認出您，也洩漏您的喜好與祕密。', 'Narayanan & Shmatikov，2008',
+      'Anonymous ratings, named viewers', 'In 2008, researchers at the University of Texas at Austin matched Netflix’s “anonymised” film ratings with public IMDb ratings and identified users and what they had watched. In plain words: what you watch is enough to recognise you, and it gives away your tastes and secrets.', 'Narayanan & Shmatikov, 2008'],
+    ['7 億筆職場資料被兜售', '2021 年 6 月，約 7 億筆 LinkedIn 用戶資料在網路論壇兜售，含姓名、電話、職稱與工作經歷，開價 5,000 美元。白話說：您的學歷和工作經歷，是假徵才、假獵頭最好用的開場白。', 'iThome，2021',
+      '700 million work profiles for sale', 'In June 2021, about 700 million LinkedIn users’ records with names, phone numbers, job titles and work history were offered on a forum for US$5,000. In plain words: your school and work history make the perfect opening line for fake recruiters.', 'iThome, 2021'],
+    ['經期 App 把資料分給廣告平台', '2021 年，美國聯邦貿易委員會指出，經期 App Flo 曾把用戶的經期、懷孕計畫等資料，分享給 Facebook 與 Google 的分析服務。白話說：您以為只寫給自己看的身體紀錄，可能成了廣告投放的依據。', '美國聯邦貿易委員會，2021',
+      'A period app shared with ad platforms', 'In 2021, the US Federal Trade Commission found that the period app Flo had shared users’ period and pregnancy data with Facebook’s and Google’s analytics. In plain words: the body records you thought were just for you may decide which ads you see.', 'US Federal Trade Commission, 2021'],
   ];
-  const STRAVA = ['跑步路線，洩漏軍事基地', '2018 年，運動 App Strava 公開熱點圖，士兵的慢跑路線讓多處軍事基地的位置曝光。', 'WIRED，2018',
-    'Running routes exposed military bases', 'In 2018, the fitness app Strava published a heatmap; soldiers’ jogging routes revealed the locations of military bases.', 'WIRED, 2018'];
+  const STRAVA = ['跑步路線，洩漏軍事基地', '2018 年，運動 App Strava 公開全球熱點圖，士兵上傳的慢跑路線，讓多處軍事基地的位置和巡邏路線曝光。白話說：您常跑的路線，會畫出您住哪裡、幾點出門。', 'WIRED，2018',
+    'Running routes exposed military bases', 'In 2018, the fitness app Strava published a global heatmap; soldiers’ jogging routes revealed military bases and patrol paths. In plain words: your usual running route maps where you live and when you leave.', 'WIRED, 2018'];
   const GSIZE = [12, 8, 8, 8, 12, 8, 8, 4];
   function riskPicks() {
     const all = window.__cfg.tags.tags, grp = []; GSIZE.forEach((n, g) => { for (let k = 0; k < n; k++) grp.push(g); });
@@ -630,11 +630,11 @@
     const secs = fp.t0 ? Math.floor((Date.now() - fp.t0) / 1000) : (st.sv.transaction.summary?.dwellSeconds || 0);
     const mmss = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
     field('k');
-    page(sc, `<div class="narrow sm"><h1 class="h1">交易完成，<span class="sm-nick">${esc(st.nick || '')}</span><small class="en" lang="en">Purchase complete, ${esc(st.nick || '')}</small></h1>
-      <div class="sm-st"><div><span>${b2('您在本店停留', 'Time in store')}</span><b>${mmss}</b></div><div><span>${b2('您留下的足跡', 'Footprints you left')}</span><b>${fp.n}<small>${b2('筆', 'records')}</small></b></div></div>
+    page(sc, `<div class="narrow sm"><h1 class="h1"><span class="sm-nick">${esc(st.nick || '')}</span><span class="sm-done">交易完成。<small class="en" lang="en">Purchase complete.</small></span></h1>
+      <div class="sm-st"><div><span>${b2('您在本店停留', 'Time in store')}</span><b>${mmss}</b></div></div>
       <p class="sm-l">${b2('和您習慣相同的人，資料曾經這樣外流。', 'People with your habits have had their data leaked like this.')}</p>
       <div class="sm-c">${riskPicks().map(({ tags, c }) => `<div class="rk"><p class="rk-t">${b2('您選了', 'You picked')}　${tags.slice(0, 2).map((x) => `<em>${esc(CC.tagLabel(x))}</em>`).join('')}</p><h3>${b2(c[0], c[3])}</h3><p>${b2(c[1], c[4])}</p><small>${/[\u4e00-\u9fff]/.test(c[2]) ? b2(c[2], c[5]) : esc(c[5])}</small></div>`).join('')}</div>
-      <p class="sm-r">${b2('下次按下「同意」之前，先把風險說明看完。', 'Next time, read the risks before you tap “Agree”.')}</p>
+      <p class="sm-r">${b2('下次按下「同意」之前，記得先把風險說明看完。', 'Next time, before you tap “Agree”, remember to read the risks first.')}</p>
       <button class="btn wide" id="go" type="button">${tb('k.done.go')}</button></div>`);
     $('#go').onclick = () => act(async () => { st.reveal = await sapi('GET', `/reveal?lang=${CC.getLang()}`); st.doneSub = 'reveal'; render(); });
   }
@@ -658,18 +658,21 @@
     $$('mark', box).forEach((m) => m.classList.add('hl'));
     const marks = $$('mark', box); let raf = 0, t0 = 0;
     const dur = Math.max(6000, Math.min(14000, (box.scrollHeight - box.clientHeight) * 4));
+    // 滑到哪裡，畫記到哪裡（自動跑或自己滑都一樣）
+    const paint = () => { const top = box.getBoundingClientRect().top, edge = top + box.clientHeight * 0.75; marks.forEach((m) => { if (!m.classList.contains('got') && m.getBoundingClientRect().top < edge) m.classList.add('got'); }); if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) marks.forEach((m) => m.classList.add('got')); };
+    box.addEventListener('scroll', paint, { passive: true });
     const run = (ts) => {
       if (!box.isConnected) return;
       if (!t0) t0 = ts;
       const k = Math.min(1, (ts - t0) / dur);
       box.scrollTop = (box.scrollHeight - box.clientHeight) * k;
-      const edge = box.scrollTop + box.clientHeight * 0.72;
-      marks.forEach((m) => { if (!m.classList.contains('got') && m.offsetTop < edge) m.classList.add('got'); });
-      if (k < 1) raf = requestAnimationFrame(run); else marks.forEach((m) => m.classList.add('got'));
+      paint();
+      if (k < 1) raf = requestAnimationFrame(run);
     };
     const stopRun = () => cancelAnimationFrame(raf);
-    box.addEventListener('wheel', () => { stopRun(); marks.forEach((m) => m.classList.add('got')); }, { once: true, passive: true });
-    box.addEventListener('pointerdown', () => { stopRun(); marks.forEach((m) => m.classList.add('got')); }, { once: true });
+    box.addEventListener('wheel', stopRun, { once: true, passive: true });
+    box.addEventListener('pointerdown', stopRun, { once: true });
+    paint();
     if (reduce) marks.forEach((m) => m.classList.add('got')); else setTimeout(() => { raf = requestAnimationFrame(run); }, 700);
     $('#go').onclick = () => act(async () => { stopRun(); st.copy = await sapi('GET', '/copy'); st.doneSub = 'copy'; render(); });
   }
@@ -679,7 +682,7 @@
     page(sc, `<div class="dossier"><div>${c.fullPage ? '' : `<div class="muted">${esc(c.productId)}${c.copyNo ? `　${esc(c.copyNo)}` : ''}</div>
       <h1 class="h1" style="margin-top:6px">${esc(pname(c))}</h1>`}
       ${CCDossier.has(c.productId) ? '<div class="dsw" id="ds"></div>' : c.fullPage ? CC.fullCopy(c, { dark: true }) : CC.copySections(c)}
-      <p class="closing">${tb('brand.closing')}</p><button class="btn wide" id="rFinish2" type="button">${tb('k.rc.finish')}</button></div></div>`);
+      <section class="close-c"><div><p class="closing">${tb('brand.closing').replace(/^([^<]*?，)([^<]*?。)/, '<span class="nb">$1</span><span class="nb">$2</span>')}</p><button class="btn wide" id="rFinish2" type="button">${tb('k.rc.finish')}</button></div></section></div></div>`);
     if ($('#ds')) CCDossier.mount($('#ds'), c.productId);
     $('#rFinish2').onclick = finish;
     receiptCard();

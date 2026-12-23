@@ -27,7 +27,7 @@ window.CCDossier = (() => {
     const fig = `media/products/${id}.svg`;
     const P = '他', total = d.stats[0][0], grd = d.grd || [268, 33, 11];
     const tip = (side) => ([y, x, a, b, up]) => `<div class="tip ${side}${up ? ' up' : ''}" style="top:${y}%;--q:${x}%"><i></i><p><b>${z(a)}</b>${esc(b)}</p></div>`;
-    const out = `<article class="ds"><div class="dm" aria-hidden="true">${Man.mosaic([], 'mini')}<span>${z('本店已替您整理')}</span><b><em id="dsn">0</em>／${d.stats[0][0]} 筆</b></div>
+    const out = `<article class="ds"><div class="dm" aria-hidden="true">${Man.mosaic([], 'mini')}<span>${z('本店已替您整理')}</span><em id="dsn" hidden>0</em></div>
 
 <section class="d-cover"><h1>${esc(d.name)}</h1><div class="main d-fig" id="dsfig">${window.CCFigure?.[id] || `<img src="${fig}" alt="${esc(d.name)}">`}</div>
   <div class="d-who"><p class="lat">${esc(d.en)}</p><p>${z(d.role)}</p><p class="mtags">${d.tags.map((x) => `<span>#${esc(x)}</span>`).join('')}</p></div>
@@ -49,6 +49,8 @@ window.CCDossier = (() => {
   <div class="n1 rv"><strong>${d.next[0][0]}%</strong><h3>${esc(d.next[0][1])}</h3><p>${esc(d.next[0][2])}</p><p class="use">${esc(d.next[0][3])}</p></div></section>
 
 <details class="d-full"><summary>${z('展開完整副本')}</summary>
+<section class="d-comp"><h2 class="rv">都分類好了。<small class="en" lang="en">All sorted for you.</small></h2><div class="tm2">${(() => { const all = d.comp.flat().sort((x, y) => y[1] - x[1]); const rows = []; for (let q = 0; q < all.length; q += 2) rows.push(all.slice(q, q + 2)); return rows.map((r) => `<div class="tr" style="flex-grow:${r.reduce((t, x) => t + x[1], 0)}">${r.map(([c, n]) => `<div class="tl rv" style="flex-grow:${Math.max(n, r.reduce((t, x) => t + x[1], 0) * 0.34)}">${CCInfo.icon(c)}<p><b>${esc(C[c])}</b><em>${esc(E[c])}</em></p><strong>${n}</strong></div>`).join('')}</div>`).join(''); })()}</div></section>
+
 <section class="d-body"><h2 class="rv">${P}的身體，<br>App 比${P}清楚。<small class="en" lang="en">His apps know his body better than he does.</small></h2>
   <div class="figbox rv"><img src="${fig}" alt=""><div class="hl h178"><span>${esc(d.body.height[1])}</span></div><div class="hl h174"><span><b>${z('身高')}</b>${esc(d.body.height[0])}</span></div>${d.body.left.map(tip('l')).join('')}${d.body.right.map(tip('r')).join('')}</div>
   <dl class="d-id rv">${d.id.map(([a, b]) => `<div><dt>${z(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></section>
@@ -58,16 +60,11 @@ window.CCDossier = (() => {
 <section class="d-day"><h2 class="rv">左邊是${P}願意讓人知道的一天，<br><em>右邊是${P}最怕被看見的。</em><small class="en" lang="en">Left: the day he is happy to share. Right: what he fears you will see.</small></h2>
   <div class="road" id="dsroad"><i class="ln"></i><i class="lf"></i><span class="go">${M('stand')}</span>${d.day.map(([t, a, x, s, c]) => `<div class="ev ${s ? 'se' : ''} rv">${CCInfo.icon(c)}<b>${esc(t)}</b><span>${esc(a)}</span><p>${esc(x)}</p></div>`).join('')}</div></section>
 
-<section class="d-where"><h2 class="rv">想見${P}，<br>照這張表去就對了。<small class="en" lang="en">Want to meet him? Follow this schedule.</small></h2>${d.where.map(([a, t, bars, n]) => `<div class="wh rv"><h3>${z(a)}</h3><span>${esc(t)}</span><div class="br">${bars.map(([s, e]) => `<i style="left:${(s / 14.81).toFixed(2)}%;width:${((e - s) / 14.81).toFixed(2)}%">${M('stand')}</i>`).join('')}</div>${n ? `<p>${esc(n)}</p>` : ''}</div>`).join('')}<div class="ax"><span>09</span><span>15</span><span>21</span><span>03</span><span>09</span></div></section>
 
-<section class="d-net"><h2 class="rv">買${P}一個，<br>身邊 ${d.net.length} 個人一起奉送。<small class="en" lang="en">Buy him, and get the ${d.net.length} people around him free.</small></h2><div class="nt" id="dsnet"><svg class="wires" aria-hidden="true"></svg><div class="hub">${M('stand')}</div>${d.net.map(([a, ap, n, u, one], i) => `<div class="pp p${i % 2} ${one ? 'one' : ''} rv" style="--z:${(0.5 + n / 24).toFixed(2)}">${M('stand')}<div><b>${z(a)}</b><span>${esc(ap)}・${n} 次</span><p>→ ${esc(u)}</p></div></div>`).join('')}</div><p class="d-note">${z(`灰色的人不知道${P}在看。`)}</p></section>
-
-<section class="d-comp"><h2 class="rv">都分類好了。<small class="en" lang="en">All sorted for you.</small></h2><div class="tm">${d.comp.map((r) => `<div style="flex-grow:${r.reduce((s, x) => s + x[1], 0)}">${r.map(([c, n]) => `<div class="tl rv" style="flex-grow:${n}">${CCInfo.icon(c)}<p><b>${esc(C[c])}</b><em>${esc(E[c])}</em></p><strong>${n}</strong></div>`).join('')}</div>`).join('')}</div></section>
 
 </details>
 
-<section class="d-end"><div class="bx rv">${Man.scene('pack')}</div><h2 class="rv">${total} 筆，<br>本店都替您整理好了。<small class="en" lang="en">${total} records, all organised for you by Copy Co.</small></h2><p class="lb rv">${d.labels.map((x) => `<span>${esc(x)}</span>`).join('')}</p>
-  <p class="lat">YOUR DATA IS OUR BUSINESS.</p></section></article>`;
+</article>`;
     // 女性人物：英文小標的代名詞一起換
     return d.she ? out.replace(/(<small class="en" lang="en">)(.*?)(<\/small>)/g, (m, a, b, c) => a + b.replace(/\bhe\b/g, 'she').replace(/\bHe\b/g, 'She').replace(/\bhis\b/g, 'her').replace(/\bHis\b/g, 'Her').replace(/\bhim\b/g, 'her') + c) : out;
   }
@@ -80,7 +77,7 @@ window.CCDossier = (() => {
     host.querySelectorAll('.rv').forEach((e) => io.observe(e));
     // 人際網絡的連線：依實際排版位置計算
     const wires = () => {
-      const box = $('#dsnet'), b = box.getBoundingClientRect(), k = box.offsetWidth / b.width || 1, h = $('.hub').getBoundingClientRect(), v = $('.wires');
+      const box = $('#dsnet'); if (!box) return; const b = box.getBoundingClientRect(), k = box.offsetWidth / b.width || 1, h = $('.hub').getBoundingClientRect(), v = $('.wires');
       v.setAttribute('viewBox', `0 0 ${b.width * k} ${b.height * k}`);
       const hx = (h.left + h.width / 2 - b.left) * k, hy = (h.top + h.height * 0.35 - b.top) * k;
       v.innerHTML = [...box.querySelectorAll('.pp')].map((p, i) => { const m = p.querySelector('.man').getBoundingClientRect(); const x = (m.left + m.width / 2 - b.left) * k, y = (m.top + m.height * 0.3 - b.top) * k; return `<path d="M${hx} ${hy}L${x} ${y}" stroke="${d.net[i][4] ? '#5A5A5A' : G}" stroke-width="${1 + d.net[i][2] / 4}" ${d.net[i][4] ? 'stroke-dasharray="8 7"' : ''}/>`; }).join('');
@@ -92,7 +89,7 @@ window.CCDossier = (() => {
       const vh = innerHeight, r = root.getBoundingClientRect(), p = cl(-r.top / (r.height - vh * 1.4));
       num.textContent = Math.round(p * d.stats[0][0]);
       const n = Math.round(p * 47); if (n !== lit) { lit = n; Man.light(mini, Array.from({ length: n }, (_, i) => i)); }
-      const q = road.getBoundingClientRect(); road.style.setProperty('--p', cl((vh * 0.55 - q.top) / q.height).toFixed(4));
+      if (!road) return; const q = road.getBoundingClientRect(); road.style.setProperty('--p', cl((vh * 0.55 - q.top) / q.height).toFixed(4));
     };
     const on = () => { raf = raf || requestAnimationFrame(draw); };
     const ro = new ResizeObserver(() => { wires(); on(); }); ro.observe(root);

@@ -336,3 +336,36 @@ html body .co-r #pay{margin-top:64px!important}
 @media (max-width:700px),(max-height:500px){html body .rcpt .rlogo{height:30px}html body .co-r #pay{margin-top:28px!important}}
 html body .must .btn#mustOk,html body .must #mustOk:not(:disabled):hover{background:#000!important;color:#00D200!important;box-shadow:none!important;height:110px!important;font-size:40px}
 html body .must #mustOk .en{color:#00D200!important;font-size:18px}
+
+/* ===== v96 ===== */
+/* 避頭點：句首不出現標點；全站不再「任意斷字」 */
+html body *:not(.kv-mail){line-break:strict!important;word-break:normal!important;overflow-wrap:break-word!important}
+
+/* 交易完成：第一行暱稱、第二行「交易完成。」，都是白字 */
+html body .sm .h1 .sm-nick{display:block;color:#fff!important;font-family:'CC Sans',var(--sans);font-weight:400;letter-spacing:.02em}
+html body .sm .h1 .sm-done{display:block;color:#fff}
+html body .sm .h1 .sm-done .en{display:block}
+html body .sm-st{grid-template-columns:1fr}
+html body .rk p{line-height:1.65}
+
+/* 捫心自問：整頁往上，解鎖按鈕往上 */
+@media (orientation:portrait) and (min-width:701px){
+  html body .reveal{padding-top:0!important;margin-top:-24px;gap:24px!important}
+  html body .reveal aside .rv-speed{margin:16px 0 20px}
+  html body .reveal .stack{margin-top:0!important}
+  html body .reveal .doc{max-height:calc(100vh - var(--hd) - 620px)!important}
+}
+
+
+html body .dossier{padding-top:0!important;margin-top:0!important}
+html body .screen > .wrap:has(.dossier){padding-top:12px!important}
+/* 人物頁結尾：往下滑出一整頁黑底，只有這句話（中英）與綠色「完成交易」，置中 */
+html body .close-c{min-height:calc(100vh - var(--hd,112px));display:flex;align-items:center;justify-content:center;background:#000;margin:0 calc(-1*var(--pad,72px));padding:0 var(--pad,72px);text-align:center}
+html body .close-c > div{width:min(100%,900px)}
+html body .close-c .closing{margin:0;color:#fff!important;text-align:center;text-wrap:balance}
+html body .close-c .closing .en{display:block;margin-top:12px}
+html body .close-c #rFinish2{margin-top:72px!important;width:100%}
+/* 足跡紀錄列底下補黑，捲動時不會從縫隙透出字 */
+html body #fpBar{background:#000!important;left:0!important;right:0!important;padding:0 var(--pad,72px)!important;justify-content:flex-end;height:calc(var(--fph) + 3px)!important;top:calc(var(--hd,112px) - 1px)!important;align-items:center}
+/* 頂欄「品牌理念」「商品製程」「商品選購」滑過變綠，和「離開」一樣 */
+@media (hover:hover){html body .hd .nav button:hover,html body .hd .nav button:hover *,html body .tbtn:hover,html body .tbtn:hover *{color:#00D200!important}}

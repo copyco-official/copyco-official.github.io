@@ -83,3 +83,35 @@
 .ds .d-full[open]>summary{margin-bottom:0}.ds .d-full section{padding-left:0;padding-right:0}
 .ds ol.nkd{display:block!important}.ds .nkd li{width:100%}
 .ds .nkd li{grid-template-columns:clamp(88px,20cqw,216px) minmax(0,1fr)!important}.ds .nkd .nkt{font-size:calc(var(--b)*.82)!important;white-space:nowrap}
+
+/* v96（人物頁共用，展場與查詢頁都會載入） */
+/* 人物頁：「本店已替您整理」貼齊上方、不跳；不顯示筆數 */
+html body .ds .dm{top:0}
+html body .ds .dm #dsn{display:none}
+/* 滑鼠移動時字不閃：人物與文字各自一層，不做 hover 過場 */
+html body .ds *{transition:none!important}
+html body .ds :is(h1,h2,h3,p,b,span,dd,dt,li){backface-visibility:hidden}
+html body .ds .d-who,html body .ds .d-quote,html body .ds .d-cover h1{transform:translateZ(0)}
+
+/* 都分類好了：一列最多兩格、間隙一致、文字一律橫排 */
+html body .ds .tm2{display:flex;flex-direction:column;gap:10px;height:170cqw;margin:0 calc(-1*var(--g))}
+html body .ds .tm2 .tr{display:flex;gap:10px;flex-basis:0;min-height:26cqw}
+html body .ds .tm2 .tl{flex-basis:0;min-width:0;background:#00D200;color:#000;padding:2.4cqw;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+html body .ds .tm2 .tl .ci{width:13cqw;height:auto;margin:-.6cqw;flex:none}
+html body .ds .tm2 .tl b,html body .ds .tm2 .tl em{display:block;white-space:nowrap;writing-mode:horizontal-tb}
+html body .ds .tm2 .tl b{font-size:clamp(14px,2.6cqw,28px)}
+html body .ds .tm2 .tl em{font-size:clamp(11px,1.6cqw,18px);font-style:normal}
+html body .ds .tm2 .tl strong{position:absolute;right:2.4cqw;top:1.4cqw;font-size:9cqw;font-weight:250;line-height:1.1;font-variant-numeric:tabular-nums}
+html body .ds .tm2 .tr:first-child strong{font-size:14cqw}
+
+/* v92 起的人物頁共用規則：不要白底、數字置中、捲動不閃 */
+html body .ds .d-edu,html body .ds .d-use{background:#000!important;color:#fff!important;--field:#000}
+html body .ds .d-edu .en,html body .ds .d-use .en{color:#AAAAAA!important}
+html body .ds .d-edu li{border-bottom-color:#5A5A5A!important}
+html body .ds .rv,html body .ds .rv.in{opacity:1!important;transform:none!important;transition:none!important}
+html body .ds .ga .pop{opacity:1!important;transition:none!important}
+html body .ds .d-stats{justify-items:center;text-align:center;column-gap:4cqw;padding-left:4cqw;padding-right:4cqw}
+html body .ds .d-stats b{margin-left:0!important}
+html body .nb{white-space:nowrap}
+/* 「本店已替您整理」黏在上方時，和上面的頂欄之間不留縫（縮放後的半像素會透出底下的字） */
+html body .ds .dm{top:-1px!important;box-shadow:0 -6px 0 #000;transform:translateZ(0)}
