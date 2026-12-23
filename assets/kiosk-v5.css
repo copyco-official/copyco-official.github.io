@@ -407,3 +407,8 @@ html body .bye .mark{line-height:1.38!important}
 @media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:24vh!important}html body .enter{margin-top:150px!important}}
 /* v101 開場直式：整組再往下一點點 */
 @media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:16vh!important}}
+/* v105 品牌影片：整個往上 */
+html body .film-s.film-c{padding-bottom:26vh!important}
+/* 頂欄下方綠色光暈要露出來（足跡列在光暈底下） */
+html body .hd{position:relative;z-index:65}
+html body #fpBar{z-index:55!important}
