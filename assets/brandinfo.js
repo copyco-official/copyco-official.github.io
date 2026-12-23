@@ -3,7 +3,7 @@ window.CCInfo = (() => {
   const I = {
     'zh-TW': {
       product: '個人數位足跡全套組', price: 'NT$ 199',
-      maker: ['製造商', '副本商行 Copy Co.'], service: ['客服專線', '078-9777-5899'], hours: ['營業時間', '00:00–24:00｜全年無休'],
+      maker: ['製造商', '副本商行 Copy Co.'], service: ['客服專線', '078-9777-5899'], mail: ['客服信箱', 'copyco.official@gmail.com'], hours: ['營業時間', '00:00–24:00｜全年無休'],
       bulk: '本店另提供人物副本批量訂購、客製化搜集資料與加工服務。大量採購另享優惠，歡迎來電洽詢。',
       copyright: 'Copy Co. © 2026', slogan: 'YOUR DATA IS OUR BUSINESS.',
       infoTitle: '商品資訊', productLbl: '商品名', priceLbl: '售價',
@@ -33,7 +33,7 @@ window.CCInfo = (() => {
     },
     en: {
       product: 'Complete Personal Digital Footprint Set', price: 'NT$ 199',
-      maker: ['Manufacturer', 'Copy Co.'], service: ['Customer service', '078-9777-5899'], hours: ['Business hours', '00:00–24:00, daily'],
+      maker: ['Manufacturer', 'Copy Co.'], service: ['Customer service', '078-9777-5899'], mail: ['Customer service email', 'copyco.official@gmail.com'], hours: ['Business hours', '00:00–24:00, daily'],
       bulk: 'We also take bulk orders of person copies, custom data collection and processing. Volume discounts available. Call us.',
       copyright: 'Copy Co. © 2026', slogan: 'YOUR DATA IS OUR BUSINESS.',
       infoTitle: 'Product information', productLbl: 'Product', priceLbl: 'Price',

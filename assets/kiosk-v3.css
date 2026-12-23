@@ -616,3 +616,6 @@ html body .tag-top h1.h1{white-space:nowrap}
 html body .cc-load .mc{fill:currentColor;stroke:none;opacity:.18;animation:ccLd 1.8s steps(1) infinite;animation-delay:calc(var(--i) * 26ms)}
 @keyframes ccLd{0%{opacity:.18}8%,70%{opacity:1}78%,100%{opacity:.18}}
 @media (prefers-reduced-motion:reduce){html body .cc-load .mc{animation:none;opacity:1}}
+
+/* v68 客服信箱：長字串可換行 */
+.b-store .kv b.kv-mail{overflow-wrap:anywhere;font-family:'Google Sans Flex',sans-serif}

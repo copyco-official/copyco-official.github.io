@@ -103,7 +103,7 @@ window.KBrand = (() => {
         <ul class="rv-k">${REVIEWS.map(([n, who, zh, en], k) => `<li${k >= 3 ? ' class="more"' : ''}><div class="rv-who"><b>${esc(who)}</b><span class="rv-st" aria-label="${n} / 5">${'<i></i>'.repeat(n)}${'<i class="off"></i>'.repeat(5 - n)}</span></div><p>${b2(zh, en)}</p></li>`).join('')}</ul>
         <button class="btn ghost wide rv-more" id="rvMore" type="button" aria-expanded="false">${b2('查看更多評價', 'More reviews')}</button></section>
       <section class="b-row b-store"><h2>${b2('門市資訊', 'Store')}</h2><div>
-        <div class="kv">${[i.maker, i.service, i.hours].map(([a, v], n) => `<div><span>${b2(a, [q.maker, q.service, q.hours][n][0])}</span><b>${esc(v)}</b></div>`).join('')}</div>
+        <div class="kv">${[i.maker, i.service, i.mail, i.hours].map(([a, v], n) => `<div><span>${b2(a, [q.maker, q.service, q.mail, q.hours][n][0])}</span><b${n === 2 ? ' class="kv-mail"' : ''}>${esc(v)}</b></div>`).join('')}</div>
         <h3 class="b-shops-h">${b2('快閃門市', 'Pop-up stores')}</h3>${storeList()}
         <p class="b-shops-note">${b2('收購與加工全年無休；快閃店依檔期營業。', 'Collection and processing never stop; pop-up stores open by season.')}</p>
         <p class="b-bulk">${b2(i.bulk, q.bulk)}</p></div></section>
