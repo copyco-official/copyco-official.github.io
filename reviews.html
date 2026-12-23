@@ -116,7 +116,7 @@
       <ul class="list" id="guest">${guests.length ? guests.map((g) => row(g)).join('') : `<li class="empty">${note || '還沒有留言，來當第一位吧。'}<span class="en">${note ? '' : 'No reviews yet. Be the first.'}</span></li>`}</ul>
 
       <section class="form" id="form">
-        ${posted ? `<h2 class="tc-h">感謝您的評論！<span class="en h">THANK YOU!</span></h2><div class="done">本店確認內容後，就會刊登在顧客留言。<span class="en">Your review will appear once we’ve checked it.</span></div>` : `
+        ${posted ? `<h2 class="tc-h">感謝您的評論！<span class="en h">THANK YOU!</span></h2><div class="done">您的評論已刊登在顧客留言。<span class="en">Your review is now posted.</span></div>` : `
         <h2 class="tc-h">留下您的評論<span class="en h">WRITE A REVIEW</span></h2>
         <label>評分<span class="en">Rating</span><div class="pick" role="radiogroup" aria-label="評分">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-n="${n}" class="${n <= star ? 'on' : ''}" aria-label="${n} 顆星">★</button>`).join('')}</div></label>
         <label for="nick">暱稱（選填）<span class="en">Nickname (optional)</span><input id="nick" maxlength="16" autocomplete="off" placeholder="ANONYMOUS"></label>
@@ -134,9 +134,9 @@
     const check = () => {
       const v = txt.value.trim(), all = `${nick.value} ${v}`;
       document.getElementById('cnt').textContent = txt.value.length;
-      const pii = PII.test(all), bad = BAD.test(all);
-      warn.innerHTML = pii ? '請不要留下電話、Email、身分證字號或網址。<span class="en">Please don’t include phone numbers, emails, ID numbers or links.</span>' : bad ? '請文明留言。<span class="en">Please keep it civil.</span>' : '';
-      send.disabled = !v || pii || bad;
+      const pii = PII.test(all);
+      warn.innerHTML = pii ? '請不要留下電話、Email、身分證字號或網址。<span class="en">Please don’t include phone numbers, emails, ID numbers or links.</span>' : '';
+      send.disabled = !v || pii;
     };
     txt.oninput = check; nick.oninput = check;
     send.onclick = async () => {
@@ -144,7 +144,7 @@
       const r = { n: (nick.value.trim() || 'ANONYMOUS').toUpperCase().slice(0, 16), s: star, x: txt.value.trim().slice(0, 120), t: Date.now() };
       keepMine(r);
       if (API) { try { await fetch(API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(r) }); } catch {} }
-      posted = true; load();
+      posted = true; setTimeout(load, API ? 1500 : 0);
     };
   }
   async function load() {
