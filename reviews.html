@@ -111,7 +111,7 @@
     document.getElementById('rw').innerHTML = `
       <div class="top"><a href="./" aria-label="副本商行 Copy Co."><img src="media/brand/logo-g.svg" alt="副本商行 Copy Co."></a><span class="badge">顧客評論<span class="e">REVIEWS</span></span></div>
       <h1 class="tc-h">顧客評論<span class="en h">CUSTOMER REVIEWS</span></h1>
-      <div class="sum"><b>${avg}</b><div><span class="st">${stars(Math.round(avg))}</span><small class="tc-s">共 ${all.length} 則評論<span class="en">${all.length} reviews</span></small></div></div>
+      <div class="sum"><b>${avg}</b><div><span class="st">${stars(Math.round(avg))}</span></div></div>
 
       <ul class="list${open ? ' open' : ''}" id="rvList">${PICKS.map(([s, n, x, e]) => ({ s, n, x, e })).concat(guests).map((r, k) => row(r, '<span class="tag">已購買</span>', k >= 3)).join('')}</ul>
       <button class="more-btn" id="rvMore" type="button" aria-expanded="${open}">${open ? '收合評價<span class="en">Show less</span>' : '查看更多評價<span class="en">More reviews</span>'}</button>
@@ -155,10 +155,13 @@
       const res = await fetch(`${API}?t=${Date.now()}`);
       let g = (await res.json()).filter((g) => g && g.x).map((g) => ({ n: String(g.n || 'ANONYMOUS'), s: Math.max(1, Math.min(5, +g.s || 5)), x: String(g.x), t: g.t }));
       if (sent && !g.some((x) => x.x === sent.x && x.n === sent.n)) g = [sent, ...g];
-      if (JSON.stringify(g) !== JSON.stringify(cur)) { cur = g; draw(cur); }
+      const typing = !posted && (document.activeElement?.closest('#form') || document.getElementById('txt')?.value || document.getElementById('nick')?.value);
+      if (!typing && JSON.stringify(g) !== JSON.stringify(cur)) { cur = g; draw(cur); }
     } catch {}
   }
   draw([]);
   load();
+  setInterval(() => { if (!document.hidden) load(); }, 10000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 })();
 </script></body></html>
