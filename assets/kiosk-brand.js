@@ -60,8 +60,8 @@ window.KBrand = (() => {
   const STORES = [
     ['副本商行 雲科視傳店', 'Copy Co. YunTech VCD', '2026-12-29', '2026-12-30'],
     ['副本商行 雲科店', 'Copy Co. YunTech', '2027-05-05', '2027-05-09'],
-    ['副本商行 放視店', 'Copy Co. Fangshi', '2027-05-13', '2027-05-15'],
-    ['副本商行 新一代店', 'Copy Co. Young Designers', '2027-05-21', '2027-05-24'],
+    ['副本商行 放視店', 'Copy Co. VGW', '2027-05-13', '2027-05-15'],
+    ['副本商行 新一代店', 'Copy Co. YODEX', '2027-05-21', '2027-05-24'],
   ];
   const WK = ['日', '一', '二', '三', '四', '五', '六'], WKE = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const dd = (iso) => { const [y, m, d] = iso.split('-'); const w = new Date(+y, m - 1, +d).getDay(); return [`${m}.${d}（${WK[w]}）`, `${m}.${d} ${WKE[w]}`]; };
