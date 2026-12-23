@@ -711,3 +711,7 @@ html body .brandpage>.fine{padding:0 var(--pad)}
   html body .brandpage>.b-note{padding-left:0;padding-right:0}
   html body .brandpage>.fine{max-width:1440px;margin-left:auto;margin-right:auto;padding:0}
 }
+/* v74 橫式頂欄：作用中的綠點移到英文字下方，不壓字 */
+@media (orientation:landscape) and (min-height:501px){
+  html body .hd .nav button[aria-current=page]::after{bottom:auto;top:calc(100% + 8px)}
+}
