@@ -83,9 +83,27 @@
   }
 
   // ---------- 主渲染 ----------
+  // 足跡紀錄器：從開始互動到結束，畫面右上一直顯示「正在收集您的足跡」筆數與停留時間；每次點擊、打字、捲動都算
+  const fp = { n: 0, t0: 0, iv: null };
+  function fpBar() {
+    let el = $('#fpBar');
+    const on = st.view === 'shop' && st.sub === 'session' && !publicWeb();
+    document.body.classList.toggle('fp-on', on);
+    if (!on) { if (el) el.hidden = true; return; }
+    if (!el) { el = document.createElement('div'); el.id = 'fpBar'; el.setAttribute('aria-hidden', 'true'); document.body.append(el);
+      el.innerHTML = `<i></i><span class="l">${b2('正在收集您的足跡⋯⋯', 'Collecting your footprints…')}</span><b id="fpN">0</b><span class="u">${b2('筆', 'records')}</span><em id="fpT">00:00</em>`; }
+    el.hidden = false;
+    if (!fp.t0) { fp.t0 = Date.now(); fp.n = 3 + Math.floor(Math.random() * 6); }
+    if (!fp.iv) fp.iv = setInterval(() => {
+      if (!fp.t0) return; fp.n += Math.random() < .55 ? 1 : 0;
+      const s = Math.floor((Date.now() - fp.t0) / 1000);
+      const n = $('#fpN'), tt = $('#fpT'); if (n) n.textContent = fp.n; if (tt) tt.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }, 500);
+  }
+  ['pointerdown', 'keydown', 'wheel', 'touchmove', 'input'].forEach((ev) => document.addEventListener(ev, () => { if (fp.t0) fp.n += 1 + Math.floor(Math.random() * 3); }, { passive: true }));
   function render() {
     clearInterval(st.timers.tick); clearInterval(st.timers.rv); clearTimeout(st.timers.film);
-    header();
+    header(); fpBar();
     field('k');
     const sc = $('#screen');
     if (st.view !== 'shop') { $('#modal').hidden = true; sc.scrollTop = 0; return KBrand[st.view](sc, { go }); }
@@ -150,7 +168,7 @@
     idle.onclick = async () => { if (entering) return; entering = true; if (!reduce && !idle.classList.contains('near')) { idle.classList.add('near'); await new Promise((r) => setTimeout(r, 620)); } await enter(); entering = false; };
     const enter = () => act(async () => {
       const lang = CC.getLang();
-      st = { ...fresh(), mockBranch: st.mockBranch, offline: st.offline };
+      st = { ...fresh(), mockBranch: st.mockBranch, offline: st.offline }; fp.t0 = 0; fp.n = 0; { const fb = $('#fpBar'); if (fb) fb.hidden = true; document.body.classList.remove('fp-on'); }
       const sv = await api('POST', '/api/kiosk/sessions', { lang });
       ss.set(sv.sessionId); st.sub = 'session'; accept(sv);
     });
@@ -163,17 +181,15 @@
     if (st.sv.stage !== 'video') return;
     // 沒有拍好的影片時，直接播網站裡的 30 秒商行介紹動畫（intro.html，與平板循環播放的同一支）
     sc.innerHTML = `<section class="dark film-s" style="padding:0;justify-content:center">${has ? `<div class="film"><video src="media/brand-film.mp4" autoplay playsinline></video></div>` : `<iframe class="intro-f" src="intro.html" title="${CC.getLang() === 'en' ? 'Copy Co. introduction' : '副本商行介紹影片'}" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`}
-      <div class="fp-count" aria-live="off"><i></i>${b2('正在收集您的足跡⋯⋯', 'Collecting your footprints…')}<b id="fpN">0</b><span>${b2('筆', 'records')}</span></div>
       <button class="skip" id="skip" type="button" hidden><span>${tb('k.skip')}</span></button></section>`;
     const done = () => { if (st.sv.stage === 'video') act(async () => { const v = await sapi('POST', '/video-done'); smooth(() => accept(v)); }); };
     if (!st.videoStart) st.videoStart = Date.now();
     clearTimeout(st.timers.video);
     // 有拍好的影片（media/brand-film.mp4）時播到影片結束為止，不受動畫秒數限制；120 秒是保險
-    // 展場另有平板循環播放完整影片，這裡最多只播 15 秒；「略過」第 3 秒出現
-    st.timers.video = setTimeout(done, Math.max(0, 15000 - (Date.now() - st.videoStart)));
+    // 展場另有平板循環播放完整影片，這裡最多只播 10 秒；「略過」第 3 秒出現
+    st.timers.video = setTimeout(done, Math.max(0, 10000 - (Date.now() - st.videoStart)));
     setTimeout(() => { const k = $('#skip'); if (k) k.hidden = false; }, Math.max(0, 3000 - (Date.now() - st.videoStart)));
-    // 角落計數：足跡筆數不規則往上跳
-    (function tick() { const n = $('#fpN'); if (!n || st.sv.stage !== 'video') return; n.textContent = String(+n.textContent + 1 + Math.floor(Math.random() * 4)); setTimeout(tick, reduce ? 600 : 140 + Math.random() * 260); })();
+
     const v = $('video', sc); if (v) v.onended = done;
     $('#skip').onclick = done;
   }
@@ -252,7 +268,7 @@
     const lit = () => litTags();
     const sync = () => { Man.light($('.mosaic', sc), lit()); $('#cnt').innerHTML = `${t('k.tags.count', { n: `<b>${st.tags.length}</b>` })}<small class="en" lang="en">${st.tags.length} selected</small>`; $('#go').disabled = st.tags.length < 3; $$('.chip').forEach((b) => b.setAttribute('aria-pressed', st.tags.includes(b.dataset.k)));
       const n = st.tags.length, pct = n ? Math.min(99, Math.round(12 + 88 * (1 - Math.exp(-n / 3.4)))) : 0;
-      $('#cmP').textContent = `${pct}%`; $('#cmBar').style.width = `${pct}%`; $('.copy-meter').classList.toggle('ok', n >= 3);
+      $('#cmP').textContent = `${pct}%`; $('#cmBar').style.width = `${pct}%`; $('.copy-meter').classList.toggle('cm-ok', n >= 3);
       $('#cmN').innerHTML = n >= 3 ? b2('可以配對了！選越多，副本越像您。', 'Ready to match! The more you pick, the more it looks like you.') : b2(`選 3 項就能配對，還差 ${3 - n} 項`, `Pick 3 to match — ${3 - n} to go`); };
     const filt = () => { $$('.tg').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.g === st.tagGrp)); $$('.chip').forEach((b) => { b.hidden = st.tagGrp >= 0 && +b.dataset.g !== st.tagGrp; }); };
     $$('.tg').forEach((b) => (b.onclick = () => { st.tagGrp = +b.dataset.g; filt(); }));
@@ -444,10 +460,9 @@
     const cases = [...(c.cases || []), ...((com && com.cases) || [])];
     const slides = [];
     slides.push(`${Man.kv('stop-man')}<p class="q">${b2(c.question, ce.question)}</p>${o.accepted === 'free' && c.intercept ? `<p class="s muted" style="margin-top:28px">${b2(c.intercept, ce.intercept)}</p>` : ''}`);
+    // 為了 5 分鐘內走完：日常情境頁拿掉，本店小訣竅併到反問頁
+    slides[0] += `<p class="s" style="margin-top:32px">${b2(c.scenario, ce.scenario)}</p>`;
     if (com) {
-      slides.push(`<p class="q q2">${b2(com.daily, me.daily)}</p>
-        <div class="daily">${com.groups.map(([g, items], n) => `<div><b>${b2(g, me.groups[n][0])}</b>${items.map((x, j) => `<span>${b2(x, me.groups[n][1][j])}</span>`).join('')}</div>`).join('')}</div>
-        <p class="s">${b2(c.scenario, ce.scenario)}</p>`);
       slides.push(`<p class="lbl">${b2(com.riskTitle, me.riskTitle)}</p><div class="risks">${com.risks.map(([a, b], n) => `<div>${Man.kv('risk-man')}<b>${b2(a, me.risks[n][0])}</b><span>${b2(b, me.risks[n][1])}</span></div>`).join('')}</div>
         <p class="muted" style="margin-top:24px">${b2(com.riskNote, me.riskNote)}</p>`);
     }
@@ -690,7 +705,7 @@
   }
   function reset() {
     ss.del(); Object.values(st.timers).forEach((x) => { clearTimeout(x); clearInterval(x); });
-    st = { ...fresh(), mockBranch: st.mockBranch, offline: st.offline };
+    st = { ...fresh(), mockBranch: st.mockBranch, offline: st.offline }; fp.t0 = 0; fp.n = 0; { const fb = $('#fpBar'); if (fb) fb.hidden = true; document.body.classList.remove('fp-on'); }
     $$('.simscan').forEach((x) => x.remove()); $('#modal').hidden = true; $('#modal').innerHTML = '';
     CC.setLang('zh-TW', false); smooth(render);
   }

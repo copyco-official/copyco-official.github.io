@@ -774,7 +774,7 @@ html body .copy-meter .cm-t{position:relative;height:16px;background:#1a1a1a;bor
 html body .copy-meter .cm-t i{position:absolute;left:0;top:0;bottom:0;width:0;background:#00D200;transition:width .45s cubic-bezier(.2,1.4,.4,1)}
 html body .copy-meter .cm-t em{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff}
 html body .copy-meter .cm-n{margin-top:10px;color:#AAAAAA;font-size:22px}
-html body .copy-meter.ok .cm-n{color:#00D200}
+html body .copy-meter.cm-ok .cm-n{color:#00D200}
 html body .tag-groups{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 8px}
 html body .tag-groups .tg{border:1px solid #5A5A5A;background:#000;color:#fff;padding:8px 18px;font-size:22px;font-weight:350;font-stretch:110%;line-height:1.2;text-align:left}
 html body .tag-groups .tg .en{display:block;font-size:13px;color:#AAAAAA}
@@ -797,4 +797,26 @@ html body .chips .chip[hidden]{display:none}
   html body .wrap .chips.many{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:14px 0 18px!important}
   html body .wrap .chips.many .chip{height:50px!important;font-size:14px!important;padding:0 8px!important}
   html body .wrap .chips.many .chip .en{font-size:10px!important}
+}
+
+/* v84 足跡紀錄器：頂欄下方一條細長條，整段互動都在；內容往下讓位，不會被擋住 */
+:root{--fph:44px}
+#fpBar{position:fixed;z-index:60;left:0;right:0;top:var(--hd,112px);height:var(--fph);display:flex;align-items:center;justify-content:flex-end;gap:10px;background:#000;border-bottom:1px solid #00D200;color:#00D200;padding:0 var(--pad,72px);font-family:var(--tc-font);font-size:18px;font-weight:350;font-stretch:110%;pointer-events:none;white-space:nowrap}
+#fpBar[hidden]{display:none}
+#fpBar i{width:9px;height:9px;background:#00D200;animation:fpBlink 1s steps(1) infinite}
+#fpBar .en{display:none}
+#fpBar b{font-family:var(--en-font);font-weight:700;font-stretch:140%;font-size:24px;color:#fff;min-width:3.2ch;text-align:right}
+#fpBar em{font-style:normal;font-family:var(--en-font);font-weight:400;font-stretch:120%;font-size:18px;color:#AAAAAA;margin-left:8px;padding-left:12px;border-left:1px solid #5A5A5A}
+@keyframes fpBlink{50%{opacity:0}}
+body.fp-on .screen{padding-top:var(--fph)}
+body.fp-on .modal,body.fp-on #modal{z-index:70}
+@media (max-width:700px),(max-height:500px){:root{--fph:26px}#fpBar{padding:0 14px;font-size:11px;gap:6px}#fpBar b{font-size:14px}#fpBar em{font-size:11px;margin-left:4px;padding-left:6px}#fpBar i{width:6px;height:6px}}
+/* v84 可讀性修正：橫式品牌故事日期縮小不擠到右欄；橫式頂欄按鈕高度隨文字；手機生活習慣標題不壓到小人方塊 */
+@media (orientation:landscape) and (min-height:501px){
+  html body .hd .nav button{height:auto;min-height:44px}
+}
+@media (max-width:700px),(max-height:500px){
+  html body .tag-top{position:relative}
+  html body .tag-top h1.h1{position:relative;z-index:2;white-space:normal}
+  html body .tag-top .mosaic{opacity:.35}
 }
