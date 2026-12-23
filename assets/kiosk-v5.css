@@ -403,3 +403,5 @@ html body .close-c #rFinish2{transition:opacity .9s ease .6s}
 @media (prefers-reduced-motion:reduce){html body .close-c > div{opacity:1;transform:none;filter:none;transition:none}}
 /* 感謝光臨、歡迎再來：兩行之間拉開一點 */
 html body .bye .mark{line-height:1.38!important}
+/* v100 開場直式：人物往下一些；「開始購物」再往下、和人物拉開 */
+@media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:24vh!important}html body .enter{margin-top:150px!important}}
