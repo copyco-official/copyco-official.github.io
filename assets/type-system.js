@@ -47,10 +47,12 @@
     for (i = 0; i < jobs.length; i++) {
       el = jobs[i][0]; var j = jobs[i][1];
       if (!j) { delete el.dataset.t; delete el.dataset.ex; delete el.dataset.ink; delete el.dataset.bg; continue; }
-      if (el.dataset.t !== j.id) el.dataset.t = j.id;
-      if (j.light) el.dataset.bg = 'light'; else delete el.dataset.bg;
-      if (j.ex) el.dataset.ex = '1'; else delete el.dataset.ex;
-      if (j.ink) el.dataset.ink = 'ink'; else if (j.tr) el.dataset.ink = 'tr'; else delete el.dataset.ink;
+      // 只在值改變時才寫入，且同一級字的元素不再重算 ex（避免每次重掃都改屬性、畫面一直閃）
+      var same = el.dataset.t === j.id;
+      if (!same) el.dataset.t = j.id;
+      var bg = j.light ? 'light' : null; if ((el.dataset.bg || null) !== bg) { if (bg) el.dataset.bg = bg; else delete el.dataset.bg; }
+      if (!same) { if (j.ex) el.dataset.ex = '1'; else delete el.dataset.ex; }
+      var ink = j.ink ? 'ink' : j.tr ? 'tr' : null; if ((el.dataset.ink || null) !== ink) { if (ink) el.dataset.ink = ink; else delete el.dataset.ink; }
     }
     fitDossier();
   }
@@ -93,7 +95,7 @@
   function queue() { if (!queued) { queued = true; requestAnimationFrame(scan); } } // 在畫面繪製前套用字重字寬，避免先細後粗的閃動
   function start() {
     scan();
-    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'lang', 'hidden', 'aria-pressed', 'aria-current'] });
+    new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; t = t.nodeType === 1 ? t : t.parentElement; if (!t || !t.closest || !t.closest('#fpBar')) return queue(); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'lang', 'hidden', 'aria-pressed', 'aria-current'] });
     window.addEventListener('resize', queue);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   }

@@ -824,3 +824,7 @@ body.fp-on .modal,body.fp-on #modal{z-index:70}
 /* v85 標題一出現就是規範的粗體與字寬（不再先細後粗） */
 html body .h1{font-weight:700;font-stretch:125%}
 html body .h1 .en{font-weight:200;font-stretch:120%}
+/* v85 文字一律不頻閃：開始購物逐字閃光、閃爍游標與小方點改為靜止 */
+html body .enter i,html body .idle.near .enter i{animation:none!important;color:#fff;text-shadow:none}
+html body .idle.near .enter i{color:#00D200}
+html body .enter::after,html body .nk i{animation:none!important}

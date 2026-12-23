@@ -95,10 +95,10 @@
     el.hidden = false;
     if (!fp.t0) { fp.t0 = Date.now(); fp.n = 3 + Math.floor(Math.random() * 6); }
     if (!fp.iv) fp.iv = setInterval(() => {
-      if (!fp.t0) return; fp.n += Math.random() < .55 ? 1 : 0;
+      if (!fp.t0) return; fp.n += Math.random() < .6 ? 1 : 0;
       const s = Math.floor((Date.now() - fp.t0) / 1000);
       const n = $('#fpN'), tt = $('#fpT'); if (n) n.textContent = fp.n; if (tt) tt.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    }, 500);
+    }, 1000);
   }
   ['pointerdown', 'keydown', 'wheel', 'touchmove', 'input'].forEach((ev) => document.addEventListener(ev, () => { if (fp.t0) fp.n += 1 + Math.floor(Math.random() * 3); }, { passive: true }));
   function render() {
