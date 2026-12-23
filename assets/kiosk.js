@@ -12,7 +12,7 @@
   const fresh = () => ({
     sv: null, offset: 0, sub: 'idle', doneSub: 'summary', tags: [], notice: { maxPct: 0, bottom: false, seen: new Set() },
     scan: { buf: '', last: 0, locked: false, state: '', code: null }, reco: null, terms: null, reveal: null, copy: null,
-    print: { job: null, html: null, started: false }, learnIdx: 0, timers: {}, busy: false, videoStart: 0, img: 'front', view: 'shop',
+    print: { job: null, html: null, started: false }, learnIdx: 0, timers: {}, busy: false, videoStart: 0, img: 'front', view: ['about', 'process'].includes(qs.get('view')) ? qs.get('view') : 'shop',
   });
   let st = fresh();
   st.offline = false;

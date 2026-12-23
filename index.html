@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
   };
   addEventListener('resize', fit); fit();
   // 等 backend.js 載入完才開啟展場頁，避免第一次載入時空白
-  const fr = f.querySelector('iframe'); fr.src = fr.dataset.src;
+  const fr = f.querySelector('iframe'); fr.src = fr.dataset.src + location.search; // 例：?view=about 直接開品牌理念
 }
 </script>
 <script>
