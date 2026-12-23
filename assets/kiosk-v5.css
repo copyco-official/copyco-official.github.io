@@ -251,3 +251,5 @@ html body .reveal .stack .btn{grid-column:1 / -1}
   html body .idle{--mh:min(82vw,48vh)}
   html body .enter{margin-top:96px!important}
 }
+/* v94 開場直式：整組（人物＋開始購物）再往上 */
+@media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:22vh!important}}
