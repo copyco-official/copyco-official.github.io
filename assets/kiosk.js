@@ -250,8 +250,23 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { st.notice.seen.add(e.target.dataset.cid); const k = cls.indexOf(e.target); if (k >= 0 && cln) cln.textContent = `${k + 1} / ${cls.length}`; } }), { root: box, threshold: 0.6 });
     if (cln) cln.textContent = `1 / ${cls.length}`;
     $$('.clause', box).forEach((c) => io.observe(c));
-    $('#chk').onchange = (e) => { $('#go').disabled = !e.target.checked; };
-    $('#go').onclick = () => act(async () => { io.disconnect(); accept(await sapi('POST', '/consent', { consent: true, termsVersion: st.terms.version, maxScrollPct: st.notice.maxPct, reachedBottom: st.notice.bottom, seenClauseIds: [...st.notice.seen] })); });
+    // 框高＝最長一條的高度（不留多餘空白）；條文自動一條接一條跳，跑完綠燈閃一下提示勾選
+    const pages = [$('.tintro', box), ...cls].filter(Boolean);
+    const fitBox = () => { box.style.removeProperty('--dh'); const pad = 56; const h = Math.max(...pages.map((p) => { p.style.minHeight = '0'; const v = p.scrollHeight; p.style.minHeight = ''; return v; })); box.style.setProperty('--dh', `${Math.ceil(h + 4)}px`); };
+    fitBox(); if (document.fonts?.ready) document.fonts.ready.then(() => { if (box.isConnected) fitBox(); });
+    let k = 0, stopped = false;
+    const cue = () => { const a = $('.agree'); if (!a) return; a.classList.remove('cue'); void a.offsetWidth; a.classList.add('cue'); };
+    const stop = () => { stopped = true; clearInterval(st.timers.tick); };
+    clearInterval(st.timers.tick);
+    st.timers.tick = setInterval(() => {
+      if (stopped || !box.isConnected) return stop();
+      k++;
+      if (k >= pages.length) { stop(); cue(); return; }
+      box.scrollTo({ top: pages[k].offsetTop - pages[0].offsetTop, behavior: reduce ? 'auto' : 'smooth' });
+      measure();
+    }, 1300);
+    $('#chk').onchange = (e) => { $('#go').disabled = !e.target.checked; if (e.target.checked) stop(); };
+    $('#go').onclick = () => act(async () => { stop(); io.disconnect(); accept(await sapi('POST', '/consent', { consent: true, termsVersion: st.terms.version, maxScrollPct: st.notice.maxPct, reachedBottom: st.notice.bottom, seenClauseIds: [...st.notice.seen] })); });
   }
 
   // 每一項習慣固定對應小人身上的一格
@@ -263,13 +278,14 @@
     const GROUPS = [['帳號手機', 'Accounts', 12], ['付款購物', 'Shopping', 8], ['飲食', 'Food', 8], ['交通出門', 'Getting around', 8], ['社群', 'Social', 12], ['娛樂', 'Fun', 8], ['學習工作', 'Study & work', 8], ['健康', 'Health', 4]];
     const grpOf = []; GROUPS.forEach(([, , n], g) => { for (let k = 0; k < n; k++) grpOf.push(g); });
     if (st.tagGrp == null) st.tagGrp = -1;
-    page(sc, `<div class="tag-top"><div><h1 class="h1">${tb('k.tags.title')}</h1><p class="lead">${tb('k.tags.sub')}</p><p class="count" id="cnt"></p><p class="cm-n" id="cmN"></p></div>${Man.mosaic()}</div>
+    page(sc, `<div class="tag-top"><div><h1 class="h1">${tb('k.tags.title')}</h1><p class="lead">${tb('k.tags.sub')}</p><p class="count" id="cnt">已選 <b id="cntN">0</b> 項<small class="en" lang="en"><span id="cntE">0</span> selected</small></p><p class="cm-n" id="cmN"><span class="cm-a">選 3 項就能配對，還差 <i id="cmL">3</i> 項<small class="en" lang="en">Pick 3 to match — <i id="cmLe">3</i> to go</small></span><span class="cm-b">可以配對了！選越多，副本越像您。<small class="en" lang="en">Ready to match! The more you pick, the more it looks like you.</small></span></p></div><div class="tag-man">${Man.svg('stand', 'tagman')}</div></div>
       <div class="chips many">${all.map((x, i) => `<button type="button" class="chip" data-k="${esc(x.key)}" data-g="${grpOf[i] ?? 7}" aria-pressed="${st.tags.includes(x.key)}"><span>${b2(CC.tagLabel(x), x.en)}</span></button>`).join('')}</div>
       <div class="bar"><button class="btn wide" id="go" type="button">${tb('k.tags.go')}</button></div>`);
     const lit = () => litTags();
-    const sync = () => { Man.light($('.mosaic', sc), lit()); $('#cnt').innerHTML = `${t('k.tags.count', { n: `<b>${st.tags.length}</b>` })}<small class="en" lang="en">${st.tags.length} selected</small>`; $('#go').disabled = st.tags.length < 3; $$('.chip').forEach((b) => b.setAttribute('aria-pressed', st.tags.includes(b.dataset.k)));
-      const n = st.tags.length; $('#cmN').classList.toggle('cm-ok', n >= 3);
-      $('#cmN').innerHTML = n >= 3 ? b2('可以配對了！選越多，副本越像您。', 'Ready to match! The more you pick, the more it looks like you.') : b2(`選 3 項就能配對，還差 ${3 - n} 項`, `Pick 3 to match — ${3 - n} to go`); };
+    // 只改數字與狀態，不重寫整段文字：字不會閃、版面不會跳
+    const setTxt = (id, v) => { const e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; };
+    const sync = () => { const n0 = st.tags.length; setTxt('#cntN', n0); setTxt('#cntE', n0); setTxt('#cmL', Math.max(0, 3 - n0)); setTxt('#cmLe', Math.max(0, 3 - n0)); $('#go').disabled = st.tags.length < 3; $$('.chip').forEach((b) => { const v = String(st.tags.includes(b.dataset.k)); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); });
+      const ok = st.tags.length >= 3; if ($('#cmN').classList.contains('cm-ok') !== ok) $('#cmN').classList.toggle('cm-ok', ok); };
     $$('.chip').forEach((b) => (b.onclick = () => { const k = b.dataset.k; if (st.tags.includes(k)) st.tags = st.tags.filter((x) => x !== k); else st.tags.push(k); sync(); }));
     sync();
     $('#go').onclick = () => act(async () => { const r = await sapi('POST', '/tags', { tags: st.tags }); st.reco = null; accept(r); });
@@ -381,8 +397,8 @@
       <div class="price">NT$${p.price ?? 199}</div>
       ${(p.mainTags || []).length ? `<div class="mtags">${p.mainTags.map((x) => `<span>#${esc(L(x))}</span>`).join('')}</div>` : ''}
       ${L(p.summary) ? `<p class="sum">${b2(L(p.summary), p.summary.en)}</p>` : ''}
-      ${(p.tags || []).length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(CC.tagLabel(x))}</span>`).join('')}</div>` : ''}
       <div class="cta"><button class="btn" id="buy" type="button">${tb('k.pdp.buy')}</button><button class="btn ghost" id="rescan" type="button">${tb('k.pdp.rescan')}</button></div>
+      ${(p.tags || []).length ? `<div class="tags">${p.tags.map((x) => `<span class="tag">${esc(CC.tagLabel(x))}</span>`).join('')}</div>` : ''}
       ${previewSpecs(p)}${infoSpecs(p)}</div></div>`);
     $$('.thumbs button').forEach((b) => (b.onclick = () => { st.img = b.dataset.i; renderPdp(sc); }));
     if (behind) return;
@@ -422,7 +438,17 @@
       accept(v);
     }).finally(() => { sent = false; }); };
     if ($('#acc')) $('#acc').onclick = () => send('accept');
-    $('#dec').onclick = () => send('decline');
+    // 拒絕第 5 次：滿版警告，之後只能選一個（拒絕鍵收起來）
+    if ((st.decN || 0) >= 5 && $('#dec')) $('#dec').hidden = true;
+    $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(); send('decline'); };
+    if (o.phase === 'form') {
+      const kb = document.createElement('div'); kb.className = 'okb'; kb.setAttribute('role', 'group');
+      kb.innerHTML = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((r, i) => `<div>${[...r].map((c) => `<button type="button" data-c="${c}">${c}</button>`).join('')}${i === 3 ? `<button type="button" class="del" data-c="del">${b2('刪除', 'Delete')}</button>` : ''}</div>`).join('');
+      $('.form', m).after(kb);
+      let fld = $('#f0', m);
+      $$('.form input', m).forEach((x) => x.addEventListener('focus', () => { fld = x; }));
+      $$('button', kb).forEach((b) => (b.onclick = () => { const c = b.dataset.c; fld.value = c === 'del' ? fld.value.slice(0, -1) : fld.value + c; fld.dispatchEvent(new Event('input', { bubbles: true })); }));
+    }
     if (o.phase === 'form') {
       // 真的打進字才攔截（點欄位、還沒輸入都不跳警示）：只看有沒有字，內容立刻清掉，不保存、不送出
       const ins = $$('.form input', m);
@@ -445,6 +471,14 @@
     }
   }
 
+  // 拒絕 5 次：滿版、震懾，副本商行的口吻
+  function mustPick() {
+    const w = document.createElement('div'); w.className = 'must'; w.setAttribute('role', 'alertdialog');
+    w.innerHTML = `<div class="must-in"><p class="m1">${b2('五次了。', 'Five times.')}</p><p class="m2">${b2('本店的優惠，沒有人能全部拒絕。', 'No one walks past every offer in this store.')}</p><p class="m3">${b2('挑一個吧，我們等您。', 'Pick one. We’ll wait.')}</p><button class="btn" type="button" id="mustOk">${b2('好，我挑一個', 'Fine, I’ll pick one')}</button></div>`;
+    document.body.append(w);
+    $('#mustOk', w).onclick = () => { w.remove(); if ($('#dec')) $('#dec').hidden = true; };
+  }
+
   // 10 優惠反問 → 日常情境 → 風險 → 研究與案例（有查證內容才顯示）
   function renderLearn(sc) {
     $('#modal').hidden = true;
@@ -459,7 +493,7 @@
     // 為了 5 分鐘內走完：日常情境頁拿掉，本店小訣竅併到反問頁
     slides[0] += `<p class="s" style="margin-top:32px">${b2(c.scenario, ce.scenario)}</p>`;
     if (com) {
-      slides.push(`<p class="lbl">${b2(com.riskTitle, me.riskTitle)}</p><div class="risks">${com.risks.map(([a, b], n) => `<div>${Man.kv('risk-man')}<b>${b2(a, me.risks[n][0])}</b><span>${b2(b, me.risks[n][1])}</span></div>`).join('')}</div>
+      slides.push(`<p class="lbl">${b2(com.riskTitle, me.riskTitle)}</p><div class="risks one" id="risks">${com.risks.map(([a, b], n) => `<div>${Man.kv('risk-man')}<b>${b2(a, me.risks[n][0])}</b><span>${b2(b, me.risks[n][1])}</span></div>`).join('')}</div>
         <p class="muted" style="margin-top:24px">${b2(com.riskNote, me.riskNote)}</p>`);
     }
     if (cases.length) slides.push(`<p class="lbl">${tb('k.learn.cases')}</p><div class="cases">${cases.map((x) => `<div class="case"><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p><small>${esc(x.source || '')}</small></div>`).join('')}</div>`);
@@ -482,6 +516,16 @@
       al.innerHTML = `<div class="al-flash"></div><div class="al-in">${tri}</div>`;
       document.body.append(al);
       setTimeout(() => al.remove(), reduce ? 600 : 2100);
+    }
+    // 副本熱門用途：一次只出現一張，自動換下一張（約 2.4 秒），停在最後一張
+    const rk = $('#risks', sc);
+    if (rk) {
+      const cards = [...rk.children]; let j = 0;
+      const show = () => cards.forEach((c, n) => c.classList.toggle('on', n === j));
+      rk.insertAdjacentHTML('afterend', `<p class="rk-n" id="rkn" aria-hidden="true">${cards.map((_, n) => `<i class="${n === 0 ? 'on' : ''}"></i>`).join('')}</p>`);
+      const dots = () => $$('#rkn i', sc).forEach((d, n) => d.classList.toggle('on', n === j));
+      show(); clearInterval(st.timers.tick);
+      st.timers.tick = setInterval(() => { if (!rk.isConnected || j >= cards.length - 1) return clearInterval(st.timers.tick); j++; show(); dots(); }, reduce ? 1200 : 2400);
     }
     $('#next').onclick = () => { if (!last) { st.learnIdx++; return renderLearn(sc); } act(async () => { st.learnIdx = 0; accept(await sapi('POST', '/learn-done')); }); };
   }
@@ -506,7 +550,7 @@
       const n = isFree ? 0 : parseV(st.voucher);
       const pr = priceView(offer, n ?? 0);
       const row = (a, b, cls = '') => `<div class="rr ${cls}"><span>${a}</span><b>${b}</b></div>`;
-      $('#sum').innerHTML = `<div class="rh"><b>副本商行</b><span class="lat">Copy Co.</span><small>${b2('消費明細', 'Receipt')}</small></div>
+      $('#sum').innerHTML = `<div class="rh"><img class="rlogo" src="media/brand/logo-w.svg" alt="副本商行 Copy Co."><small>${b2('消費明細', 'Receipt')}</small></div>
         <div class="ri"><div><b>${b2('個人數位足跡全套組', 'Complete Personal Digital Footprint Set')}</b><span class="rid">${esc(p.productId)}　${esc(pname(p))}　× 1</span></div><b>NT$${pr.list}</b></div>
         ${row(tb('k.co.sub'), `NT$${pr.list}`)}
         ${row(tb('k.co.offer'), `−NT$${pr.offerDiscount}`, 'minus')}

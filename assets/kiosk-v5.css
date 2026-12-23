@@ -253,3 +253,86 @@ html body .reveal .stack .btn{grid-column:1 / -1}
 }
 /* v94 開場直式：整組（人物＋開始購物）再往上 */
 @media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:22vh!important}}
+/* v95 交易須知：框高跟著最長一條（JS 設定 --dh）；跑完綠燈閃一下提示勾選 */
+html body .doc.one .tintro,html body .doc.one .clause{display:flex;flex-direction:column;justify-content:flex-start}
+html body .agree{position:relative}
+html body .agree.cue::before{content:"";position:absolute;inset:-14px -18px;border:2px solid #00D200;box-shadow:0 0 18px #00D200;pointer-events:none;opacity:0;animation:agreeCue 1.1s ease-out 1 both}
+@keyframes agreeCue{0%{opacity:0}18%{opacity:1}55%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){html body .agree.cue::before{animation:none;opacity:1}}
+/* v95 生活習慣：右上改成實心綠色小人、往上對齊標題；提示兩句疊在同一格，切換時高度不變；字不閃 */
+html body .tag-top{align-items:start!important}
+html body .tag-top .tag-man{align-self:start;color:#00D200;line-height:0}
+html body .tag-top .tagman{display:block;height:200px;width:auto}
+html body .tag-top .count b,html body .tag-top .count i,html body .tag-top .cm-n i{font-style:normal;font-variant-numeric:tabular-nums}
+html body .tag-top .cm-n{display:grid}
+html body .tag-top .cm-n > span{grid-area:1/1;transition:none}
+html body .tag-top .cm-n .cm-b,html body .tag-top .cm-n.cm-ok .cm-a{visibility:hidden}
+html body .tag-top .cm-n.cm-ok .cm-b{visibility:visible;color:#00D200}
+html body .tag-top .cm-n .en{display:block}
+html body .tag-top .count .en{display:block}
+html body .chip *,html body .tag-top *{transition:none!important;animation:none!important}
+@media (orientation:landscape) and (min-height:501px){html body .tag-top .tag-man{display:none}}
+@media (max-width:700px),(max-height:500px){html body .tag-top .tagman{height:96px}}
+/* v95 商品頁：壓克力人偶往右，資訊從左邊往下排；結帳、重新掃描往上（不再壓在畫面底） */
+@media (orientation:portrait) and (min-width:701px){
+  html body .pdp{display:block!important}
+  html body .pdp .gallery{float:right;width:56%;margin:0 -24px 24px 32px}
+  html body .pdp .gallery .main{height:780px!important}
+  html body .pdp > div:not(.gallery){display:block}
+  html body .pdp .cta{position:static!important;background:none!important;margin:32px 0 0!important;padding:0!important;display:grid!important;grid-template-columns:1fr;gap:12px}
+  html body .pdp .cta .btn{width:100%}
+  html body .pdp .tags{clear:both;padding-top:32px}
+  html body .pdp .kv,html body .pdp .spec,html body .pdp .tz{clear:both}
+}
+/* 碰到壓克力人偶時字不閃：人偶自己一層，暫停／轉動都不影響旁邊的字 */
+html body .f3{will-change:transform;contain:layout paint;isolation:isolate}
+html body .pdp .gallery{isolation:isolate}
+html body .pdp :is(.series,.name,.price,.mtags,.sum,.tags,.cta){transform:translateZ(0)}
+
+/* 優惠彈窗全部往上 */
+@media (min-width:701px) and (min-height:501px){
+  html body #modal.modal{align-items:start!important;place-items:start center!important;padding-top:9vh}
+}
+html body .sheet #dec[hidden]{display:none!important}
+
+/* 身分證優惠：英文＋數字鍵盤 */
+html body .okb{display:grid;gap:10px;margin-top:28px}
+html body .okb > div{display:flex;justify-content:center;gap:8px}
+html body .okb button{font-family:'CC Sans',var(--sans);width:64px;height:72px;padding:0;background:transparent;border:1px solid #000;color:#000;font-size:30px;cursor:pointer;touch-action:manipulation}
+html body .okb button.del{width:140px;font-family:var(--tc-font);font-size:20px;line-height:1.1}
+html body .okb button.del .en{display:block;font-size:12px;color:inherit}
+html body .okb button:active{background:#000;color:#00D200}
+@media (hover:hover){html body .okb button:hover{background:#000;color:#00D200}}
+@media (orientation:landscape) and (min-height:501px){html body .okb{gap:6px;margin-top:16px}html body .okb button{width:52px;height:50px;font-size:24px}html body .okb button.del{width:110px}}
+@media (max-width:700px),(max-height:500px){html body .okb{gap:4px;margin-top:12px}html body .okb > div{gap:3px}html body .okb button{width:26px;height:38px;font-size:15px}html body .okb button.del{width:56px;font-size:11px}}
+
+/* 拒絕 5 次：滿版、震懾 */
+html body .must{position:fixed;inset:0;z-index:200;background:#00D200;color:#000;display:flex;align-items:center;justify-content:center;animation:mustIn .45s cubic-bezier(.2,1.4,.4,1) both}
+html body .must-in{width:min(86vw,1100px)}
+html body .must .m1{margin:0;font-size:clamp(96px,16vw,220px);line-height:1;font-weight:700;font-stretch:125%;animation:mustSlam .5s cubic-bezier(.2,1.6,.4,1) .1s both}
+html body .must .m1 .en{display:block;font-size:.26em;font-weight:200;margin-top:16px}
+html body .must .m2{margin:56px 0 0;font-size:clamp(28px,4vw,52px);line-height:1.35;font-weight:700;font-stretch:125%}
+html body .must .m3{margin:20px 0 0;font-size:clamp(22px,3vw,40px);line-height:1.4;font-weight:350}
+html body .must :is(.m2,.m3) .en{display:block;font-size:.5em;font-weight:200;margin-top:6px}
+html body .must .btn{margin-top:64px;width:100%;background:#000!important;color:#00D200!important}
+@keyframes mustIn{from{opacity:0}to{opacity:1}}
+@keyframes mustSlam{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){html body .must,html body .must .m1{animation:none}}
+
+/* 副本熱門用途：一次一張，自動換下一張；卡片疊在同一格，高度不跳 */
+html body .learn .risks.one{display:grid!important;grid-template-columns:1fr!important}
+html body .learn .risks.one > div{grid-area:1/1;visibility:hidden;border:1px solid #5A5A5A!important;padding:40px!important}
+html body .learn .risks.one > div.on{visibility:visible;animation:cardIn .35s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes cardIn{from{transform:translateY(24px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+html body .rk-n{display:flex;gap:10px;margin:20px 0 0}
+html body .rk-n i{width:28px;height:4px;background:#5A5A5A}
+html body .rk-n i.on{background:#00D200}
+@media (prefers-reduced-motion:reduce){html body .learn .risks.one > div.on{animation:none}}
+/* 結帳：店名用 logo 檔；確認結帳和收據底線拉開 */
+html body .rcpt .rh{align-items:center}
+html body .rcpt .rlogo{height:56px;width:auto;display:block}
+html body .co-r #pay{margin-top:64px!important}
+@media (orientation:landscape) and (min-height:501px){html body .rcpt .rlogo{height:44px}html body .co-r #pay{margin-top:40px!important}}
+@media (max-width:700px),(max-height:500px){html body .rcpt .rlogo{height:30px}html body .co-r #pay{margin-top:28px!important}}
+html body .must .btn#mustOk,html body .must #mustOk:not(:disabled):hover{background:#000!important;color:#00D200!important;box-shadow:none!important;height:110px!important;font-size:40px}
+html body .must #mustOk .en{color:#00D200!important;font-size:18px}
