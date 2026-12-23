@@ -803,7 +803,7 @@ html body .chips .chip[hidden]{display:none}
 :root{--fph:44px}
 #fpBar{position:fixed;z-index:60;left:0;right:0;top:var(--hd,112px);height:var(--fph);display:flex;align-items:center;justify-content:flex-end;gap:10px;background:#000;border-bottom:1px solid #00D200;color:#00D200;padding:0 var(--pad,72px);font-family:var(--tc-font);font-size:18px;font-weight:350;font-stretch:110%;pointer-events:none;white-space:nowrap}
 #fpBar[hidden]{display:none}
-#fpBar i{width:9px;height:9px;background:#00D200;animation:fpBlink 1s steps(1) infinite}
+#fpBar i{width:9px;height:9px;background:#00D200}
 #fpBar .en{display:none}
 #fpBar b{font-family:var(--en-font);font-weight:700;font-stretch:140%;font-size:24px;color:#fff;min-width:3.2ch;text-align:right}
 #fpBar em{font-style:normal;font-family:var(--en-font);font-weight:400;font-stretch:120%;font-size:18px;color:#AAAAAA;margin-left:.3em}
@@ -820,3 +820,7 @@ body.fp-on .modal,body.fp-on #modal{z-index:70}
   html body .tag-top h1.h1{position:relative;z-index:2;white-space:normal}
   html body .tag-top .mosaic{opacity:.35}
 }
+
+/* v85 標題一出現就是規範的粗體與字寬（不再先細後粗） */
+html body .h1{font-weight:700;font-stretch:125%}
+html body .h1 .en{font-weight:200;font-stretch:120%}

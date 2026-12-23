@@ -90,7 +90,7 @@
       }
     }
   }
-  function queue() { if (!queued) { queued = true; setTimeout(scan, 60); } }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(scan); } } // 在畫面繪製前套用字重字寬，避免先細後粗的閃動
   function start() {
     scan();
     new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'lang', 'hidden', 'aria-pressed', 'aria-current'] });
