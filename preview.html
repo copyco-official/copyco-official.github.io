@@ -53,6 +53,16 @@
   .foot a{color:#fff;text-decoration:none}
   .foot a .en{display:block;font-size:11px}
   .slogan{margin-top:18px;color:#5A5A5A;font-size:12px}
+  /* 電腦橫式：左欄人物資訊（固定）、右欄足跡與結帳 */
+  @media (min-width:1024px) and (orientation:landscape){
+    .pv{max-width:1200px;padding:40px 56px 56px}
+    .top img{height:40px}
+    .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:72px;align-items:start}
+    .c1{position:sticky;top:32px}
+    .hero{grid-template-columns:200px minmax(0,1fr);gap:28px}
+    .hero h1{font-size:44px}
+    .c2>h2:first-child{margin-top:22px}
+  }
   @media (max-width:380px){.log li{grid-template-columns:46px 80px minmax(0,1fr)}.hero{grid-template-columns:96px minmax(0,1fr)}}
   .fine{font-size:10px;line-height:1.6;color:#2a2a2a;margin:64px 0 8px;letter-spacing:0;font-weight:250}
 </style></head>
@@ -85,6 +95,7 @@
 
   document.getElementById('pv').innerHTML = `
     <div class="top"><a href="./" aria-label="副本商行 Copy Co."><img src="media/brand/logo-g.svg" alt="副本商行 Copy Co."></a><span class="badge">試閱版<span class="e">PREVIEW</span></span></div>
+    <div class="cols"><div class="c1">
     <section class="hero">
       <img src="media/products/${pid}.svg" alt="${esc(d.name)} 人物副本">
       <div><div class="pid">${pid}</div><h1 class="tc-h">${esc(d.name)}</h1><div class="en">${esc(d.en || '')}</div>
@@ -94,6 +105,7 @@
     <div class="quote">${esc(d.quote)}${EN[d.quote] ? `<div class="en" style="margin-top:6px">${esc(EN[d.quote])}</div>` : ''}</div>
     <div class="stats">${d.stats.map(([n, u]) => `<div><b>${n}</b><small>${esc(u)}</small>${en(u)}</div>`).join('')}</div>
 
+    </div><div class="c2">
     <h2 class="tc-h">一日足跡搶先看</h2><div class="en h">A DAY IN FOOTPRINTS — PREVIEW</div>
     <ul class="log">${rows}</ul>
     <div class="more">本頁僅開放 ${shown} 筆，其餘 ${total - shown} 筆已加密。<br><span class="en">${shown} of ${total} footprints shown. The rest are encrypted.</span></div>
@@ -105,6 +117,7 @@
       <div class="en h">UNLOCK ALL ${total} FOOTPRINTS AT THE COUNTER</div>
       <p>個人數位足跡全套組｜NT$ 199<br>憑包裝背面條碼至櫃檯結帳。</p></div>
 
+    </div></div>
     <nav class="foot"><a href="./?view=about" target="_top">品牌理念<span class="en">About</span></a><a href="./?view=process" target="_top">商品製程<span class="en">Production</span></a><a href="./" target="_top">商品型錄<span class="en">Catalog</span></a></nav>
     <div class="slogan en h">YOUR DATA IS OUR BUSINESS.</div>
     ${window.CC_SITE?.disclaimer ? `<p class="fine">${esc(CC_SITE.disclaimer.zh)}<br>${esc(CC_SITE.disclaimer.en)}</p>` : ''}`;

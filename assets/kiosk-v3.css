@@ -690,3 +690,18 @@ html body .fine{font-size:14px;line-height:1.6;color:#262626;margin:120px 0 16px
   .pub-mine b{font-size:18px}
   .pub-mine .go{font-size:12px}
 }
+
+/* v72 電腦橫式版面（1920 寬）：主視覺小人改用視窗高度計算，文字區在下方 */
+@media (orientation:landscape) and (min-height:501px){
+  html body .b-hero{min-height:calc(100vh - var(--hd))}
+  html body .b-hero{display:flex;flex-direction:column;justify-content:flex-end}
+  html body .b-men{left:0;right:0;transform:none;display:block;top:36px;height:calc(100vh - var(--hd) - 540px)}
+  html body .b-men .run{height:100%;--mw:calc((100vh - var(--hd) - 540px)*.4739)}
+  html body .b-men .man{height:calc(100vh - var(--hd) - 540px);width:var(--mw)}
+  html body .b-ht{background:#000;color:#00D200;padding:48px var(--pad) 56px;position:relative;margin:0}
+  html body .b-hero .b-ht p{color:#fff}
+  html body .b-hero .b-since{color:#AAAAAA;display:block;margin-bottom:16px}
+  html body .pub-grid{grid-template-columns:repeat(3,1fr)}
+}
+/* v72 主視覺下方黑底文字區：英文翻譯用中灰（原本被規則設成黑字，黑底上看不到） */
+html body .b-hero .b-ht [data-ink="tr"],html body .b-hero .b-ht .en{color:#AAAAAA!important}

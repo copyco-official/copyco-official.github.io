@@ -1,5 +1,5 @@
 /* 副本商行｜規範自動套用的樣式（搭配 type-system.js）。直式展場 1080×1920 專用。 */
-@media (orientation:portrait) and (min-width:701px){
+@media (min-width:701px) and (min-height:501px){
   /* ---- 字體：中文宙黑體／英文 Google Sans Flex，字寬字重取自最接近的規範級別 ---- */
   [data-t][data-t][data-t][data-t^="tc-"]{font-family:var(--tc-font)!important}
   [data-t][data-t][data-t][data-t^="en-"]{font-family:var(--en-font)!important}
@@ -34,7 +34,7 @@
         主 hover＝白底黑字；次 hover＝綠框綠字；選取＝綠底黑字；停用＝中灰框中灰字
    綠底：主按鈕＝黑底綠字；次按鈕＝黑框黑字
         主 hover＝白底黑字；次 hover＝白框白字；選取＝黑底白字；停用＝中灰框中灰字 */
-@media (orientation:portrait) and (min-width:701px){
+@media (min-width:701px) and (min-height:501px){
   .btn,.chip,.vpick button{border-radius:0!important;min-height:86px}
   .btn,.summary .btn,.cta .btn{height:86px!important;border:0;background:#00D200;color:#000;box-shadow:none}
   .btn .en{color:inherit!important}
@@ -63,7 +63,7 @@
 }
 
 /* ---------- 品牌理念頁的字框間距（對照 Figma Frame 2）---------- */
-@media (orientation:portrait) and (min-width:701px){
+@media (min-width:701px) and (min-height:501px){
   .b-row,.b-story,.b-vision{padding-top:100px!important;padding-bottom:100px!important}
   .b-story{row-gap:6px!important}                                   /* 日期 ↔ 標題 6 */
   .b-story h2{margin-bottom:28px!important}
@@ -77,7 +77,7 @@
 }
 
 /* ---------- 綠／灰／白底一律不用灰字 ---------- */
-@media (orientation:portrait) and (min-width:701px){
+@media (min-width:701px) and (min-height:501px){
   [data-bg="light"][data-ink]:not(.x){color:#000!important}
   /* 品牌理念綠底段落:文字全白(按鈕除外) */
   .b-manifesto :is(h1,h2,h3,p,small,span,b,em,strong,div):not(.btn):not(.btn *)[data-ink],
@@ -88,16 +88,16 @@
 }
 
 /* 按鈕／連結內的文字(含英文)永遠跟著按鈕狀態變色(hover 反白) */
-@media (orientation:portrait) and (min-width:701px){
+@media (min-width:701px) and (min-height:501px){
   :is(.btn,.chip,.tag,.tbtn,.skip,.enter,.link,.vpick button,.kb button,.mtags,.lock,.hd .nav button) [data-ink][data-ink][data-ink],
   :is(.btn,.chip,.tag,.tbtn,.skip,.enter,.link,.vpick button,.kb button,.mtags,.lock,.hd .nav button)[data-ink][data-ink][data-ink]{color:inherit!important}
 }
 
-@media (orientation:portrait) and (min-width:701px){
+@media (min-width:701px) and (min-height:501px){
   .ds .d-cover h1{letter-spacing:0!important;margin-left:0!important;font-weight:700!important;font-stretch:125%!important;font-family:var(--tc-font)!important;line-height:1.1!important}
 }
 
-@media (orientation:portrait) and (min-width:701px){
+@media (min-width:701px) and (min-height:501px){
   .sheet .link{height:86px!important;min-height:86px!important;border-radius:0!important}
 }
 

@@ -46,7 +46,7 @@
 .tc-body{font-size:var(--tc-body-size);font-weight:var(--tc-body-weight);font-stretch:var(--tc-body-stretch);letter-spacing:var(--tc-body-ls);line-height:var(--tc-body-lh)}
 
 /* ---------- 套用到現有頁面（展場 1080×1920 直式；規範未定義響應式，其他尺寸維持原狀） ---------- */
-@media (orientation:portrait) and (min-width:701px){
+@media (min-width:701px) and (min-height:501px){
   /* tc-h1 中文大標 */
   .p-head h1,.lk h1,.brandpage .v1{font-family:var(--tc-font);font-size:var(--tc-h1-size);font-weight:var(--tc-h1-weight)!important;font-stretch:var(--tc-h1-stretch);letter-spacing:var(--tc-h1-ls);line-height:var(--tc-h1-lh)}
   /* tc-h2 中文中標（「開始購物」另有字距 15%，屬規範外，維持原狀） */
@@ -68,7 +68,7 @@
 /* ---------- 商品選購流程（開場動畫、須知、挑習慣、推薦、人物頁、折扣）套用 ----------
    依角色對應到規範的四個層級：畫面大標→大標、動畫／彈窗標題→中標、區塊小標→小標、其餘說明／資料→內文。
    導覽、按鈕、小籤、數字鍵盤、倒數大數字、價格數字等規範沒涵蓋的，不在這裡。 */
-@media (orientation:portrait) and (min-width:701px){
+@media (min-width:701px) and (min-height:501px){
   body .h1,body .pdp .name,body .closing,body .reveal .prompt{font-size:var(--tc-h1-size)!important;line-height:var(--tc-h1-lh)!important}
   .film-s .ln,.pout .prompt,.sheet h2,.learn .q,.learn .q2,.learn .lbl{font-size:var(--tc-h2-size)!important;line-height:var(--tc-h2-lh)!important}
   body .terms h2,body .nm,body .reco .nm,body .item .nm,body .tz-l,body .spec h3,body .clause h3{font-size:var(--tc-h3-size)!important;line-height:var(--tc-h3-lh)!important}
