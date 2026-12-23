@@ -246,3 +246,8 @@ html body .bye.bye-c .crowd{width:min(60%,640px)!important;margin-bottom:64px!im
 /* 和 spec.css（直式規範）並用：生活習慣框高 64；捫心自問只剩一顆按鈕，佔滿整列 */
 @media (orientation:portrait) and (min-width:701px) and (min-height:501px){:root{--tag-h:64px}}
 html body .reveal .stack .btn{grid-column:1 / -1}
+/* v93 開場直式：人物縮小，和「開始購物」拉開距離 */
+@media (orientation:portrait) and (min-width:701px){
+  html body .idle{--mh:min(82vw,48vh)}
+  html body .enter{margin-top:96px!important}
+}
