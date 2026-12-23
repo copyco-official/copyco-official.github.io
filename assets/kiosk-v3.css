@@ -828,3 +828,8 @@ html body .h1 .en{font-weight:200;font-stretch:120%}
 html body .enter i,html body .idle.near .enter i{animation:none!important;color:#fff;text-shadow:none}
 html body .idle.near .enter i{color:#00D200}
 html body .enter::after,html body .nk i{animation:none!important}
+
+/* v89 足跡紀錄：拿掉綠色底線，往下移、靠右的一行字（仍保留讓位空間，不壓到內容） */
+:root{--fph:72px}
+html body #fpBar{border-bottom:0;background:transparent;height:auto;top:calc(var(--hd,112px) + 28px);left:auto;right:var(--pad,72px);padding:0}
+@media (max-width:700px),(max-height:500px){:root{--fph:34px}html body #fpBar{top:calc(var(--hd,56px) + 10px);right:14px}}

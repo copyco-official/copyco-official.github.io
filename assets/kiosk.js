@@ -91,7 +91,7 @@
     document.body.classList.toggle('fp-on', on);
     if (!on) { if (el) el.hidden = true; return; }
     if (!el) { el = document.createElement('div'); el.id = 'fpBar'; el.setAttribute('aria-hidden', 'true'); document.body.append(el);
-      el.innerHTML = `<i></i><span class="l">${b2('收集足跡', 'Collecting footprints')}</span><b id="fpN">0</b><span class="u">${b2('筆', 'records')}</span><em id="fpT">00:00</em>`; }
+      el.innerHTML = `<i></i><span class="l">${b2('正在收集您的足跡⋯⋯', 'Collecting your footprints…')}</span><b id="fpN">0</b><span class="u">${b2('筆', 'records')}</span><em id="fpT">00:00</em>`; }
     el.hidden = false;
     if (!fp.t0) { fp.t0 = Date.now(); fp.n = 3 + Math.floor(Math.random() * 6); }
     if (!fp.iv) fp.iv = setInterval(() => {
