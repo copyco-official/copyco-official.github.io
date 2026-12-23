@@ -1,0 +1,70 @@
+/* 副本商行｜依《網頁規範（整合版）》補齊的規則。直式 1080×1920 專用，在 type-system.css 之後載入。
+   :is(…,#_) 只是用來提高權重，蓋過舊版各層 CSS；要調整數值先改這裡的變數。 */
+@media (orientation:portrait) and (min-width:701px) and (min-height:501px){
+  :root{--c-g:#00D200;--c-k:#000;--c-w:#FFF;--c-m:#AAAAAA;--c-d:#5A5A5A;
+    --btn-h:86px;--tag-h:50px;--gap-tr:6px;--gap-body:28px;--gap-sec:100px}
+
+  /* ===== 4 按鈕：高 86、直角，全站同一套（含彈窗連結式按鈕、略過、重試、看加工過程） ===== */
+  :is(.btn,.link,.skip,.b-more,.kb button,#_){height:var(--btn-h)!important;min-height:var(--btn-h)!important;border-radius:0!important;box-sizing:border-box}
+  :is(.btn.wide,#pickReco,.rv-more,#_){width:100%!important}                 /* 左右邊距 77＝按鈕寬 926 */
+  /* 黑底：主按鈕 */
+  :is(.btn:not(.ghost),#_){background:var(--c-g)!important;color:var(--c-k)!important;border:0!important;box-shadow:none!important}
+  /* 黑底：次按鈕 */
+  :is(.btn.ghost,.skip,.b-more,.scanstate .link,#_){display:inline-flex;align-items:center;justify-content:center;padding:0 32px;background:transparent!important;color:var(--c-w)!important;border:0!important;box-shadow:inset 0 0 0 1px var(--c-m)!important;text-decoration:none!important}
+  :is(.btn.wide.ghost,#_){display:flex}
+  :is(.kb button,#_){background:transparent!important;color:var(--c-w)!important;border:1px solid var(--c-m)!important}
+  /* 綠底：主／次 */
+  :is(.sheet,.b-manifesto,#_) .btn:not(.ghost){background:var(--c-k)!important;color:var(--c-g)!important}
+  :is(.sheet,.b-manifesto,#_) :is(.btn.ghost,.link){display:flex;align-items:center;justify-content:center;flex-direction:column;width:100%;padding:0 24px;background:transparent!important;color:var(--c-k)!important;border:0!important;box-shadow:inset 0 0 0 1px var(--c-k)!important;text-decoration:none!important}
+  @media (hover:hover){
+    :is(.btn:not(.ghost),#_):not(:disabled):hover,
+    :is(.sheet,.b-manifesto,#_) .btn:not(.ghost):not(:disabled):hover{background:var(--c-w)!important;color:var(--c-k)!important}
+    :is(.btn.ghost,.skip,.b-more,.scanstate .link,#_):not(:disabled):hover{color:var(--c-g)!important;box-shadow:inset 0 0 0 1px var(--c-g)!important}
+    :is(.kb button,#_):hover{color:var(--c-g)!important;border-color:var(--c-g)!important}
+    :is(.sheet,.b-manifesto,#_) :is(.btn.ghost,.link):not(:disabled):hover{color:var(--c-w)!important;box-shadow:inset 0 0 0 1px var(--c-w)!important}
+  }
+  /* 按下／選取 */
+  :is(.btn,.skip,.b-more,.kb button,.scanstate .link,#_):not(:disabled):active{background:var(--c-g)!important;color:var(--c-k)!important}
+  :is(.sheet,.b-manifesto,#_) :is(.btn,.link):not(:disabled):active{background:var(--c-k)!important;color:var(--c-w)!important}
+  /* 停用 */
+  :is(.btn,#_):disabled,:is(.sheet,.b-manifesto,#_) .btn:disabled{background:transparent!important;color:var(--c-m)!important;box-shadow:inset 0 0 0 1px var(--c-m)!important}
+  /* 按鈕內的中英文永遠跟著按鈕的顏色 */
+  :is(.btn,.link,.skip,.b-more,.chip,.tg,.kb button,#_) :is(span,small,b,i,em){color:inherit!important}
+  :is(.b-more,#_){margin-top:24px}
+
+  /* 小籤（生活習慣的選項與分類）：高 50；選取＝綠底黑字，未選＝中灰框白字 */
+  :is(.chip,.tag-groups .tg,#_){background:transparent!important;color:var(--c-w)!important;border:1px solid var(--c-m)!important;border-radius:0!important}
+  :is(.tag-groups .tg,#_){height:var(--tag-h);padding:0 4px!important;font-family:var(--tc-font);font-weight:350!important;font-stretch:110%!important;letter-spacing:0!important;line-height:1.1!important}
+  :is(.tag-groups .tg,#_) .en{margin-top:2px;line-height:1.1!important}
+  @media (hover:hover){:is(.chip,.tag-groups .tg,#_):hover{color:var(--c-g)!important;border-color:var(--c-g)!important}}
+  :is(.chip,.tag-groups .tg,#_)[aria-pressed=true]{background:var(--c-g)!important;color:var(--c-k)!important;border-color:var(--c-g)!important}
+
+  /* ===== 2 字級：每頁大標一律 64；中文內文旁的英文翻譯一律 16 ===== */
+  html body .tag-top h1.h1{font-size:var(--tc-h1-size)!important}
+  :is(.skim,.cm-h span,.cm-n,.rv-k p,.rv-score small,.b-shops b,.b-shops span,.b-shops-note,.risks span,.learn .s,.learn .muted,.sheet .cond,.scanstate,.rv-speed,.kv span,.kv b,.stat span,.summary span,.summary .note,.notice-list span,.ds p,.ds dt,.ds .gk span,#_)>.en{font-size:var(--en-translation-size)!important;margin-top:var(--gap-tr)!important;line-height:normal!important}
+  :is(.lead,.count,.terms p,.terms h2,.terms h3,.agree span,.comp div,.ing2 li,.sheet .body,.pdp .sum,.muted,.tz dt,#_)>:is(.en,em){margin-top:var(--gap-tr)!important}
+
+  /* ===== 3 顏色：只有綠／黑／白／中灰／深灰 ===== */
+  /* 不是翻譯的字不用灰：編號、折抵金額、數量、時間 */
+  :is(.muted,.comp span,.summary .ln.minus span:last-child,#_):not(.en){color:var(--c-w)!important}
+  :is(#fpBar em,#_){color:var(--c-w)!important}
+  :is(.muted,.comp div,.summary span,#_)>:is(.en,em){color:var(--c-m)!important}
+  /* 分隔線一律 1px 中灰（原本混了 #333、#222、#5A5A5A） */
+  :is(.nk,.tz,.tz dl>div,.summary .tot,.b-reviews .rv-head,.rv-k li,.b-shops,.b-shops li,.dossier .side .rcard,.cm-t,
+    .ds .dm,.ds .nkd li,.ds .sr,.ds .fd,.ds .fn,.ds .fn p,.ds .d-full>summary,.ds .br,#_){border-color:var(--c-m)!important}
+  :is(.cm-t,#_){background:var(--c-k)!important}
+  /* 圖像裡的暗色改用規範的深灰 */
+  :is(.ds .dm .mini .mc:not(.on),#_){fill:var(--c-d)!important}
+  :is(.ds .sure i:not(.on),#_){background:var(--c-d)!important}
+  :is(.ds .fill>.man,#_){color:var(--c-d)!important}
+
+  /* ===== 5 間距 ===== */
+  :is(.b-manifesto,.p-head,#_){padding-top:var(--gap-sec)!important}
+  :is(.b-manifesto,#_){padding-bottom:var(--gap-sec)!important}
+  :is(.bye,#_){padding-left:var(--pad)!important;padding-right:var(--pad)!important}
+  :is(.skip,#_){right:var(--pad)!important}
+  .ds{--g:77px}
+  :is(.ds section:not(.d-cover,.d-stats,.d-where),#_){padding-top:var(--gap-sec)!important;padding-bottom:var(--gap-sec)!important}
+  :is(.ds h2,#_)>.en{margin-top:var(--gap-tr)!important}
+  :is(.reveal .stack,#_){grid-template-columns:1fr 1fr!important}           /* 兩顆按鈕各半，右側不再空一欄 */
+}

@@ -13,6 +13,8 @@
   html body .wrap:has(#chk)>.narrow>*{flex:none}
   html body .wrap:has(#chk)>.narrow>.doc{flex:1 1 0;height:auto;min-height:0}
 
+  html body .screen>.wrap .doc{max-height:none!important}              /* v91 的高度上限在直式會留下空白 */
+
   /* 生活習慣：68 項＋完成度＋分類＋按鈕同一頁（字級不變，只收間距與格高） */
   html body .screen>.wrap:has(.tag-top){padding-top:36px;padding-bottom:40px}
   html body .tag-top .mosaic{height:220px!important}
@@ -20,9 +22,10 @@
   html body .copy-meter .cm-h b{line-height:1.1}
   html body .copy-meter .cm-n{margin:6px 0 0}
   html body .tag-groups{flex-wrap:nowrap;margin:14px 0 0;gap:8px}
-  html body .tag-groups .tg{flex:1 1 auto;padding:6px 4px;text-align:center;white-space:nowrap}
-  html body .chips.many{gap:6px!important;margin:16px 0!important}
-  html body .chips.many .chip{height:50px!important}
+  html body .tag-groups .tg{flex:1 1 auto;text-align:center;white-space:nowrap}
+  html body .screen>.wrap .chips.many{gap:6px!important;margin:16px 0!important}
+  html body .screen>.wrap .chips.many .chip{height:var(--tag-h,50px)!important}
+  html body .screen>.wrap:has(.tag-top) .bar{padding:0}
 
   /* 商品頁：資料較長仍可往下看，但「購買／重新掃描」一開始就固定在畫面底部 */
   html body .pdp .cta{position:sticky;bottom:0;z-index:4;background:#000;margin:32px 0 0;padding:16px 0}

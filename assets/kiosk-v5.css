@@ -62,8 +62,8 @@ html body .tag-top .cm-n .en{display:block;font-size:16px;margin-top:2px}
 html body .tag-top .cm-n.cm-ok{color:#00D200}
 html body .chip,html body .chips.many .chip{transition:none!important;animation:none!important}
 @media (min-width:701px) and (min-height:501px){
-  html body .wrap .chips.many{gap:14px 12px!important;margin:24px 0 0!important}
-  html body .wrap .chips.many .chip{height:64px!important;line-height:1.2}
+  html body .screen>.wrap.wrap .chips.many{gap:14px 12px!important;margin:24px 0 0!important}
+  html body .screen>.wrap.wrap .chips.many .chip{height:64px!important;line-height:1.2}
 }
 @media (orientation:portrait) and (min-width:701px){
   html body .tag-top .mosaic{height:200px!important}
@@ -242,3 +242,7 @@ html body .rcpt .rt b{line-height:1.12}
 html body .bye.bye-c{display:flex!important;flex-direction:column;height:100%;min-height:100%;box-sizing:border-box;padding-top:0!important;padding-bottom:4vh!important}
 html body .bye.bye-c .crowd{width:min(60%,640px)!important;margin-bottom:64px!important}
 @media (orientation:landscape) and (min-height:501px){html body .bye.bye-c .crowd{width:auto!important;height:34vh;margin-bottom:40px!important}}
+
+/* 和 spec.css（直式規範）並用：生活習慣框高 64；捫心自問只剩一顆按鈕，佔滿整列 */
+@media (orientation:portrait) and (min-width:701px) and (min-height:501px){:root{--tag-h:64px}}
+html body .reveal .stack .btn{grid-column:1 / -1}
