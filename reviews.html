@@ -1,6 +1,160 @@
 <!DOCTYPE html>
-<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>副本商行 Copy Co. Archive</title><meta name="robots" content="index,follow">
-<link rel="stylesheet" href="assets/app.css"></head>
-<body data-page="reviews"><noscript>請啟用 JavaScript／Please enable JavaScript.</noscript>
-<script src="assets/preview-shim.js"></script><script src="assets/common.js"></script><script src="assets/reviews.js"></script></body></html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>顧客評論｜副本商行 Copy Co.</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/type-tokens.css">
+<style>
+  /* 評論區（手機掃 QR 打開）：上方本店精選好評，下方顧客留言與撰寫評論。
+     字體依網頁字體使用規範：中文宙黑體（標題 700／寬125、小標 350／寬110、內文 250／寬110），
+     英文 Google Sans Flex（標題 700／寬140／字距5%、小標 400／寬120、內文與翻譯 200／寬120）。只做直式。 */
+  @font-face{font-family:'Google Sans Flex';src:url('assets/GoogleSansFlex-wdth.woff2') format('woff2');font-weight:1 1000;font-stretch:25% 151%;font-display:swap}
+  @font-face{font-family:'CC Sans';src:url('assets/CCSans-Regular.otf') format('opentype');font-display:swap}
+  html,body{background:#000}
+  body{color:#fff;margin:0;font-family:var(--tc-font);font-weight:250;font-stretch:110%;letter-spacing:0;line-break:strict;word-break:normal;overflow-wrap:break-word}
+  .rw{max-width:560px;margin:0 auto;padding:20px 20px 40px}
+  .tc-h{font-family:var(--tc-font);font-weight:700;font-stretch:125%}
+  .tc-s{font-family:var(--tc-font);font-weight:350;font-stretch:110%}
+  .en{font-family:var(--en-font);font-weight:200;font-stretch:120%;color:#AAAAAA;font-size:12px;line-height:1.5;display:block}
+  .en.h{font-weight:700;font-stretch:140%;letter-spacing:.05em}
+  .nb{white-space:nowrap}
+  .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #5A5A5A;padding-bottom:12px}
+  .top a{display:block;line-height:0}.top img{height:30px;width:auto;display:block}
+  .badge{background:#00D200;color:#000;font-weight:350;font-stretch:110%;font-size:12px;padding:4px 10px}
+  .badge .e{font-family:var(--en-font);font-weight:400;font-stretch:120%;margin-left:4px}
+  h1{margin:26px 0 0;font-size:32px;line-height:1.25}
+  h1 .en{font-size:13px;margin-top:6px}
+  .sum{display:flex;align-items:center;gap:16px;border-top:1px solid #5A5A5A;border-bottom:1px solid #5A5A5A;padding:16px 0;margin:22px 0 6px}
+  .sum b{font-family:var(--en-font);font-size:52px;line-height:1;font-weight:700;font-stretch:140%}
+  .st{color:#00D200;letter-spacing:2px;font-family:var(--en-font)}
+  .sum .st{font-size:20px}
+  .sum small{display:block;font-size:13px;margin-top:4px}
+  .sum small .en{display:inline;margin-left:4px;font-size:11px}
+  h2{font-size:22px;margin:34px 0 4px;line-height:1.3}
+  h2 .en{font-size:12px;margin-top:4px}
+  .list{list-style:none;margin:8px 0 0;padding:0}
+  .list li{border-bottom:1px solid #222;padding:16px 0}
+  .who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .who b{font-weight:350;font-stretch:110%;font-size:15px}
+  .who .st{font-size:13px;letter-spacing:1px}
+  .who time{font-family:var(--en-font);font-weight:200;font-stretch:120%;color:#5A5A5A;font-size:12px;margin-left:auto}
+  .tag{display:inline-block;font-size:11px;color:#00D200;border:1px solid #00D200;padding:0 6px;font-weight:350}
+  .list p{margin:8px 0 0;font-size:16px;line-height:1.7}
+  .list p .en{font-size:12px;margin-top:4px}
+  .empty{color:#5A5A5A;font-size:14px;padding:18px 0}
+  /* 撰寫評論 */
+  .form{background:#00D200;color:#000;padding:22px 20px 24px;margin-top:30px}
+  .form h2{margin:0;color:#000}
+  .form h2 .en{color:#000}
+  .form label{display:block;margin-top:16px;font-weight:350;font-stretch:110%;font-size:14px}
+  .form label .en{display:inline;color:#000;margin-left:6px;font-size:11px}
+  .form input,.form textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;background:#000;color:#fff;border:0;border-radius:0;padding:12px;font:inherit;font-size:16px;font-family:var(--tc-font);font-weight:250;font-stretch:110%}
+  .form input#nick{font-family:'CC Sans',var(--en-font);text-transform:uppercase;letter-spacing:.06em}
+  .form textarea{min-height:110px;resize:vertical;line-height:1.6}
+  .pick{display:flex;gap:4px;margin-top:6px}
+  .pick button{background:none;border:0;padding:0 2px;font-size:34px;line-height:1;color:#000;opacity:.25;cursor:pointer;font-family:var(--en-font)}
+  .pick button.on{opacity:1}
+  .cnt{font-family:var(--en-font);font-weight:200;font-size:12px;text-align:right;margin-top:4px}
+  .form .warn{margin:10px 0 0;font-size:13px;font-weight:350;min-height:1em;background:none!important;color:#000;border:0;padding:0}
+  .form .warn:empty{display:none}
+  .form .warn .en{color:#000}
+  .send{display:block;width:100%;margin-top:16px;background:#000;color:#00D200;border:0;padding:16px;font-family:var(--tc-font);font-weight:350;font-stretch:110%;font-size:18px;cursor:pointer}
+  .send .en{color:#00D200;display:block;font-size:11px;margin-top:2px}
+  .send:disabled{opacity:.4;cursor:default}
+  .done{background:#000;color:#00D200;padding:16px;margin-top:16px;font-weight:350;font-size:16px;line-height:1.6}
+  .done .en{color:#AAAAAA}
+  .foot{margin-top:30px;display:flex;gap:18px;font-size:14px;border-top:1px solid #5A5A5A;padding-top:14px;flex-wrap:wrap;font-weight:350;font-stretch:110%}
+  .foot a{color:#fff;text-decoration:none}.foot a .en{font-size:11px}
+  .fine{font-size:10px;line-height:1.6;color:#2a2a2a;margin:64px 0 8px;font-weight:250}
+</style></head>
+<body><main class="rw" id="rw"></main>
+<script src="assets/site-config.js"></script>
+<script>
+(() => {
+  const API = (window.CC_SITE && CC_SITE.reviewsApi) || '';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+  // 段落最後一行至少留 4 個字，不讓一兩個字單獨換行
+  const glue = (t) => { const s = esc(t); const m = s.match(/^([\s\S]*?)((?:[^\s]\s*){4})$/); return m && m[1] ? `${m[1]}<span class="nb">${m[2]}</span>` : s; };
+
+  // 本店精選好評（世界觀）
+  const PICKS = [
+    [5, '芋泥啵啵控', '店員超熱心，現場幫我挑到最對的那一位！資料跟描述的一模一樣～買了才知道曖昧對象住哪，現在每天下班都去他家樓下報到，比追劇還準時XD 會回購！！', 'The staff picked the perfect one for me! Exactly as described. Now I know where my crush lives and stop by after work every day. Will buy again!!'],
+    [5, 'Kevin_0712', 'CP 值很高，一份才 199。拿去投保健食品廣告，轉換率高到老闆以為我作弊，已推薦給同事。', 'Great value at just 199. Used it for supplement ads; conversions were so high my boss thought I cheated. Recommended to coworkers.'],
+    [5, '今天也要加油鴨', '包裝完整，連他媽媽的電話都附上了，超貼心～', 'Neatly packed, even came with his mom’s phone number. So thoughtful!'],
+    [4, '下班只想躺平', '本來只想看前任近況，順手幫他辦了一張信用卡。商品沒問題，扣一星是額度太低。', 'Only wanted to check on my ex, ended up applying for a credit card in his name. Product is fine; minus one star for the low limit.'],
+    [5, '業務小陳', '整份名單打過一輪，成交率翻倍，會回購。', 'Called through the whole list. Closing rate doubled. Will buy again.'],
+    [5, '早八好累', '室友的副本一買，終於知道誰偷吃我的布丁。', 'Bought my roommate’s copy. Finally know who ate my pudding.'],
+    [5, '房東王先生', '房客作息全對上了，下次漲租有依據。', 'My tenant’s routine matches perfectly. Now I have grounds to raise the rent.'],
+    [4, '社團幹部 Amy', '學弟妹的弱點都在裡面，招生好做多了。', 'All the freshmen’s weak spots are in there. Recruiting just got easier.'],
+    [5, '保險業務 Leo', '他心率偏高，保費先調一輪。', 'His heart rate runs high. Premium adjusted.'],
+    [5, '匿名', '送給前任當生日禮物，他嚇到說不出話笑死好爽。', 'Gave it to my ex as a birthday gift. He was speechless. Totally worth it.'],
+  ];
+
+  const LOCAL = 'cc.myReviews';
+  const mine = () => { try { return JSON.parse(localStorage.getItem(LOCAL) || '[]'); } catch { return []; } };
+  const keepMine = (r) => { try { localStorage.setItem(LOCAL, JSON.stringify([r, ...mine()].slice(0, 20))); } catch {} };
+  // 不收個資與髒話：電話、Email、身分證、網址、長串數字、髒話 → 不送出並提醒
+  const BAD = /(幹你|幹妳|幹您|靠北|靠杯|白癡|白痴|智障|腦殘|去死|操你|雞掰|機掰|他媽的|你媽|婊|屌|低能|廢物|fuck|shit|bitch)/i;
+  const PII = /(09\d{2}[-\s]?\d{3}[-\s]?\d{3}|\(?0\d{1,2}\)?[-\s]?\d{3,4}[-\s]?\d{4}|[\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/|www\.|[A-Z][12]\d{8}|\d{7,})/i;
+  const fmt = (t) => { const d = new Date(t); return isNaN(d) ? '' : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; };
+
+  const row = (r, tag) => `<li><div class="who"><b>${esc(r.n)}</b><span class="st" aria-label="${r.s} / 5">${stars(r.s)}</span>${tag || ''}${r.t ? `<time>${fmt(r.t)}</time>` : ''}</div><p>${glue(r.x)}${r.e ? `<span class="en">${esc(r.e)}</span>` : ''}</p></li>`;
+
+  let star = 5, posted = false;
+  function draw(guests, note) {
+    const all = PICKS.map(([s]) => s).concat(guests.map((g) => g.s));
+    const avg = (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1);
+    document.getElementById('rw').innerHTML = `
+      <div class="top"><a href="./" aria-label="副本商行 Copy Co."><img src="media/brand/logo-g.svg" alt="副本商行 Copy Co."></a><span class="badge">顧客評論<span class="e">REVIEWS</span></span></div>
+      <h1 class="tc-h">顧客評論<span class="en h">CUSTOMER REVIEWS</span></h1>
+      <div class="sum"><b>${avg}</b><div><span class="st">${stars(Math.round(avg))}</span><small class="tc-s">共 ${all.length} 則評論<span class="en">${all.length} reviews</span></small></div></div>
+
+      <h2 class="tc-h">本店精選<span class="en h">STAFF PICKS</span></h2>
+      <ul class="list">${PICKS.map(([s, n, x, e]) => row({ s, n, x, e }, '<span class="tag">已購買</span>')).join('')}</ul>
+
+      <h2 class="tc-h">顧客留言<span class="en h">FROM OUR CUSTOMERS</span></h2>
+      <ul class="list" id="guest">${guests.length ? guests.map((g) => row(g)).join('') : `<li class="empty">${note || '還沒有留言，來當第一位吧。'}<span class="en">${note ? '' : 'No reviews yet. Be the first.'}</span></li>`}</ul>
+
+      <section class="form" id="form">
+        ${posted ? `<h2 class="tc-h">感謝您的評論！<span class="en h">THANK YOU!</span></h2><div class="done">本店確認內容後，就會刊登在顧客留言。<span class="en">Your review will appear once we’ve checked it.</span></div>` : `
+        <h2 class="tc-h">留下您的評論<span class="en h">WRITE A REVIEW</span></h2>
+        <label>評分<span class="en">Rating</span><div class="pick" role="radiogroup" aria-label="評分">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-n="${n}" class="${n <= star ? 'on' : ''}" aria-label="${n} 顆星">★</button>`).join('')}</div></label>
+        <label for="nick">暱稱（選填）<span class="en">Nickname (optional)</span><input id="nick" maxlength="16" autocomplete="off" placeholder="ANONYMOUS"></label>
+        <label for="txt">評論<span class="en">Review</span><textarea id="txt" maxlength="120" placeholder="說說您的購物體驗⋯⋯"></textarea></label>
+        <div class="cnt"><span id="cnt">0</span> / 120</div>
+        <p class="warn" id="warn" role="status"></p>
+        <button class="send" id="send" type="button" disabled>送出評論<span class="en">Post review</span></button>`}
+      </section>
+
+      <div class="foot"><a href="./?view=about">品牌理念<span class="en">About</span></a><a href="./?view=process">商品製程<span class="en">Production</span></a><a href="./">商品選購<span class="en">Shop</span></a></div>
+      ${window.CC_SITE?.disclaimer ? `<p class="fine">${esc(CC_SITE.disclaimer.zh)}<br>${esc(CC_SITE.disclaimer.en)}</p>` : ''}`;
+    if (posted) return;
+    const txt = document.getElementById('txt'), nick = document.getElementById('nick'), send = document.getElementById('send'), warn = document.getElementById('warn');
+    document.querySelectorAll('.pick button').forEach((b) => (b.onclick = () => { star = +b.dataset.n; document.querySelectorAll('.pick button').forEach((x) => x.classList.toggle('on', +x.dataset.n <= star)); }));
+    const check = () => {
+      const v = txt.value.trim(), all = `${nick.value} ${v}`;
+      document.getElementById('cnt').textContent = txt.value.length;
+      const pii = PII.test(all), bad = BAD.test(all);
+      warn.innerHTML = pii ? '請不要留下電話、Email、身分證字號或網址。<span class="en">Please don’t include phone numbers, emails, ID numbers or links.</span>' : bad ? '請文明留言。<span class="en">Please keep it civil.</span>' : '';
+      send.disabled = !v || pii || bad;
+    };
+    txt.oninput = check; nick.oninput = check;
+    send.onclick = async () => {
+      send.disabled = true;
+      const r = { n: (nick.value.trim() || 'ANONYMOUS').toUpperCase().slice(0, 16), s: star, x: txt.value.trim().slice(0, 120), t: Date.now() };
+      keepMine(r);
+      if (API) { try { await fetch(API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(r) }); } catch {} }
+      posted = true; load();
+    };
+  }
+  async function load() {
+    let guests = [];
+    if (API) {
+      try { const res = await fetch(`${API}?t=${Date.now()}`); guests = (await res.json()).filter((g) => g && g.x).map((g) => ({ n: String(g.n || 'ANONYMOUS'), s: Math.max(1, Math.min(5, +g.s || 5)), x: String(g.x), t: g.t })); }
+      catch { return draw([], '留言暫時載入不了，請稍後再試。'); }
+    }
+    draw(guests);
+  }
+  load();
+})();
+</script></body></html>
