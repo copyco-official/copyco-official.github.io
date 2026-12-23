@@ -705,3 +705,9 @@ html body .fine{font-size:14px;line-height:1.6;color:#262626;margin:120px 0 16px
 }
 /* v72 主視覺下方黑底文字區：英文翻譯用中灰（原本被規則設成黑字，黑底上看不到） */
 html body .b-hero .b-ht [data-ink="tr"],html body .b-hero .b-ht .en{color:#AAAAAA!important}
+/* v73 頁尾小字：左側對齊上方分隔線（橫式版面分隔線從內容框邊緣開始） */
+html body .brandpage>.fine{padding:0 var(--pad)}
+@media (orientation:landscape) and (min-height:501px){
+  html body .brandpage>.b-note{padding-left:0;padding-right:0}
+  html body .brandpage>.fine{max-width:1440px;margin-left:auto;margin-right:auto;padding:0}
+}
