@@ -16,7 +16,7 @@
   }
   var t1, t2;
   function queue() { cancelAnimationFrame(t1); clearTimeout(t2); t1 = requestAnimationFrame(function () { t1 = requestAnimationFrame(fit); }); t2 = setTimeout(fit, 400); }
-  new MutationObserver(queue).observe(sc, { childList: true });
+  new MutationObserver(function () { fit(); queue(); }).observe(sc, { childList: true }); // 換頁當下就先縮好再畫出來，不會先大後小跳一下
   addEventListener('resize', queue);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   queue();

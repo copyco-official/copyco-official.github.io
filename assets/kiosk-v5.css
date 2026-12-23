@@ -371,3 +371,35 @@ html body #fpBar{background:#000!important;left:0!important;right:0!important;pa
 @media (hover:hover){html body .hd .nav button:hover,html body .hd .nav button:hover *,html body .tbtn:hover,html body .tbtn:hover *{color:#00D200!important}}
 /* v97 開場直式：整組再往上 */
 @media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:36vh!important}}
+/* v98 優惠彈窗：再往下一點；按鈕高度跟著字，英文不被切到 */
+@media (min-width:701px) and (min-height:501px){html body #modal.modal{padding-top:14vh!important}}
+html body #modal .sheet .acts .btn#acc,html body #modal .sheet .acts .link#dec,html body #modal .sheet .btn#fsub{height:auto!important;min-height:96px!important;padding:16px 28px!important;line-height:1.25!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center}
+html body #modal .sheet .acts :is(#acc,#dec,#fsub) .en{display:block;margin-top:6px;line-height:1.2!important}
+/* v98 結帳 logo（橫式：英文接中文） */
+html body .rcpt .rlogo{height:40px}
+@media (orientation:landscape) and (min-height:501px){html body .rcpt .rlogo{height:32px}}
+@media (max-width:700px),(max-height:500px){html body .rcpt .rlogo{height:22px}}
+/* 交易完成：名字比「交易完成。」大 */
+html body .sm .h1 .sm-nick{font-size:1.45em;line-height:1.05}
+/* 捫心自問：內文白字；重點由左到右逐字變綠、變粗（描邊加粗，不重排） */
+html body .reveal .terms :is(p,h2,h3){color:#fff!important}
+html body .reveal .terms :is(p,h2,h3) > .en,html body .reveal .terms small.en{color:#AAAAAA!important}
+html body .reveal .terms mark,html body .reveal .terms mark.got{color:inherit!important;font-weight:inherit!important;background:none!important}
+html body .reveal .terms mark span{color:inherit;-webkit-text-stroke:0 transparent;transition:color .12s linear,-webkit-text-stroke-width .12s linear;transition-delay:calc(var(--i)*45ms)}
+html body .reveal .terms mark.got span{color:#00D200;-webkit-text-stroke:.045em #00D200;paint-order:stroke fill}
+@media (prefers-reduced-motion:reduce){html body .reveal .terms mark span{transition:none}}
+/* 壓克力：滑鼠靠近不暫停 */
+html body .f3:hover .f3-r,html body .f3:hover .f3-ft::after,html body .f3:hover .f3-bk::after,html body .f3.hold .f3-r{animation-play-state:running!important}
+html body .sm h1.h1 span.sm-nick.sm-nick{font-size:128px!important;line-height:1.05!important}
+@media (orientation:landscape) and (min-height:501px){html body .sm h1.h1 span.sm-nick.sm-nick{font-size:84px!important}}
+@media (max-width:700px),(max-height:500px){html body .sm h1.h1 span.sm-nick.sm-nick{font-size:48px!important}}
+/* 結尾整頁：位置再往上；滑到時由黑淡入、緩緩浮上 */
+html body .close-c{align-items:center;padding-bottom:16vh!important;background:linear-gradient(#000,#000)}
+html body .close-c::before{content:"";position:absolute;left:0;right:0;height:40vh;transform:translateY(-100%);background:linear-gradient(rgba(0,0,0,0),#000);pointer-events:none}
+html body .close-c{position:relative}
+html body .close-c > div{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1.4s ease,transform 1.6s cubic-bezier(.2,.8,.2,1),filter 1.4s ease}
+html body .close-c.in > div{opacity:1;transform:none;filter:none}
+html body .close-c #rFinish2{transition:opacity .9s ease .6s}
+@media (prefers-reduced-motion:reduce){html body .close-c > div{opacity:1;transform:none;filter:none;transition:none}}
+/* 感謝光臨、歡迎再來：兩行之間拉開一點 */
+html body .bye .mark{line-height:1.38!important}

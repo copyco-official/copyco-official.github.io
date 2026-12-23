@@ -525,7 +525,7 @@
       rk.insertAdjacentHTML('afterend', `<p class="rk-n" id="rkn" aria-hidden="true">${cards.map((_, n) => `<i class="${n === 0 ? 'on' : ''}"></i>`).join('')}</p>`);
       const dots = () => $$('#rkn i', sc).forEach((d, n) => d.classList.toggle('on', n === j));
       show(); clearInterval(st.timers.tick);
-      st.timers.tick = setInterval(() => { if (!rk.isConnected || j >= cards.length - 1) return clearInterval(st.timers.tick); j++; show(); dots(); }, reduce ? 1200 : 2400);
+      st.timers.tick = setInterval(() => { if (!rk.isConnected) return clearInterval(st.timers.tick); j = (j + 1) % cards.length; show(); dots(); }, reduce ? 1200 : 2400); // 輪播：一張一張循環
     }
     $('#next').onclick = () => { if (!last) { st.learnIdx++; return renderLearn(sc); } act(async () => { st.learnIdx = 0; accept(await sapi('POST', '/learn-done')); }); };
   }
@@ -550,7 +550,7 @@
       const n = isFree ? 0 : parseV(st.voucher);
       const pr = priceView(offer, n ?? 0);
       const row = (a, b, cls = '') => `<div class="rr ${cls}"><span>${a}</span><b>${b}</b></div>`;
-      $('#sum').innerHTML = `<div class="rh"><img class="rlogo" src="media/brand/logo-w.svg" alt="副本商行 Copy Co."><small>${b2('消費明細', 'Receipt')}</small></div>
+      $('#sum').innerHTML = `<div class="rh"><img class="rlogo" src="media/brand/logo-row-w.svg" alt="Copy Co. 副本商行"><small>${b2('消費明細', 'Receipt')}</small></div>
         <div class="ri"><div><b>${b2('個人數位足跡全套組', 'Complete Personal Digital Footprint Set')}</b><span class="rid">${esc(p.productId)}　${esc(pname(p))}　× 1</span></div><b>NT$${pr.list}</b></div>
         ${row(tb('k.co.sub'), `NT$${pr.list}`)}
         ${row(tb('k.co.offer'), `−NT$${pr.offerDiscount}`, 'minus')}
@@ -655,7 +655,8 @@
     const seen = r.summary && Array.isArray(r.summary.seenClauseIds) ? new Set(r.summary.seenClauseIds) : null;
     if (seen) r.revealedClauseIds.forEach((id) => { const el = $(`[data-cid="${id}"] p`, box); if (el) el.insertAdjacentHTML('afterend', `<span class="unseen ${seen.has(id) ? 'seen' : ''}">${tb(seen.has(id) ? 'k.rv.remember' : 'k.rv.unseen')}</span>`); });
     // 自己從頭跑過所有條款：跑到哪裡，他沒注意到的字就變成綠色粗體
-    $$('mark', box).forEach((m) => m.classList.add('hl'));
+    // 重點逐字畫記：每個字一個 span，由左到右依序變綠、變粗（用描邊加粗，不改字寬、不重排、不閃）
+    $$('mark', box).forEach((m) => { m.classList.add('hl'); if (m.dataset.split) return; m.dataset.split = '1'; m.innerHTML = [...m.textContent].map((ch, n) => `<span style="--i:${n}">${esc(ch)}</span>`).join(''); });
     const marks = $$('mark', box); let raf = 0, t0 = 0;
     const dur = Math.max(6000, Math.min(14000, (box.scrollHeight - box.clientHeight) * 4));
     // 滑到哪裡，畫記到哪裡（自動跑或自己滑都一樣）
@@ -685,6 +686,9 @@
       <section class="close-c"><div><p class="closing">${tb('brand.closing').replace(/^([^<]*?，)([^<]*?。)/, '<span class="nb">$1</span><span class="nb">$2</span>')}</p><button class="btn wide" id="rFinish2" type="button">${tb('k.rc.finish')}</button></div></section></div></div>`);
     if ($('#ds')) CCDossier.mount($('#ds'), c.productId);
     $('#rFinish2').onclick = finish;
+    // 收尾：滑到最後時，整頁由黑慢慢淡入這句話與按鈕
+    const cc = $('.close-c', sc);
+    if (cc) { const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { cc.classList.add('in'); io2.disconnect(); } }), { threshold: 0.35 }); io2.observe(cc); }
     receiptCard();
   }
 

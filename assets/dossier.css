@@ -115,3 +115,14 @@ html body .ds .d-stats b{margin-left:0!important}
 html body .nb{white-space:nowrap}
 /* 「本店已替您整理」黏在上方時，和上面的頂欄之間不留縫（縮放後的半像素會透出底下的字） */
 html body .ds .dm{top:-1px!important;box-shadow:0 -6px 0 #000;transform:translateZ(0)}
+/* 從小到大：一個人越長越大，右邊資料跟著換 */
+html body .ds .edu-run{display:grid;grid-template-columns:38cqw 1fr;gap:5cqw;align-items:end;margin-top:6cqw}
+html body .ds .edu-fig{grid-row:1 / span 2;height:62cqw;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #5A5A5A}
+html body .ds .edu-fig .man{height:60cqw;width:auto;display:block;color:#fff;transform:scale(var(--s,.42));transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.2,.4,1)}
+html body .ds .edu-run ol{list-style:none;display:grid;margin:0;padding:0}
+html body .ds .edu-run li{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity .45s,transform .55s cubic-bezier(.2,1,.3,1);border:0!important;padding:0 0 2cqw!important;pointer-events:none}
+html body .ds .edu-run li.on{opacity:1;transform:none}
+html body .ds .edu-dots{grid-column:2;display:flex;gap:8px;margin:2cqw 0 0}
+html body .ds .edu-dots i{width:24px;height:4px;background:#5A5A5A}
+html body .ds .edu-dots i.on{background:#00D200}
+@media (prefers-reduced-motion:reduce){html body .ds .edu-fig .man,html body .ds .edu-run li{transition:none}}

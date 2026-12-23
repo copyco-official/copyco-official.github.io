@@ -27,7 +27,7 @@
   }
   var queued = false;
   function scan() {
-    queued = false;
+    queued = false; var changed = 0;
     var els = document.body.getElementsByTagName('*'), jobs = [], i, el, bgc = new Map();
     for (i = 0; i < els.length; i++) {
       el = els[i];
@@ -49,12 +49,31 @@
       if (!j) { delete el.dataset.t; delete el.dataset.ex; delete el.dataset.ink; delete el.dataset.bg; continue; }
       // 只在值改變時才寫入，且同一級字的元素不再重算 ex（避免每次重掃都改屬性、畫面一直閃）
       var same = el.dataset.t === j.id;
-      if (!same) el.dataset.t = j.id;
+      if (!same) { el.dataset.t = j.id; changed++; }
       var bg = j.light ? 'light' : null; if ((el.dataset.bg || null) !== bg) { if (bg) el.dataset.bg = bg; else delete el.dataset.bg; }
       if (!same) { if (j.ex) el.dataset.ex = '1'; else delete el.dataset.ex; }
       var ink = j.ink ? 'ink' : j.tr ? 'tr' : null; if ((el.dataset.ink || null) !== ink) { if (ink) el.dataset.ink = ink; else delete el.dataset.ink; }
     }
     fitDossier();
+    for (i = 0; i < jobs.length; i++) if (jobs[i][1]) noOrphan(jobs[i][0]);
+    return changed;
+  }
+  // 同一輪就把字型、字級套到穩定（字級改了會影響下一輪的分級，所以最多連跑 3 次），畫面第一次出現就是最終樣子，不閃
+  function settle() { queued = false; for (var n = 0; n < 3 && scan() > 0; n++); }
+  /* 段落最後一行至少留 4 個字：把句尾 4 個字黏在一起，不會只剩「要。」一兩個字換行 */
+  var PUNCT = /[\u3000-\u303f\uff00-\uffef\u2010-\u2027「」『』（）、，。：；！？…⋯]/;
+  function noOrphan(el) {
+    if (el.dataset.orph || el.closest('button,input,textarea,select,.nb,svg,#fpBar,.kb,.okb')) return;
+    var tn = null;
+    for (var n = el.lastChild; n; n = n.previousSibling) if (n.nodeType === 3 && CJK.test(n.nodeValue)) { tn = n; break; }
+    if (!tn) return;
+    var t = tn.nodeValue.replace(/\s+$/, ''), k = 0, c = 0;
+    if (t.length < 10) return;
+    while (k < t.length - 2 && (c < 4 || PUNCT.test(t.charAt(t.length - k)) || /\s/.test(t.charAt(t.length - k - 1)))) { k++; if (!/\s/.test(t.charAt(t.length - k))) c++; }
+    el.dataset.orph = '1';
+    var sp = document.createElement('nobr'); sp.className = 'nb'; sp.textContent = t.slice(-k);
+    tn.nodeValue = t.slice(0, -k);
+    tn.parentNode.insertBefore(sp, tn.nextSibling);
   }
   /* 往上找第一個不透明背景;綠/灰/白(亮度高)視為 light,文字一律不得用灰 */
   function lightBg(el, cache) {
@@ -92,7 +111,7 @@
       }
     }
   }
-  function queue() { if (!queued) { queued = true; requestAnimationFrame(scan); } } // 在畫面繪製前套用字重字寬，避免先細後粗的閃動
+  function queue() { if (!queued) { queued = true; queueMicrotask(settle); } } // 在畫面繪製前套用字重字寬，避免先細後粗的閃動
   function start() {
     scan();
     new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; t = t.nodeType === 1 ? t : t.parentElement; if (!t || !t.closest || !t.closest('#fpBar,.ds .dm,#secs,.cd,#cln,.f3,#rkn')) return queue(); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'lang', 'hidden', 'aria-pressed', 'aria-current'] });

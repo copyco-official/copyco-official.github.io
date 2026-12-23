@@ -121,3 +121,4 @@
   [data-t][data-t][data-t][data-t="en-body"],[data-t][data-t][data-t][data-t="en-translation"]{font-weight:200!important;font-stretch:120%!important}
   :is(.btn,.tbtn,.chip) [data-t^="tc-"],.btn[data-t^="tc-"],.tbtn[data-t^="tc-"],.chip[data-t^="tc-"]{font-weight:350!important;font-stretch:110%!important}
 }
+.nb{white-space:nowrap}
