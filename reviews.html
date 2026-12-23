@@ -104,7 +104,7 @@
 
   const row = (r, tag, more) => `<li${more ? ' class="more"' : ''}><div class="who"><b>${esc(r.n)}</b><span class="st" aria-label="${r.s} / 5">${stars(r.s)}</span>${tag || ''}</div><p>${glue(r.x)}${r.e ? `<span class="en">${esc(r.e)}</span>` : ''}</p></li>`;
 
-  let star = 5, posted = false, open = false;
+  let star = 5, posted = false, open = false, cur = [], sent = null;
   function draw(guests, note) {
     const all = PICKS.map(([s]) => s).concat(guests.map((g) => g.s));
     const avg = (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1);
@@ -144,18 +144,19 @@
     send.onclick = async () => {
       send.disabled = true;
       const r = { n: (nick.value.trim() || 'ANONYMOUS').toUpperCase().slice(0, 16), s: star, x: txt.value.trim().slice(0, 120), t: Date.now() };
-      keepMine(r);
-      if (API) { try { await fetch(API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(r) }); } catch {} }
-      posted = true; setTimeout(load, API ? 1500 : 0);
+      keepMine(r); sent = r;
+      posted = true; open = true; cur = [r, ...cur]; draw(cur);
+      if (API) fetch(API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(r) }).then(load, () => {});
     };
   }
   async function load() {
-    let guests = [];
-    if (API) {
-      try { const res = await fetch(`${API}?t=${Date.now()}`); guests = (await res.json()).filter((g) => g && g.x).map((g) => ({ n: String(g.n || 'ANONYMOUS'), s: Math.max(1, Math.min(5, +g.s || 5)), x: String(g.x), t: g.t })); }
-      catch {}
-    }
-    draw(guests);
+    if (!API) return;
+    try {
+      const res = await fetch(`${API}?t=${Date.now()}`);
+      let g = (await res.json()).filter((g) => g && g.x).map((g) => ({ n: String(g.n || 'ANONYMOUS'), s: Math.max(1, Math.min(5, +g.s || 5)), x: String(g.x), t: g.t }));
+      if (sent && !g.some((x) => x.x === sent.x && x.n === sent.n)) g = [sent, ...g];
+      if (JSON.stringify(g) !== JSON.stringify(cur)) { cur = g; draw(cur); }
+    } catch {}
   }
   draw([]);
   load();
