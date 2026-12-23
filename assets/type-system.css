@@ -108,3 +108,16 @@
 :is(.btn,.link,.chip,.tbtn,.skip,.b-more,.hd .nav button,.vpick button,#_tc_button_) :not(.en):not(.en *){
   font-family:var(--tc-font)!important;font-weight:var(--tc-button-weight)!important;font-stretch:var(--tc-button-stretch)!important;
   letter-spacing:var(--tc-button-ls)!important;line-height:var(--tc-button-lh)!important}
+
+/* 手機版（v70）：字級維持手機版面，字型／字重／字寬照規範 */
+@media (max-width:700px),(max-height:500px){
+  [data-t][data-t][data-t][data-t^="tc-"]{font-family:var(--tc-font)!important}
+  [data-t][data-t][data-t][data-t^="en-"]{font-family:var(--en-font)!important}
+  [data-t][data-t][data-t][data-t="tc-h1"],[data-t][data-t][data-t][data-t="tc-h2"]{font-weight:700!important;font-stretch:125%!important}
+  [data-t][data-t][data-t][data-t="tc-h3"]{font-weight:350!important;font-stretch:110%!important}
+  [data-t][data-t][data-t][data-t="tc-body"]{font-weight:250!important;font-stretch:110%!important}
+  [data-t][data-t][data-t][data-t="en-h1"],[data-t][data-t][data-t][data-t="en-h2"]{font-weight:700!important;font-stretch:140%!important}
+  [data-t][data-t][data-t][data-t="en-h3"]{font-weight:400!important;font-stretch:120%!important}
+  [data-t][data-t][data-t][data-t="en-body"],[data-t][data-t][data-t][data-t="en-translation"]{font-weight:200!important;font-stretch:120%!important}
+  :is(.btn,.tbtn,.chip) [data-t^="tc-"],.btn[data-t^="tc-"],.tbtn[data-t^="tc-"],.chip[data-t^="tc-"]{font-weight:350!important;font-stretch:110%!important}
+}

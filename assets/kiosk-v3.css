@@ -619,3 +619,74 @@ html body .cc-load .mc{fill:currentColor;stroke:none;opacity:.18;animation:ccLd 
 
 /* v68 客服信箱：長字串可換行 */
 .b-store .kv b.kv-mail{overflow-wrap:anywhere;font-family:'Google Sans Flex',sans-serif}
+
+/* v70 公開網站：商品型錄（只到試閱版） */
+.pub-shop{padding:96px 0 120px}
+.pub-shop .h1{font-size:72px;line-height:1.1}
+.pub-lead{margin-top:20px;color:#AAAAAA;font-size:28px}
+.pub-grid{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:32px}
+.pub-grid a{display:flex;flex-direction:column;border:1px solid #5A5A5A;color:#fff;text-decoration:none;height:100%}
+.pub-grid a:hover,.pub-grid a:focus-visible{border-color:#00D200}
+.pub-grid .pimg{background:#111;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #5A5A5A}
+.pub-grid .pimg img{width:78%;height:auto;display:block}
+.pub-meta{display:flex;flex-direction:column;gap:8px;padding:24px}
+.pub-meta .pid{color:#00D200;font-family:'Google Sans Flex',sans-serif;font-size:22px;letter-spacing:.06em}
+.pub-meta b{font-size:40px;font-weight:700}
+.pub-meta .role{color:#AAAAAA;font-size:24px}
+.pub-meta .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pub-meta .tag{border:1px solid #00D200;color:#00D200;padding:2px 10px;font-size:20px}
+.pub-meta .go{margin-top:12px;font-size:24px;font-weight:350;font-stretch:110%;color:#fff;text-decoration:underline;text-underline-offset:6px}
+.pub-note{margin-top:56px;color:#AAAAAA;font-size:24px;line-height:1.6}
+@media (max-width:700px),(max-height:500px){
+  .pub-shop{padding:40px 0 64px}
+  .pub-shop .h1{font-size:36px}
+  .pub-lead{margin-top:10px;font-size:15px}
+  .pub-grid{margin-top:28px;gap:12px}
+  .pub-meta{padding:12px;gap:4px}
+  .pub-meta .pid{font-size:12px}
+  .pub-meta b{font-size:20px}
+  .pub-meta .role{font-size:12px}
+  .pub-meta .tag{font-size:11px;padding:1px 6px}
+  .pub-meta .go{margin-top:6px;font-size:13px;text-underline-offset:4px}
+  .pub-note{margin-top:28px;font-size:13px}
+}
+
+.pub-own{margin-top:48px;padding:40px;border:1px solid #00D200}
+.pub-own h2,.pub-h2{font-size:48px;font-weight:700;font-stretch:125%}
+.pub-h2{margin-top:72px}
+.pub-form{display:flex;gap:16px;margin-top:28px}
+.pub-form input{flex:1;min-width:0;height:86px;background:#000;border:1px solid #5A5A5A;color:#fff;font-family:'Google Sans Flex',sans-serif;font-size:40px;font-stretch:120%;letter-spacing:.08em;padding:0 24px}
+.pub-form input:focus{outline:none;border-color:#00D200}
+.pub-form .btn{min-width:200px}
+.pub-msg{margin-top:12px;color:#00D200;font-size:22px;min-height:1em}
+@media (max-width:700px),(max-height:500px){
+  .pub-own{margin-top:24px;padding:18px}
+  .pub-own h2,.pub-h2{font-size:22px}
+  .pub-h2{margin-top:36px}
+  .pub-form{gap:8px;margin-top:14px}
+  .pub-form input{height:48px;font-size:20px;padding:0 12px}
+  .pub-form .btn{min-width:88px;height:48px!important;min-height:48px}
+  .pub-msg{font-size:12px}
+}
+
+/* v70 頁面最底端的小字聲明：極小、低對比，不干擾店面感 */
+html body .fine{font-size:14px;line-height:1.6;color:#262626;margin:120px 0 16px;font-weight:250;font-stretch:110%;letter-spacing:0;user-select:text}
+@media (max-width:700px),(max-height:500px){html body .fine{font-size:9px;margin:64px 0 8px}}
+
+.pub-mine{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.pub-mine a{display:grid;grid-template-columns:96px 1fr auto;gap:20px;align-items:center;padding:12px;border:1px solid #5A5A5A;color:#fff;text-decoration:none}
+.pub-mine a:hover{border-color:#00D200}
+.pub-mine img{width:96px;height:auto;background:#111;display:block}
+.pub-mine .m{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pub-mine .pid{color:#00D200;font-family:'Google Sans Flex',sans-serif;font-size:20px}
+.pub-mine b{font-size:36px;font-weight:700;font-stretch:125%}
+.pub-mine small{color:#AAAAAA;font-family:'Google Sans Flex',sans-serif;font-size:20px;letter-spacing:.08em}
+.pub-mine .go{font-size:24px;font-weight:350;font-stretch:110%;text-decoration:underline;text-underline-offset:6px}
+@media (max-width:700px),(max-height:500px){
+  .pub-mine{margin-top:14px;gap:8px}
+  .pub-mine a{grid-template-columns:48px 1fr auto;gap:10px;padding:8px}
+  .pub-mine img{width:48px}
+  .pub-mine .pid,.pub-mine small{font-size:11px}
+  .pub-mine b{font-size:18px}
+  .pub-mine .go{font-size:12px}
+}

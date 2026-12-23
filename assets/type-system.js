@@ -38,9 +38,11 @@
       var cs = getComputedStyle(el);
       if (SKIP.test(cs.fontFamily)) { jobs.push([el, null]); continue; }
       var zh = CJK.test(txt);
-      var size = parseFloat(cs.fontSize);
+      // 手機版字級約為展場版的一半：分級時先乘 2，只套字重與字寬（字級不動）
+      var mob = innerWidth <= 700 || innerHeight <= 500;
+      var size = parseFloat(cs.fontSize) * (mob ? 2 : 1);
       var t = nearest(zh ? ZH : EN, size);
-      jobs.push([el, { light: lightBg(el, bgc), id: t[1], ex: Math.abs(size - t[0]) < 0.6, ink: zh && gray(cs.color), tr: !zh && (el.classList.contains('en') || el.tagName === 'SMALL') }]);
+      jobs.push([el, { light: lightBg(el, bgc), id: t[1], ex: !mob && Math.abs(size - t[0]) < 0.6, ink: zh && gray(cs.color), tr: !zh && (el.classList.contains('en') || el.tagName === 'SMALL') }]);
     }
     for (i = 0; i < jobs.length; i++) {
       el = jobs[i][0]; var j = jobs[i][1];

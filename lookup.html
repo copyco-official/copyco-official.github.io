@@ -10,28 +10,45 @@ html,body{height:auto;min-height:100%}body{overflow:auto;background:#000;color:#
 .lk .pid{display:flex;align-items:center;border:1px solid #5A5A5A}.lk .pid:focus-within{outline:2px solid #00D200}.lk .pid span{font:350 44px var(--sans);letter-spacing:.1em;color:#AAAAAA;padding-left:20px}.lk .pid input{border:0!important;outline:0!important;text-align:left!important;flex:1;min-width:0}.lk .hint{color:#AAAAAA!important;font-size:13px!important;margin:0 0 auto!important}.lk input{width:100%;height:84px;background:none;border:1px solid #5A5A5A;color:#fff;font:350 44px var(--sans);text-align:center;letter-spacing:.2em;border-radius:0}
 .lk input:focus{outline:2px solid #00D200}.lk .btn{width:100%;margin-top:12px}.lk p{min-height:1.6em;margin:14px 0 auto;color:#00D200;font-size:15px}
 .fullcopy{width:100%;display:block;border:0;background:#000}
-</style></head>
+  .fine{font-size:10px;line-height:1.6;color:#2a2a2a;margin:64px 0 8px;letter-spacing:0;font-weight:250;max-width:560px;margin:48px auto 12px;padding:0 20px}
+</style><link rel="stylesheet" href="assets/type-tokens.css"><style>
+@font-face{font-family:'Google Sans Flex';src:url('assets/GoogleSansFlex-wdth.woff2') format('woff2');font-weight:1 1000;font-stretch:25% 151%}
+.lk,.lk p{font-family:var(--tc-font);font-weight:250;font-stretch:110%;letter-spacing:0}
+.lk h1{font-family:var(--tc-font);font-weight:700;font-stretch:125%;letter-spacing:0}
+.lk .en{font-family:var(--en-font);font-weight:200;font-stretch:120%;letter-spacing:0;color:#AAAAAA}
+.lk .btn{font-family:var(--tc-font);font-weight:350;font-stretch:110%}
+.lk .btn .en{color:inherit}
+.lk #serial{font-family:var(--en-font);font-weight:400;font-stretch:120%;letter-spacing:.12em}
+.fine{color:#262626!important}
+</style>
+</head>
 <body data-field="k">
 <!-- 手機查詢頁：輸入人物編號（例 001 或 CC-A001）即可看該人物完整資料，回家也能繼續看。掃收據 QR 進來（網址帶 ?p=商品編號）會先填好編號。不需要後端 -->
 <main class="lk" id="lk"><img class="logo" src="media/brand/logo-g.svg" alt="副本商行"><span id="m"></span>
-<h1>請輸入人物編號<small class="en" lang="en">Enter the product ID</small></h1>
-<form id="f"><div class="pid"><span>CC-A</span><input id="serial" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="人物編號" placeholder="001"></div><button class="btn" type="submit">查看完整資料<small class="en" lang="en">View full file</small></button></form>
+<h1>請輸入收據序號<small class="en" lang="en">Enter your receipt serial</small></h1>
+<form id="f"><div class="pid"><input id="serial" inputmode="text" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="收據序號" placeholder="XXXXX" style="width:100%"></div><button class="btn" type="submit">查看人物副本<small class="en" lang="en">View copy</small></button></form>
 <p id="msg" role="alert"></p>
-<p class="hint">編號印在收據與背卡上，例：CC-A001<small class="en" lang="en">Printed on your receipt and back card, e.g. CC-A001</small></p></main>
-<script src="assets/common.js"></script><script src="assets/brandinfo.js"></script><script src="assets/man.js"></script><script src="assets/figure3d.js"></script><script src="assets/teaser.js"></script><script src="assets/dossier-data.js"></script><script src="assets/dossier.js"></script>
+<p class="hint">序號印在收據 QR 下方。尚未選購？<a href="./" style="color:#00D200">前往商品選購看試閱版</a><small class="en" lang="en">The serial is under the QR on your receipt. Not purchased yet? <a href="./" style="color:#00D200">Browse previews</a></small></p></main>
+<p class="fine" id="fine"></p>
+<script src="assets/common.js"></script><script src="assets/site-config.js"></script><script src="assets/brandinfo.js"></script><script src="assets/man.js"></script><script src="assets/figure3d.js"></script><script src="assets/teaser.js"></script><script src="assets/dossier-data.js"></script><script src="assets/dossier.js"></script>
 <script>
 m.outerHTML = Man.svg('stand');
+fine.innerHTML = CC_SITE.disclaimer.zh + '<br>' + CC_SITE.disclaimer.en;
 const qp = (new URLSearchParams(location.search).get('p') || '').toUpperCase();
 const num = (v) => { const d = String(v).toUpperCase().replace(/^CC-?A?/, '').replace(/\D/g, ''); return d ? 'CC-A' + d.padStart(3, '0').slice(-3) : ''; };
-if (CCDossier.has(qp)) serial.value = qp.slice(-3);
-serial.oninput = () => { serial.value = serial.value.replace(/\D/g, '').slice(0, 3); msg.textContent = ''; };
+const qk = (new URLSearchParams(location.search).get('k') || '').toUpperCase();
+const open = (pid) => { document.body.innerHTML = '<div class="dsw" id="ds" style="--pad:0px"></div><p style="max-width:560px;margin:40px auto 0;padding:0 20px;font-size:14px"><a href="./" style="color:#00D200">我的副本與其他商品<small style="display:block;color:#AAAAAA">My copies &amp; more</small></a></p><p class="fine" style="max-width:560px;margin:48px auto 12px;padding:0 20px">' + CC_SITE.disclaimer.zh + '<br>' + CC_SITE.disclaimer.en + '</p>'; CCDossier.mount(document.getElementById('ds'), pid); scrollTo(0, 0); };
+// 掃收據 QR（帶正確查詢碼）才直接開完整人物副本
+if (CCDossier.has(qp) && qk && qk === window.CC_SITE.key(qp)) open(qp);
+else {
+serial.oninput = () => { serial.value = serial.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 5); msg.textContent = ''; };
 f.onsubmit = (e) => {
   e.preventDefault();
-  const pid = num(serial.value);
-  if (!pid || !CCDossier.has(pid)) { msg.innerHTML = '查無此人物編號，請確認收據上的編號<small class="en" lang="en" style="display:block">No copy found with this ID</small>'; return; }
-  document.body.innerHTML = '<div class="dsw" id="ds" style="--pad:0px"></div>';
-  CCDossier.mount(document.getElementById('ds'), pid);
-  try { history.replaceState(null, '', '?p=' + pid); } catch {}
-  scrollTo(0, 0);
+  const pid = window.CC_SITE.findSerial(serial.value);
+  if (!pid || !CCDossier.has(pid)) { msg.innerHTML = '查無此序號，請確認收據上的序號<small class="en" lang="en" style="display:block">Serial not found. Please check your receipt.</small>'; return; }
+  window.CC_SITE.addOwned(pid, serial.value.toUpperCase());
+  try { history.replaceState(null, '', '?p=' + pid + '&k=' + window.CC_SITE.key(pid)); } catch {}
+  open(pid);
 };
+}
 </script></body></html>

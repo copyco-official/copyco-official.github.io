@@ -107,7 +107,7 @@ window.KBrand = (() => {
         <h3 class="b-shops-h">${b2('快閃門市', 'Pop-up stores')}</h3>${storeList()}
         <p class="b-shops-note">${b2('收購與加工全年無休；快閃店依檔期營業。', 'Collection and processing never stop; pop-up stores open by season.')}</p>
         <p class="b-bulk">${b2(i.bulk, q.bulk)}</p></div></section>
-      <p class="b-note">${b2(c.note, e.note)}<br>${esc(i.copyright)}　${esc(i.slogan)}</p></div>`;
+      <p class="b-note">${b2(c.note, e.note)}<br>${esc(i.copyright)}　${esc(i.slogan)}</p>${window.CC_SITE?.disclaimer ? `<p class="fine">${esc(CC_SITE.disclaimer.zh)}<br>${esc(CC_SITE.disclaimer.en)}</p>` : ''}</div>`;
     $('#toShop').onclick = () => go('shop');
     $('#rvMore').onclick = (ev) => { const ul = $('.rv-k', sc), on = !ul.classList.contains('open'); ul.classList.toggle('open', on); ev.currentTarget.setAttribute('aria-expanded', on); ev.currentTarget.innerHTML = on ? b2('收合評價', 'Show less') : b2('查看更多評價', 'More reviews'); };
     $$('.b-more', sc).forEach((b) => (b.onclick = () => go(b.dataset.to)));

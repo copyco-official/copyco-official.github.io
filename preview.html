@@ -2,51 +2,63 @@
 <html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>試閱版｜副本商行 Copy Co.</title>
 <link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/type-tokens.css">
 <style>
-  /* 包裝正面 QR → 這一位人物的試閱版：露一點，其餘打碼，完整版要到櫃檯結帳 */
-  body{background:#000;color:#fff;margin:0}
+  /* 包裝正面 QR → 這一位人物的試閱版：露一點，其餘打碼，完整版要到櫃檯結帳
+     字體依「網頁字體使用規範 V1.0」：中文宙黑體（標題 700／寬125、小標 350／寬110、內文 250／寬110），
+     英文 Google Sans Flex（標題 700／寬140／字距5%、小標 400／寬120、內文與翻譯 200／寬120）；手機版字級等比縮小 */
+  @font-face{font-family:'Google Sans Flex';src:url('assets/GoogleSansFlex-wdth.woff2') format('woff2');font-weight:1 1000;font-stretch:25% 151%;font-display:swap}
+  body{background:#000;color:#fff;margin:0;font-family:var(--tc-font);font-weight:250;font-stretch:110%;letter-spacing:0}
   .pv{max-width:560px;margin:0 auto;padding:20px 20px 40px}
-  .en{font-family:'Google Sans Flex',var(--sans);color:#AAAAAA;font-size:12px;letter-spacing:.06em}
+  .tc-h{font-family:var(--tc-font);font-weight:700;font-stretch:125%;letter-spacing:0}
+  .tc-s{font-family:var(--tc-font);font-weight:350;font-stretch:110%;letter-spacing:0}
+  .en,.num{font-family:var(--en-font);font-weight:200;font-stretch:120%;letter-spacing:0}
+  .en{color:#AAAAAA;font-size:12px;line-height:1.5}
+  .en.h{font-weight:700;font-stretch:140%;letter-spacing:.05em}
   .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #5A5A5A;padding-bottom:12px}
-  .top b{font-size:16px;letter-spacing:.1em}
-  .badge{background:#00D200;color:#000;font-weight:700;font-size:12px;padding:3px 10px;letter-spacing:.08em}
+  .top a{display:block;line-height:0}
+  .top img{height:30px;width:auto;display:block}
+  .badge{background:#00D200;color:#000;font-weight:350;font-stretch:110%;font-size:12px;padding:4px 10px}
+  .badge .e{font-family:var(--en-font);font-weight:400;font-stretch:120%;margin-left:4px}
   .hero{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin:22px 0 8px}
   .hero img{width:100%;height:auto;background:#111;border:1px solid #5A5A5A}
-  .pid{font-family:var(--mono);color:#00D200;font-size:13px}
-  .hero h1{margin:4px 0 0;font-size:30px;font-weight:700;line-height:1.2}
+  .pid{font-family:var(--en-font);font-weight:400;font-stretch:120%;color:#00D200;font-size:13px;letter-spacing:.04em}
+  .hero h1{margin:4px 0 0;font-size:32px;line-height:1.2}
   .role{color:#AAAAAA;font-size:14px;margin-top:4px}
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .tags span{border:1px solid #00D200;color:#00D200;font-size:13px;padding:1px 8px}
-  .quote{border-left:3px solid #00D200;padding:6px 0 6px 14px;margin:20px 0;font-size:17px;line-height:1.7}
+  .tags span{border:1px solid #00D200;color:#00D200;font-size:13px;padding:1px 8px;font-weight:350;font-stretch:110%}
+  .quote{border-left:3px solid #00D200;padding:6px 0 6px 14px;margin:20px 0;font-size:17px;line-height:1.7;font-weight:350;font-stretch:110%}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #5A5A5A;border-bottom:1px solid #5A5A5A}
   .stats div{padding:12px 4px;text-align:center}
-  .stats b{display:block;font-size:26px;font-weight:700}
+  .stats b{display:block;font-family:var(--en-font);font-size:26px;font-weight:700;font-stretch:140%}
   .stats div:nth-child(3) b{color:#00D200}
-  .stats small{color:#AAAAAA;font-size:12px}
-  h2{font-size:18px;margin:30px 0 4px;font-weight:700}
+  .stats small{color:#fff;font-size:12px;font-weight:250}
+  h2{font-size:22px;margin:30px 0 6px}
   .log{list-style:none;margin:12px 0 0;padding:0}
   .log li{display:grid;grid-template-columns:52px 96px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid #222;font-size:14px;align-items:baseline}
-  .log .t{font-family:var(--mono);color:#AAAAAA}
-  .log .app{font-weight:700}
+  .log .t{font-family:var(--en-font);font-weight:200;font-stretch:120%;color:#AAAAAA}
+  .log .app{font-weight:350;font-stretch:110%}
   .bar{display:inline-block;height:12px;background:#5A5A5A;vertical-align:middle;margin-right:6px}
   .hi .bar{background:#00D200}
-  .lock{display:block;font-size:11px;color:#00D200;margin-top:2px}
+  .lock{display:block;font-size:11px;color:#00D200;margin-top:2px;font-weight:350}
   .lbl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .lbl span{background:#fff;color:#000;font-size:13px;padding:2px 8px}
+  .lbl span{background:#fff;color:#000;font-size:13px;padding:2px 8px;font-weight:350;font-stretch:110%}
   .lbl span.x{background:#5A5A5A;color:transparent;text-shadow:0 0 8px rgba(255,255,255,.6);user-select:none}
   .more{color:#AAAAAA;font-size:13px;margin-top:10px}
   .cta{background:#00D200;color:#000;padding:20px;margin-top:32px}
   .cta b{display:block;font-size:22px;line-height:1.35}
-  .cta .en{color:#000;opacity:.7;margin-top:4px}
+  .cta .en{color:#000;margin-top:4px}
   .cta p{margin:12px 0 0;font-size:14px}
-  .foot{margin-top:28px;display:flex;gap:18px;font-size:14px;border-top:1px solid #5A5A5A;padding-top:14px;flex-wrap:wrap}
-  .foot a{color:#fff}
-  .slogan{margin-top:18px;color:#5A5A5A;font-size:12px;letter-spacing:.1em}
+  .foot{margin-top:28px;display:flex;gap:18px;font-size:14px;border-top:1px solid #5A5A5A;padding-top:14px;flex-wrap:wrap;font-weight:350;font-stretch:110%}
+  .foot a{color:#fff;text-decoration:none}
+  .foot a .en{display:block;font-size:11px}
+  .slogan{margin-top:18px;color:#5A5A5A;font-size:12px}
   @media (max-width:380px){.log li{grid-template-columns:46px 80px minmax(0,1fr)}.hero{grid-template-columns:96px minmax(0,1fr)}}
+  .fine{font-size:10px;line-height:1.6;color:#2a2a2a;margin:64px 0 8px;letter-spacing:0;font-weight:250}
 </style></head>
 <body><main class="pv" id="pv"></main>
 <script src="assets/teaser.js"></script>
-<script src="assets/dossier-data.js"></script>
+<script src="assets/dossier-data.js"></script><script src="assets/site-config.js"></script>
 <script>
 (() => {
   const D = window.CCDossierData || {};
@@ -72,29 +84,30 @@
   const labels = (d.labels || []).map((l, i) => `<span class="${i < 3 ? '' : 'x'}">${esc(i < 3 ? l : '已加密標籤')}</span>`).join('');
 
   document.getElementById('pv').innerHTML = `
-    <div class="top"><b>副本商行 Copy Co.</b><span class="badge">試閱版｜PREVIEW</span></div>
+    <div class="top"><a href="./" aria-label="副本商行 Copy Co."><img src="media/brand/logo-g.svg" alt="副本商行 Copy Co."></a><span class="badge">試閱版<span class="e">PREVIEW</span></span></div>
     <section class="hero">
       <img src="media/products/${pid}.svg" alt="${esc(d.name)} 人物副本">
-      <div><div class="pid">${pid}</div><h1>${esc(d.name)}</h1><div class="en">${esc(d.en || '')}</div>
+      <div><div class="pid">${pid}</div><h1 class="tc-h">${esc(d.name)}</h1><div class="en">${esc(d.en || '')}</div>
         <div class="role">${esc(d.role || '')}</div>
         <div class="tags">${(d.tags || []).map((x) => `<span>#${esc(x)}</span>`).join('')}</div></div>
     </section>
     <div class="quote">${esc(d.quote)}${EN[d.quote] ? `<div class="en" style="margin-top:6px">${esc(EN[d.quote])}</div>` : ''}</div>
     <div class="stats">${d.stats.map(([n, u]) => `<div><b>${n}</b><small>${esc(u)}</small>${en(u)}</div>`).join('')}</div>
 
-    <h2>一日足跡搶先看</h2><div class="en">A DAY IN FOOTPRINTS — PREVIEW</div>
+    <h2 class="tc-h">一日足跡搶先看</h2><div class="en h">A DAY IN FOOTPRINTS — PREVIEW</div>
     <ul class="log">${rows}</ul>
     <div class="more">本頁僅開放 ${shown} 筆，其餘 ${total - shown} 筆已加密。<br><span class="en">${shown} of ${total} footprints shown. The rest are encrypted.</span></div>
 
-    <h2>人物標籤</h2><div class="en">PROFILE TAGS</div>
+    <h2 class="tc-h">人物標籤</h2><div class="en h">PROFILE TAGS</div>
     <div class="lbl">${labels}</div>
 
-    <div class="cta"><b>解鎖完整 ${total} 筆足跡<br>請至櫃檯結帳</b>
-      <div class="en">UNLOCK ALL ${total} FOOTPRINTS AT THE COUNTER</div>
+    <div class="cta"><b class="tc-h">解鎖完整 ${total} 筆足跡<br>請至櫃檯結帳</b>
+      <div class="en h">UNLOCK ALL ${total} FOOTPRINTS AT THE COUNTER</div>
       <p>個人數位足跡全套組｜NT$ 199<br>憑包裝背面條碼至櫃檯結帳。</p></div>
 
-    <nav class="foot"><a href="about.html">品牌理念｜ABOUT</a><a href="reviews.html">評論區｜REVIEWS</a></nav>
-    <div class="slogan">YOUR DATA IS OUR BUSINESS.</div>`;
+    <nav class="foot"><a href="./?view=about" target="_top">品牌理念<span class="en">About</span></a><a href="./?view=process" target="_top">商品製程<span class="en">Production</span></a><a href="./" target="_top">商品型錄<span class="en">Catalog</span></a></nav>
+    <div class="slogan en h">YOUR DATA IS OUR BUSINESS.</div>
+    ${window.CC_SITE?.disclaimer ? `<p class="fine">${esc(CC_SITE.disclaimer.zh)}<br>${esc(CC_SITE.disclaimer.en)}</p>` : ''}`;
   document.title = `${d.name}｜試閱版｜副本商行 Copy Co.`;
 })();
 </script></body></html>

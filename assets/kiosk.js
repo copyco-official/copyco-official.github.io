@@ -89,6 +89,7 @@
     field('k');
     const sc = $('#screen');
     if (st.view !== 'shop') { $('#modal').hidden = true; sc.scrollTop = 0; return KBrand[st.view](sc, { go }); }
+    if (publicWeb()) return renderPublicShop(sc);
     if (st.sub === 'idle') return renderIdle(sc);
     if (st.sub === 'ended') return renderEnd(sc);
     if (st.sub === 'lock') return renderLock(sc);
@@ -99,6 +100,41 @@
   const page = (sc, html) => { sc.innerHTML = `<div class="wrap">${html}</div>`; sc.scrollTop = 0; };
 
   // 1 待機：只有「開始購物」；右上角自由切換中英
+  // 公開網站（GitHub Pages）：只能看品牌理念、商品製程；商品選購只列型錄與試閱版，完整人物檔案須在實體門市完成交易
+  const publicWeb = () => qs.get('public') === '1' || (/\.github\.io$/.test(location.hostname) && qs.get('dev') !== '1');
+  function renderPublicShop(sc) {
+    $('#modal').hidden = true;
+    const D = window.CCDossierData || {};
+    const ids = Object.keys(D);
+    const own = window.CC_SITE?.owned ? CC_SITE.owned() : [], ownSet = new Set(own.map((x) => x.pid));
+    page(sc, `<section class="pub-shop">
+      <h1 class="h1">${b2('商品選購', 'Shop')}</h1>
+      <div class="pub-own"><h2>${b2('已選購', 'Already purchased')}</h2>
+        ${own.length ? `<ul class="pub-mine">${own.map((x) => { const d = D[x.pid] || {}; return `<li><a href="lookup.html?p=${encodeURIComponent(x.pid)}&k=${CC_SITE.key(x.pid)}" target="_top"><img src="media/products/${esc(x.pid)}.svg" alt=""><div class="m"><span class="pid">${esc(x.pid)}</span><b>${esc(d.name || x.pid)}</b><small>序號 Serial　${esc(x.code)}</small></div><span class="go">${b2('看完整副本', 'View full copy')}</span></a></li>`; }).join('')}</ul>` : ''}
+        <p class="pub-lead">${own.length ? b2('還有其他收據？輸入序號加入。', 'Another receipt? Add its serial.') : b2('輸入收據上的 5 碼序號，閱覽完整人物副本。', 'Enter the 5-character serial on your receipt to view the full copy.')}</p>
+        <form class="pub-form" id="pubSerial" autocomplete="off"><input id="pubCode" inputmode="text" maxlength="5" placeholder="XXXXX" autocapitalize="characters" aria-label="序號 Serial">
+          <button class="btn" type="submit">${b2('查看', 'View')}</button></form>
+        <p class="pub-msg" id="pubMsg" role="alert"></p></div>
+      <h2 class="pub-h2">${b2('尚未選購', 'Not purchased yet')}</h2>
+      <p class="pub-lead">${b2('A 系列在學人物副本．每款 NT$199．點選即可看試閱版', 'A Series student person copies · NT$199 each · Tap to preview')}</p>
+      <ul class="pub-grid">${ids.map((id) => { const d = D[id] || {}; return `<li><a href="${ownSet.has(id) ? `lookup.html?p=${encodeURIComponent(id)}&k=${CC_SITE.key(id)}` : `preview.html?p=${encodeURIComponent(id)}`}" target="_top">
+        <div class="pimg"><img src="media/products/${esc(id)}.svg" alt=""></div>
+        <div class="pub-meta"><span class="pid">${esc(id)}</span><b>${esc(d.name || id)}</b><span class="role">${esc(d.role || '')}</span>
+        <span class="tags">${(d.tags || []).map((x) => `<span class="tag">#${esc(x)}</span>`).join('')}</span>
+        <span class="go">${ownSet.has(id) ? b2('已購買．看完整副本', 'Owned · View full copy') : b2('看試閱版', 'View preview')}</span></div></a></li>`; }).join('')}</ul>
+      <p class="pub-note">${b2('完整人物副本僅於實體門市販售，完成交易後即可閱覽全部內容。', 'Full person copies are sold in store only. Complete files unlock after purchase.')}</p>
+      ${window.CC_SITE?.disclaimer ? `<p class="fine">${esc(CC_SITE.disclaimer.zh)}<br>${esc(CC_SITE.disclaimer.en)}</p>` : ''}
+    </section>`);
+    const inp = $('#pubCode', sc);
+    inp.oninput = () => { inp.value = inp.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 5); $('#pubMsg', sc).textContent = ''; };
+    $('#pubSerial', sc).onsubmit = (e) => {
+      e.preventDefault();
+      const pid = window.CC_SITE?.findSerial(inp.value);
+      if (!pid) { $('#pubMsg', sc).innerHTML = b2('查無此序號，請確認收據上的序號。', 'Serial not found. Please check your receipt.'); return; }
+      CC_SITE.addOwned(pid, inp.value.toUpperCase());
+      top.location.href = `lookup.html?p=${encodeURIComponent(pid)}&k=${CC_SITE.key(pid)}`;
+    };
+  }
   function renderIdle(sc) {
     $('#modal').hidden = true;
     // 待機：黑底、大型綠色小人連續往右滑；整個畫面都可以按
@@ -585,7 +621,7 @@
       const m = $('#modal'); m.hidden = false;
       m.innerHTML = `<div class="sheet"><h2>${tb('receipt.digital')}</h2>
         <div class="qr">${d.qrSvg}</div>
-        <p class="code" data-code>${esc(CCReceipt.serialOf(d.customerNumber))}</p>
+        <p class="code" data-code>${esc(window.CC_SITE?.serial && st.sv?.transaction?.productId ? CC_SITE.serial(st.sv.transaction.productId, `${st.sv.transaction.completedAt}|${CCReceipt.serialOf(d.customerNumber)}`) : CCReceipt.serialOf(d.customerNumber))}</p>
         <div class="acts"><button class="btn" type="button" id="close">${tb('common.back')}</button></div></div>`;
       $('#close').onclick = () => { m.hidden = true; m.innerHTML = ''; };
     } catch (e) { onErr(e); }

@@ -34,7 +34,7 @@ ${T(218, 276.9, d)}${T(253.2, 287.3, txOf(completedAt, serial))}
 ${T(213.98, 318.41, code, 5)}
 <rect x="213" y="321.8" width="60" height="6.5" fill="#fff"/>${T(213.98, 327.2, (who ? who + ' | ' : '') + pid, 5)}${T(331.4, 330.18, price.list, 7, 'end')}
 ${T(331.4, 357.3, 1, 6.2, 'end')}${T(331.4, 364.7, price.list, 6.2, 'end')}${T(331.4, 373, '-' + off, 6.2, 'end')}${T(331.4, 395.2, price.paid, 6.2, 'end')}
-${qr}${T(271.4, 491.8, serial, 5.4)}
+${qr}${T(271.4, 491.8, window.CC_SITE && window.CC_SITE.serial ? window.CC_SITE.serial(pid, `${completedAt}|${serial}`) : serial, 5.4)}
 <svg x="225.93" y="504.2" width="92.14" height="34" viewBox="0 0 435 103" preserveAspectRatio="none">${BAR}</svg></svg></body></html>`;
   }
   // 同一組條碼的直線（掃描頁用）：只取線條，不含數字
