@@ -479,7 +479,8 @@
     if (i === 0 && st.alarmKey !== akey) {
       st.alarmKey = akey;
       const L = $('.learn', sc); L.classList.add('alarmed');
-      const tri = '<svg viewBox="727.6 276.3 9.2 8.3" aria-hidden="true"><path fill="currentColor" d="M731.5,276.86l-3.68,6.37c-.32.55.08,1.24.72,1.24h7.36c.64,0,1.030-.69.72-1.24l-3.69-6.37C732.61,276.3,731.82,276.3,731.5,276.86Z"/><rect fill="#000" x="731.81" y="278.62" width=".61" height="3.41"/><rect fill="#000" x="731.81" y="282.8" width=".61" height=".61"/></svg>';
+      // 警示三角形：設計師提供的版本（綠底、白色內框、白色驚嘆號）
+      const tri = '<svg viewBox="982 308 167 152" aria-hidden="true"><path fill="#00D200" d="M1057.9,316.23l-71.57,123.96c-4.57,7.92,1.14,17.81,10.28,17.81h143.14c9.14,0,14.86-9.89,10.29-17.81l-71.57-123.96C1073.9,308.31,1062.47,308.31,1057.9,316.23Z"/><path fill="none" stroke="#fff" stroke-width="4" stroke-miterlimit="10" d="M1063.52,322.46l-67.4,118.37c-2.04,3.57.55,8.02,4.66,8.02h134.81c4.11,0,6.69-4.45,4.66-8.02l-67.4-118.37C1070.79,318.84,1065.58,318.84,1063.52,322.46Z"/><path fill="#fff" d="M1068.16,436.82q-4.28,0-7.17-2.76t-2.9-6.68,2.92-6.67,7.15-2.71,7.17,2.71,2.95,6.67-2.93,6.68T1068.16,436.82ZM1061.74,411.79l-2.29-51.16h17.47l-2.35,51.16H1061.74Z"/></svg>';
       const al = document.createElement('div');
       al.className = 'alarm'; al.setAttribute('aria-hidden', 'true');
       al.innerHTML = `<div class="al-flash"></div><div class="al-in">${tri}</div>`;
