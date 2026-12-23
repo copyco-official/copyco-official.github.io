@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="assets/app.css">
 <link rel="stylesheet" href="assets/type-tokens.css">
 <style>
-  /* 評論區（手機掃 QR 打開）：上方本店精選好評，下方顧客留言與撰寫評論。
+  /* 評論區（手機掃 QR 打開）：預設好評與訪客評論同一列表，下方撰寫評論。
      字體依網頁字體使用規範：中文宙黑體（標題 700／寬125、小標 350／寬110、內文 250／寬110），
      英文 Google Sans Flex（標題 700／寬140／字距5%、小標 400／寬120、內文與翻譯 200／寬120）。只做直式。 */
   @font-face{font-family:'Google Sans Flex';src:url('assets/GoogleSansFlex-wdth.woff2') format('woff2');font-weight:1 1000;font-stretch:25% 151%;font-display:swap}
@@ -98,7 +98,7 @@
   const PII = /(09\d{2}[-\s]?\d{3}[-\s]?\d{3}|\(?0\d{1,2}\)?[-\s]?\d{3,4}[-\s]?\d{4}|[\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/|www\.|[A-Z][12]\d{8}|\d{7,})/i;
   const fmt = (t) => { const d = new Date(t); return isNaN(d) ? '' : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; };
 
-  const row = (r, tag) => `<li><div class="who"><b>${esc(r.n)}</b><span class="st" aria-label="${r.s} / 5">${stars(r.s)}</span>${tag || ''}${r.t ? `<time>${fmt(r.t)}</time>` : ''}</div><p>${glue(r.x)}${r.e ? `<span class="en">${esc(r.e)}</span>` : ''}</p></li>`;
+  const row = (r, tag) => `<li><div class="who"><b>${esc(r.n)}</b><span class="st" aria-label="${r.s} / 5">${stars(r.s)}</span>${tag || ''}</div><p>${glue(r.x)}${r.e ? `<span class="en">${esc(r.e)}</span>` : ''}</p></li>`;
 
   let star = 5, posted = false;
   function draw(guests, note) {
@@ -109,14 +109,10 @@
       <h1 class="tc-h">顧客評論<span class="en h">CUSTOMER REVIEWS</span></h1>
       <div class="sum"><b>${avg}</b><div><span class="st">${stars(Math.round(avg))}</span><small class="tc-s">共 ${all.length} 則評論<span class="en">${all.length} reviews</span></small></div></div>
 
-      <h2 class="tc-h">本店精選<span class="en h">STAFF PICKS</span></h2>
-      <ul class="list">${PICKS.map(([s, n, x, e]) => row({ s, n, x, e }, '<span class="tag">已購買</span>')).join('')}</ul>
-
-      <h2 class="tc-h">顧客留言<span class="en h">FROM OUR CUSTOMERS</span></h2>
-      <ul class="list" id="guest">${guests.length ? guests.map((g) => row(g)).join('') : `<li class="empty">${note || '還沒有留言，來當第一位吧。'}<span class="en">${note ? '' : 'No reviews yet. Be the first.'}</span></li>`}</ul>
+      <ul class="list">${PICKS.map(([s, n, x, e]) => ({ s, n, x, e })).concat(guests).map((r) => row(r, '<span class="tag">已購買</span>')).join('')}</ul>
 
       <section class="form" id="form">
-        ${posted ? `<h2 class="tc-h">感謝您的評論！<span class="en h">THANK YOU!</span></h2><div class="done">您的評論已刊登在顧客留言。<span class="en">Your review is now posted.</span></div>` : `
+        ${posted ? `<h2 class="tc-h">感謝您的評論！<span class="en h">THANK YOU!</span></h2><div class="done">您的評論已刊登。<span class="en">Your review is now posted.</span></div>` : `
         <h2 class="tc-h">留下您的評論<span class="en h">WRITE A REVIEW</span></h2>
         <label>評分<span class="en">Rating</span><div class="pick" role="radiogroup" aria-label="評分">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-n="${n}" class="${n <= star ? 'on' : ''}" aria-label="${n} 顆星">★</button>`).join('')}</div></label>
         <label for="nick">暱稱（選填）<span class="en">Nickname (optional)</span><input id="nick" maxlength="16" autocomplete="off" placeholder="ANONYMOUS"></label>
@@ -151,7 +147,7 @@
     let guests = [];
     if (API) {
       try { const res = await fetch(`${API}?t=${Date.now()}`); guests = (await res.json()).filter((g) => g && g.x).map((g) => ({ n: String(g.n || 'ANONYMOUS'), s: Math.max(1, Math.min(5, +g.s || 5)), x: String(g.x), t: g.t })); }
-      catch { return draw([], '留言暫時載入不了，請稍後再試。'); }
+      catch {}
     }
     draw(guests);
   }
