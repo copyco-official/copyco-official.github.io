@@ -369,3 +369,5 @@ html body .close-c #rFinish2{margin-top:72px!important;width:100%}
 html body #fpBar{background:#000!important;left:0!important;right:0!important;padding:0 var(--pad,72px)!important;justify-content:flex-end;height:calc(var(--fph) + 3px)!important;top:calc(var(--hd,112px) - 1px)!important;align-items:center}
 /* 頂欄「品牌理念」「商品製程」「商品選購」滑過變綠，和「離開」一樣 */
 @media (hover:hover){html body .hd .nav button:hover,html body .hd .nav button:hover *,html body .tbtn:hover,html body .tbtn:hover *{color:#00D200!important}}
+/* v97 開場直式：整組再往上 */
+@media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:36vh!important}}
