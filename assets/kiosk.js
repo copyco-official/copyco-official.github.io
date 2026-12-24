@@ -177,7 +177,7 @@
   // 2 品牌影片
   async function renderVideo(sc) {
     const secs = Math.max(30, st.sv.timing.videoSeconds || 0); // 保險時間；intro.html 播完（27 秒）會自己通知
-    const has = await fetch('media/brand-film.mp4', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+    const has = await fetch('media/brand-film.mp4', { method: 'HEAD' }).then((r) => r.ok && /video/i.test(r.headers.get('content-type') || '')).catch(() => false); // 有些主機找不到檔案也回 200（給網頁），要確認真的是影片
     if (st.sv.stage !== 'video') return;
     // 沒有拍好的影片時，直接播網站裡的 30 秒商行介紹動畫（intro.html，與平板循環播放的同一支）
     sc.innerHTML = `<section class="dark film-s film-c">${has ? `<div class="film"><video src="media/brand-film.mp4" autoplay playsinline></video></div>` : `<iframe class="intro-f" src="intro.html" title="${CC.getLang() === 'en' ? 'Copy Co. introduction' : '副本商行介紹影片'}" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`}
@@ -190,7 +190,7 @@
     st.timers.video = setTimeout(done, Math.max(0, secs * 1000 - (Date.now() - st.videoStart))); // 完整播完（約 27 秒，播完會自己通知），不再 10 秒就切掉
     setTimeout(() => { const k = $('#skip'); if (k) k.hidden = false; }, Math.max(0, 3000 - (Date.now() - st.videoStart)));
 
-    const v = $('video', sc); if (v) v.onended = done;
+    const v = $('video', sc); if (v) { v.onended = done; v.onerror = () => { const f = $('.film', sc); if (f) f.outerHTML = `<iframe class="intro-f" src="intro.html" title="副本商行介紹影片" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`; }; } // 影片壞掉就改播介紹動畫
     $('#skip').onclick = done;
   }
   // intro.html 播完會通知（目前 27 秒），不用等滿 30 秒
