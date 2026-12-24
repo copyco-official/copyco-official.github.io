@@ -448,8 +448,9 @@
     }).finally(() => { sent = false; }); };
     if ($('#acc')) $('#acc').onclick = () => send('accept');
     // 拒絕第 5 次：滿版警告，之後只能選一個（拒絕鍵收起來）
-    if ((st.decN || 0) >= 5 && $('#dec')) $('#dec').hidden = true;
-    $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(); send('decline'); };
+    // （按鈕的 CSS 會蓋過 hidden，所以直接拿掉，之後的每個優惠都只剩「要」）
+    if ((st.decN || 0) >= 5 && $('#dec')) $('#dec').remove();
+    if ($('#dec')) $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(); send('decline'); };
     if (o.phase === 'form') {
       const kb = document.createElement('div'); kb.className = 'okb'; kb.setAttribute('role', 'group');
       kb.innerHTML = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((r, i) => `<div>${[...r].map((c) => `<button type="button" data-c="${c}">${c}</button>`).join('')}${i === 3 ? `<button type="button" class="del" data-c="del">${b2('刪除', 'Delete')}</button>` : ''}</div>`).join('');
@@ -474,7 +475,7 @@
         const left = Math.max(0, o.deadline - now());
         ring.style.transform = `scaleX(${left / total})`;
         $('#secs').textContent = Math.ceil(left / 1000);
-        if (left <= 0) { clearInterval(st.timers.tick); send('timeout'); }
+        if (left <= 0) { clearInterval(st.timers.tick); if ((st.decN || 0) < 5) send('timeout'); } // 拒絕滿 5 次後，倒數到 0 也不放行，只能按「要」
       };
       tick(); st.timers.tick = setInterval(tick, 100);
     }
@@ -485,7 +486,7 @@
     const w = document.createElement('div'); w.className = 'must'; w.setAttribute('role', 'alertdialog');
     w.innerHTML = `<div class="must-in"><p class="m1">${b2('五次了。', 'Five times.')}</p><p class="m2">${b2('本店的優惠，沒有人能全部拒絕。', 'No one walks past every offer in this store.')}</p><p class="m3">${b2('挑一個吧，我們等您。', 'Pick one. We’ll wait.')}</p><button class="btn" type="button" id="mustOk">${b2('好，我挑一個', 'Fine, I’ll pick one')}</button></div>`;
     document.body.append(w);
-    $('#mustOk', w).onclick = () => { w.remove(); if ($('#dec')) $('#dec').hidden = true; };
+    $('#mustOk', w).onclick = () => { w.remove(); if ($('#dec')) $('#dec').remove(); };
   }
 
   // 10 優惠反問 → 日常情境 → 風險 → 研究與案例（有查證內容才顯示）

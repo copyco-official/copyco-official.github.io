@@ -93,7 +93,8 @@ svg#v{position:absolute;inset:0;width:100%;height:100%;font-family:'COPY Zev Hei
 /* 每段的播放速度（1 = 原速），依字幕字數與節奏調整，相鄰兩段最多差 0.1，不會忽快忽慢。
    換算後每段約每秒 6～7 個字；動畫、字幕、換場一起變。全片約 25 秒。
    段落：1 歡迎　2 商品化　3 足跡　4 小點　5 串成線　6 人物副本＋開始購物 */
-const SPEEDS = [1.25, 1.15, 1.15, 1.05, 1.05, 1.05];
+const SPEEDS = [1.17, 1.09, 1.125, 1.05, 1.05, 1.05]; // 目標：歡迎 2.3 秒、商品化 3.2 秒、足跡 4.0 秒，其餘照舊
+const FADE = 0.45; // 換段時前一段淡出、下一段淡入的秒數（實際時間），銜接不倉促
 let SPEED = SPEEDS[0];
 { const _st = window.setTimeout; window.setTimeout = (f, t, ...a) => _st(f, (t || 0) / SPEED, ...a);
   const sp = () => { document.getAnimations().forEach((x) => { if (x.playbackRate !== SPEED) x.playbackRate = SPEED; }); requestAnimationFrame(sp); }; requestAnimationFrame(sp); }
@@ -154,7 +155,7 @@ const SCENES = [
   { d: 10, zh: '每一筆數位足跡勾勒出人物樣貌，', en: 'EVERY FOOTPRINT SKETCHES OUT A PERSON,',
     // 「人物副本」：六位商品的透明立體壓克力人偶（figure3d，與商品頁同一套）
     html: () => `<div class="f3out">${['CC-A001', 'CC-A002', 'CC-A003', 'CC-A004', 'CC-A005', 'CC-A006'].map((id, k) => `<div class="f3in" style="animation-delay:${(3.8 + k * 0.17).toFixed(2)}s">${(window.CCFigure || {})[id] || ''}</div>`).join('')}</div>`,
-    subs: [[3.4, '副本商行將其分類、加工製成「人物副本」。', 'Copy Co. SORTS AND PROCESSES IT INTO A “PERSON COPY.”'], [6.4, '現在，開始盡情挑選吧！', 'NOW, GO AHEAD AND PICK WHATEVER YOU LIKE!']],
+    subs: [[3.4, '副本商行將其分類、加工製成「人物副本」。', 'Copy Co. SORTS AND PROCESSES IT INTO A “PERSON COPY.”'], [6.55, '現在，開始盡情挑選吧！', 'NOW, GO AHEAD AND PICK WHATEVER YOU LIKE!']],
     draw: () => {
       // 一格一筆足跡：綠色小方塊先散落整個畫面，再聚攏拼成主視覺小人（專題_主視覺 的人形）。
       // 每個部位各自切格子，部位之間的縫隙（頭與身、手與身、兩腳之間）完整保留；手臂外側上角是原本的圓角。
@@ -192,12 +193,16 @@ function next() {
   (window._subT || []).forEach(clearTimeout); window._subT = [];
   $('scene').innerHTML = sc.draw();
   $('f3l').innerHTML = sc.html ? sc.html() : '';
+  // 下一段淡入
+  ['scene', 'f3l'].forEach((id) => { const e = $(id); e.style.transition = 'none'; e.style.opacity = 0; void e.getBoundingClientRect(); e.style.transition = `opacity ${FADE}s ease`; e.style.opacity = 1; });
   const zh = $('zh'), en = $('en');
   zh.style.opacity = en.style.opacity = 0;
   const setSub = (a, b) => { zh.style.opacity = en.style.opacity = 0; setTimeout(() => { zh.textContent = a; en.textContent = b; zh.style.opacity = en.style.opacity = 1; }, 200); };
   (sc.subs || []).forEach(([t, a, b]) => window._subT.push(setTimeout(() => setSub(a, b), t * 1000)));
   setTimeout(() => { zh.textContent = sc.zh; en.textContent = sc.en; zh.style.opacity = en.style.opacity = 1; }, 250);
   if (sc.after) sc.after();
+  // 這一段結束前先淡出畫面與字幕，再接下一段
+  window._subT.push(setTimeout(() => { ['scene', 'f3l'].forEach((id) => { $(id).style.opacity = 0; }); zh.style.opacity = en.style.opacity = 0; }, Math.max(0, (sc.d - FADE * SPEED) * 1000)));
   timer = setTimeout(next, sc.d * 1000);
 }
 document.fonts.ready.then(next);
