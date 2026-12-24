@@ -49,3 +49,11 @@ html body .learn.alarmed .slide{animation:ccPop .4s cubic-bezier(.2,1.2,.4,1) 1.
 @keyframes ccPop{0%{opacity:0;transform:translateY(28px)}100%{opacity:1;transform:none}}
 @keyframes ccShake{0%,100%{translate:0 0}20%{translate:-14px 0}40%{translate:12px 0}60%{translate:-8px 0}80%{translate:5px 0}}
 @media (prefers-reduced-motion:reduce){html body .learn.alarmed .slide{animation:none!important}}
+/* 交易完成頁「副本商行溫馨提醒」：中文綠色粗體 */
+html body .sm-r.sm-r,html body .sm-r.sm-r[data-t][data-t],html body .sm-r.sm-r .nb[data-t]{color:#00D200!important;font-weight:700!important;font-variation-settings:normal!important}
+html body .sm-r.sm-r .en,html body .sm-r.sm-r .en[data-t][data-t]{color:#AAAAAA!important;font-weight:200!important}
+html body .sm-r.sm-r nobr,html body .sm-r.sm-r nobr[data-t][data-t],html body .sm-r.sm-r nobr *{color:#00D200!important;font-weight:700!important;font-variation-settings:normal!important}
+/* 「否則，下個上架販售的，就是您。」：空一行，「就是您」放大 */
+html body .sm-r.sm-r2{margin-top:40px}
+html body .sm-r.sm-r2 .sm-you,html body .sm-r.sm-r2 .sm-you[data-t][data-t]{display:inline-block;font-size:1.9em!important;line-height:1.1;vertical-align:-.12em}
+html body .sm-r.sm-r2 .en b{font-weight:700;color:#00D200}
