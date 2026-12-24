@@ -37,3 +37,15 @@ html body .screen .skim.skim,html body .screen .skim.skim[data-t][data-t],html b
 html body .screen .skim.skim .en,html body .screen .skim.skim .en[data-t][data-t]{font-weight:400!important}
 /* 交易須知自動跳的期間關掉吸附（Safari 才跳得動） */
 html body .doc.one.autoplay,html body .doc.one.autoplay *{scroll-snap-type:none!important;scroll-snap-align:none!important;scroll-snap-stop:normal!important}
+/* 拒絕滿 5 次：副本商行的游標自己移過去幫客人按「要」 */
+.ccur{position:fixed;z-index:300;width:clamp(36px,5vw,60px);margin:-4px 0 0 -4px;pointer-events:none;transition:left .9s cubic-bezier(.3,.7,.2,1),top .9s cubic-bezier(.3,.7,.2,1);filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.ccur svg{display:block;width:100%;height:auto;transform-origin:4px 4px;transition:transform .18s ease}
+.ccur.press svg{transform:scale(.82)}
+html body .ccur.ccur > span,html body .ccur.ccur > span[data-t][data-t]{position:absolute;left:90%;top:88%;white-space:nowrap;background:#000;color:#00D200!important;border:2px solid #00D200;padding:6px 14px;font-family:var(--tc-font);font-weight:700!important;font-size:clamp(16px,2.4vw,28px)!important;line-height:1.3}
+html body .ccur.ccur > span .en,html body .ccur.ccur > span .en[data-t][data-t]{display:block;font-family:var(--en-font);font-weight:400!important;font-size:.62em!important;color:#AAAAAA!important;margin-top:2px}
+html body .ccur-hit.ccur-hit{box-shadow:0 0 0 4px #FFFFFF!important;transform:scale(.97)}
+/* 警示後的「套用成功」頁：保留一開始的彈出與抖動，但整塊一起移動（不改版面寬度、不縮放文字），內文不再跟著重排晃動、閃爍 */
+html body .learn.alarmed .slide{animation:ccPop .4s cubic-bezier(.2,1.2,.4,1) 1.85s both,ccShake .4s linear 2.3s 1!important}
+@keyframes ccPop{0%{opacity:0;transform:translateY(28px)}100%{opacity:1;transform:none}}
+@keyframes ccShake{0%,100%{translate:0 0}20%{translate:-14px 0}40%{translate:12px 0}60%{translate:-8px 0}80%{translate:5px 0}}
+@media (prefers-reduced-motion:reduce){html body .learn.alarmed .slide{animation:none!important}}

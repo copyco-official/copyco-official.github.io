@@ -102,7 +102,7 @@
   }
   ['pointerdown', 'keydown', 'wheel', 'touchmove', 'input'].forEach((ev) => document.addEventListener(ev, () => { if (fp.t0) fp.n += 1 + Math.floor(Math.random() * 3); }, { passive: true }));
   function render() {
-    clearInterval(st.timers.tick); clearInterval(st.timers.rv); clearTimeout(st.timers.film);
+    clearInterval(st.timers.tick); clearInterval(st.timers.rv); clearTimeout(st.timers.film); clearTimeout(st.timers.auto);
     header(); fpBar();
     field('k');
     const sc = $('#screen');
@@ -450,7 +450,8 @@
     // 拒絕第 5 次：滿版警告，之後只能選一個（拒絕鍵收起來）
     // （按鈕的 CSS 會蓋過 hidden，所以直接拿掉，之後的每個優惠都只剩「要」）
     if ((st.decN || 0) >= 5 && $('#dec')) $('#dec').remove();
-    if ($('#dec')) $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(); send('decline'); };
+    clearTimeout(st.timers.auto); if ((st.decN || 0) >= 5) setTimeout(() => autoPick(m, send), 0);
+    if ($('#dec')) $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(() => send('decline')); send('decline'); };
     if (o.phase === 'form') {
       const kb = document.createElement('div'); kb.className = 'okb'; kb.setAttribute('role', 'group');
       kb.innerHTML = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((r, i) => `<div>${[...r].map((c) => `<button type="button" data-c="${c}">${c}</button>`).join('')}${i === 3 ? `<button type="button" class="del" data-c="del">${b2('刪除', 'Delete')}</button>` : ''}</div>`).join('');
@@ -482,11 +483,39 @@
   }
 
   // 拒絕 5 次：滿版、震懾，副本商行的口吻
-  function mustPick() {
+  function mustPick(then) {
     const w = document.createElement('div'); w.className = 'must'; w.setAttribute('role', 'alertdialog');
-    w.innerHTML = `<div class="must-in"><p class="m1">${b2('五次了。', 'Five times.')}</p><p class="m2">${b2('本店的優惠，沒有人能全部拒絕。', 'No one walks past every offer in this store.')}</p><p class="m3">${b2('挑一個吧，我們等您。', 'Pick one. We’ll wait.')}</p><button class="btn" type="button" id="mustOk">${b2('好，我挑一個', 'Fine, I’ll pick one')}</button></div>`;
+    w.innerHTML = `<div class="must-in"><p class="m1">${b2('五次了。', 'Five times.')}</p><p class="m2">${b2('本店的優惠，沒有人能全部拒絕。', 'No one walks past every offer in this store.')}</p><p class="m3">${b2('選不出來？本店幫您選。', 'Can’t decide? We’ll choose for you.')}</p></div>`;
     document.body.append(w);
-    $('#mustOk', w).onclick = () => { w.remove(); if ($('#dec')) $('#dec').remove(); };
+    // 不用按：約 2.8 秒後自己收起，直接跳出下一個優惠（沒有「不要」可按）
+    let gone = false;
+    const close = () => { if (gone) return; gone = true; w.remove(); if ($('#dec')) $('#dec').remove(); if (then) then(); };
+    setTimeout(close, reduce ? 1200 : 2800); w.onclick = close;
+  }
+
+  // 拒絕滿 5 次後：客人遲遲不按，副本商行的游標自己移過去幫他按「要」
+  function autoPick(m, send) {
+    clearTimeout(st.timers.auto);
+    st.timers.auto = setTimeout(() => {
+      const form = $('#f0', m), tgt = form || $('#acc', m);
+      if (!tgt || !tgt.isConnected || m.hidden) return;
+      const r = tgt.getBoundingClientRect();
+      const cur = document.createElement('div'); cur.className = 'ccur'; cur.setAttribute('aria-hidden', 'true');
+      cur.innerHTML = `<svg viewBox="0 0 60 80"><path d="M4 4V68L21 53L32 78L44 73L33 49H56Z" fill="#00D200" stroke="#000" stroke-width="4" stroke-linejoin="round"/></svg><span>${form ? b2('本店幫您填', 'We’ll fill it in for you') : b2('本店幫您按', 'We’ll tap it for you')}</span>`;
+      cur.style.left = `${innerWidth * 0.82}px`; cur.style.top = `${innerHeight * 0.9}px`;
+      document.body.append(cur);
+      const x = r.left + r.width * 0.55, y = r.top + r.height * 0.55;
+      requestAnimationFrame(() => requestAnimationFrame(() => { cur.style.left = `${x}px`; cur.style.top = `${y}px`; }));
+      setTimeout(() => {
+        if (!tgt.isConnected) return cur.remove();
+        cur.classList.add('press'); tgt.classList.add('ccur-hit');
+        setTimeout(() => {
+          cur.remove();
+          if (!tgt.isConnected) return;
+          if (form) { form.value = 'A'; form.dispatchEvent(new Event('input', { bubbles: true })); } else send('accept');
+        }, 380);
+      }, reduce ? 300 : 950);
+    }, reduce ? 1200 : 2500);
   }
 
   // 10 優惠反問 → 日常情境 → 風險 → 研究與案例（有查證內容才顯示）
