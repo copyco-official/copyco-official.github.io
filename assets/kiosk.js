@@ -635,14 +635,16 @@
   }
   function renderSummary(sc) {
     const secs = fp.t0 ? Math.floor((Date.now() - fp.t0) / 1000) : (st.sv.transaction.summary?.dwellSeconds || 0);
-    const mmss = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
     field('k');
     page(sc, `<div class="narrow sm"><h1 class="h1"><span class="sm-nick">${esc(st.nick || '')}</span><span class="sm-done">交易完成。<small class="en" lang="en">Purchase complete.</small></span></h1>
-      <div class="sm-st"><div><span>${b2('您在本店停留', 'Time in store')}</span><b>${mmss}</b></div></div>
+      <div class="sm-st"><div><span>${b2('您在本店停留', 'Time in store')}</span><b class="sm-sec"><span id="secs" style="display:inline;color:inherit;font-size:inherit;font-variant-numeric:tabular-nums">0</span><small>${b2('秒', 'seconds')}</small></b></div></div>
       <p class="sm-l">${b2('和您習慣相同的人，資料曾經這樣外流。', 'People with your habits have had their data leaked like this.')}</p>
       <div class="sm-c">${riskPicks().map(({ tags, c }) => `<div class="rk"><p class="rk-t">${b2('您選了', 'You picked')}　${tags.slice(0, 2).map((x) => `<em>${esc(CC.tagLabel(x))}</em>`).join('')}</p><h3>${b2(c[0], c[3])}</h3><p>${b2(c[1], c[4])}</p><small>${/[\u4e00-\u9fff]/.test(c[2]) ? b2(c[2], c[5]) : esc(c[5])}</small></div>`).join('')}</div>
-      <p class="sm-r">${b2('下次按下「同意」之前，記得先把風險說明看完。', 'Next time, before you tap “Agree”, remember to read the risks first.')}</p>
+      <p class="sm-r">${b2('下次按下「同意」、按讚或分享之前，先想一想：每一個足跡，都可能被拼回您自己。', 'Before you agree, like or share next time, stop and think: every footprint you leave can be pieced back into you.')}</p>
       <button class="btn wide" id="go" type="button">${tb('k.done.go')}</button></div>`);
+    // 停留秒數：從 0 快速數到實際秒數
+    const sEl = $('#secs', sc);
+    if (sEl) { if (reduce || !secs) sEl.textContent = secs; else { const t0 = performance.now(), D = Math.min(1800, 600 + secs * 4); const step = (t) => { if (!sEl.isConnected) return; const q = Math.min(1, (t - t0) / D); sEl.textContent = Math.round(secs * (1 - Math.pow(1 - q, 3))); if (q < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }
     $('#go').onclick = () => act(async () => { st.reveal = await sapi('GET', `/reveal?lang=${CC.getLang()}`); st.doneSub = 'reveal'; render(); });
   }
   function renderReveal(sc) {
