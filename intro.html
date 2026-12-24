@@ -90,6 +90,12 @@ svg#v{position:absolute;inset:0;width:100%;height:100%;font-family:'COPY Zev Hei
 <script src="assets/figure3d.js"></script>
 <script>{ const st = document.getElementById('stage'), fit = () => st.style.setProperty('--f3size', st.clientHeight * 0.3 + 'px'); fit(); addEventListener('resize', fit); }</script>
 <script>
+/* 播放速度：1 = 原速；1.2 = 快 20%（全片約 27 秒 → 約 22.5 秒）。動畫、字幕、換場時間一起變快 */
+const SPEED = 1.2;
+{ const _st = window.setTimeout; window.setTimeout = (f, t, ...a) => _st(f, (t || 0) / SPEED, ...a);
+  const sp = () => { document.getAnimations().forEach((x) => { if (x.playbackRate !== SPEED) x.playbackRate = SPEED; }); requestAnimationFrame(sp); }; requestAnimationFrame(sp); }
+</script>
+<script>
 const $ = (id) => document.getElementById(id);
 const man = (x, y, h, color = '#00D200', pose = 'stand', cls = '') =>
   `<g class="${cls}" style="color:${color}" fill="currentColor">${Man.at(x, y, h, pose)}</g>`;
