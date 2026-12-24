@@ -608,8 +608,8 @@
   const RISK = [
     ['臉書 5.33 億筆資料外洩', '2021 年 4 月，資安公司 Hudson Rock 發現 106 國、5.33 億筆臉書用戶資料被免費貼上駭客論壇，台灣約 73 萬筆，含電話、生日、居住地。白話說：手機號碼一旦連上帳號，詐騙集團就知道該打給誰、怎麼稱呼您。', 'iThome，2021',
       'Facebook: 533 million records leaked', 'In April 2021, security firm Hudson Rock found 533 million Facebook users’ records from 106 countries posted free on a hacker forum, about 730,000 from Taiwan, with phone numbers, birthdays and locations. In plain words: once your number is tied to an account, scammers know whom to call and what to call you.', 'iThome, 2021'],
-    ['解除分期付款詐騙', '刑事警察局統計，「解除分期付款」多年來都是受害件數最多的詐騙手法：歹徒駭入電商資料庫，拿到姓名、電話、訂單與付款方式，再假冒客服來電。白話說：對方說得出您買了什麼、花多少，您很難不信。', '內政部警政署刑事警察局',
-      'The “cancel your instalments” scam', 'Taiwan’s Criminal Investigation Bureau reports this has long been the most common scam: criminals break into online shops’ databases for names, phone numbers, orders and payment methods, then call posing as customer service. In plain words: when the caller knows what you bought and what you paid, it is hard not to believe them.', 'Criminal Investigation Bureau, Taiwan'],
+    ['解除分期付款詐騙', '刑事警察局統計，「解除分期付款」曾連續多年是受害件數最多的詐騙手法：歹徒駭入電商資料庫，拿到姓名、電話、訂單與付款方式，再假冒客服來電。白話說：對方說得出您買了什麼、花多少，您很難不信。', '內政部警政署刑事警察局',
+      'The “cancel your instalments” scam', 'Taiwan’s Criminal Investigation Bureau reports this was the most common scam for years: criminals break into online shops’ databases for names, phone numbers, orders and payment methods, then call posing as customer service. In plain words: when the caller knows what you bought and what you paid, it is hard not to believe them.', 'Criminal Investigation Bureau, Taiwan'],
     ['1.8 億筆外送訂單外洩', '2021 年，印度達美樂約 1.8 億筆訂單外洩，被做成可以搜尋的網站：輸入手機號碼，就看得到姓名、地址和下單位置。白話說：每一次外送，都在替陌生人記下您住哪裡、幾點在家。', 'The Next Web，2021',
       '180 million delivery orders exposed', 'In 2021, about 180 million Domino’s India orders leaked and became a searchable site: type in a phone number and see the name, address and order location. In plain words: every delivery tells a stranger where you live and when you are home.', 'The Next Web, 2021'],
     ['4 個地點，認出 95% 的人', '2013 年，美國麻省理工學院等團隊在《Scientific Reports》分析 150 萬人、15 個月的手機位置紀錄，發現只要知道 4 個時間與地點，就能認出其中 95% 的人。白話說：就算拿掉名字，您的移動路線本身就是名字。', 'Scientific Reports，2013',
@@ -618,13 +618,13 @@
       'Your likes give you away', 'In 2013, the University of Cambridge and Microsoft Research studied 58,000 US Facebook users in PNAS and, from Likes alone, predicted sexual orientation, political views and ethnicity with 85–95% accuracy. In plain words: what you never said out loud, your likes already did.', 'PNAS, 2013'],
     ['匿名評分，也認得出人', '2008 年，美國德州大學奧斯汀分校的研究者，把 Netflix 公開的「匿名」觀影評分和 IMDb 上的公開評分比對，就認出用戶和他們看過的片。白話說：看過哪些片就足以認出您，也洩漏您的喜好與祕密。', 'Narayanan & Shmatikov，2008',
       'Anonymous ratings, named viewers', 'In 2008, researchers at the University of Texas at Austin matched Netflix’s “anonymised” film ratings with public IMDb ratings and identified users and what they had watched. In plain words: what you watch is enough to recognise you, and it gives away your tastes and secrets.', 'Narayanan & Shmatikov, 2008'],
-    ['7 億筆職場資料被兜售', '2021 年 6 月，約 7 億筆 LinkedIn 用戶資料在網路論壇兜售，含姓名、電話、職稱與工作經歷，開價 5,000 美元。白話說：您的學歷和工作經歷，是假徵才、假獵頭最好用的開場白。', 'iThome，2021',
-      '700 million work profiles for sale', 'In June 2021, about 700 million LinkedIn users’ records with names, phone numbers, job titles and work history were offered on a forum for US$5,000. In plain words: your school and work history make the perfect opening line for fake recruiters.', 'iThome, 2021'],
+    ['7 億筆職場資料被兜售', '2021 年 6 月，約 7 億筆 LinkedIn 用戶資料在網路論壇兜售，含姓名、電話、職稱與工作經歷，開價 5,000 美元。白話說：您的學歷和工作經歷，是假徵才、假獵頭最好用的開場白。', 'Fortune，2021',
+      '700 million work profiles for sale', 'In June 2021, about 700 million LinkedIn users’ records with names, phone numbers, job titles and work history were offered on a forum for US$5,000. In plain words: your school and work history make the perfect opening line for fake recruiters.', 'Fortune, 2021'],
     ['經期 App 把資料分給廣告平台', '2021 年，美國聯邦貿易委員會指出，經期 App Flo 曾把用戶的經期、懷孕計畫等資料，分享給 Facebook 與 Google 的分析服務。白話說：您以為只寫給自己看的身體紀錄，可能成了廣告投放的依據。', '美國聯邦貿易委員會，2021',
       'A period app shared with ad platforms', 'In 2021, the US Federal Trade Commission found that the period app Flo had shared users’ period and pregnancy data with Facebook’s and Google’s analytics. In plain words: the body records you thought were just for you may decide which ads you see.', 'US Federal Trade Commission, 2021'],
   ];
-  const STRAVA = ['跑步路線，洩漏軍事基地', '2018 年，運動 App Strava 公開全球熱點圖，士兵上傳的慢跑路線，讓多處軍事基地的位置和巡邏路線曝光。白話說：您常跑的路線，會畫出您住哪裡、幾點出門。', 'WIRED，2018',
-    'Running routes exposed military bases', 'In 2018, the fitness app Strava published a global heatmap; soldiers’ jogging routes revealed military bases and patrol paths. In plain words: your usual running route maps where you live and when you leave.', 'WIRED, 2018'];
+  const STRAVA = ['跑步路線，洩漏軍事基地', '2018 年初，有人發現運動 App Strava 公開的全球熱點圖，畫出了士兵上傳的慢跑路線，讓多處軍事基地的位置和巡邏路線曝光。白話說：您常跑的路線，會畫出您住哪裡、幾點出門。', 'WIRED，2018',
+    'Running routes exposed military bases', 'In early 2018, people noticed that the global heatmap published by the fitness app Strava traced soldiers’ jogging routes, revealing military bases and patrol paths. In plain words: your usual running route maps where you live and when you leave.', 'WIRED, 2018'];
   const GSIZE = [12, 8, 8, 8, 12, 8, 8, 4];
   function riskPicks() {
     const all = window.__cfg.tags.tags, grp = []; GSIZE.forEach((n, g) => { for (let k = 0; k < n; k++) grp.push(g); });
