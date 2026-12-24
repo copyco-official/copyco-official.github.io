@@ -1,0 +1,29 @@
+/* 副本商行｜副本熱門用途底下的新聞視窗（黑底、綠底兩款） */
+.newsl{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+html body .newsl .nw{position:absolute;width:min(80vw,860px);box-sizing:border-box;border:2px solid #00D200;box-shadow:0 18px 48px rgba(0,0,0,.55);animation:nwIn .22s cubic-bezier(.2,1.4,.4,1) both}
+html body .newsl .nw-k{background:#000;color:#fff}
+html body .newsl .nw-g{background:#00D200;color:#000;border-color:#000}
+html body .newsl .nw-bar{display:flex;align-items:center;gap:8px;height:clamp(26px,2.6vw,36px);padding:0 14px;border-bottom:2px solid currentColor;font-family:var(--en-font);font-size:clamp(11px,1.3vw,15px);font-weight:400;letter-spacing:.05em}
+html body .newsl .nw-k .nw-bar{border-color:#00D200;color:#AAAAAA}
+html body .newsl .nw-bar i{width:10px;height:10px;border:2px solid currentColor;box-sizing:border-box}
+html body .newsl .nw-k .nw-bar i{border-color:#00D200}
+html body .newsl .nw-bar span{margin-left:auto}
+html body .newsl .nw-in{padding:clamp(14px,2.4vw,30px) clamp(16px,2.8vw,34px) clamp(14px,2.2vw,26px)}
+html body .newsl .nw-tag{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;font-family:var(--tc-font);font-weight:700;font-size:clamp(13px,1.8vw,22px);line-height:1.25}
+html body .newsl .nw-tag em{font-style:normal;font-family:var(--en-font);font-weight:700;letter-spacing:.05em;font-size:.72em}
+html body .newsl .nw-k .nw-tag{background:#00D200;color:#000}
+html body .newsl .nw-g .nw-tag{background:#000;color:#00D200}
+html body .newsl .nw h3{margin:clamp(10px,1.4vw,18px) 0 0;font-family:var(--tc-font);font-weight:700;font-size:clamp(20px,3.6vw,44px);line-height:1.25;letter-spacing:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+html body .newsl .nw h3 span{display:block;margin-top:8px;font-family:var(--en-font);font-weight:700;font-size:.48em;line-height:1.4;letter-spacing:.05em}
+html body .newsl .nw p{margin:clamp(8px,1.2vw,14px) 0 0;font-family:var(--tc-font);font-weight:250;font-size:clamp(13px,1.9vw,22px);line-height:1.5;text-wrap:pretty}
+html body .newsl .nw p span{display:block;margin-top:4px;font-family:var(--en-font);font-weight:200;font-size:.78em;line-height:1.4}
+html body .newsl .nw small{display:block;margin-top:clamp(10px,1.3vw,16px);font-family:var(--en-font);font-weight:400;font-size:clamp(11px,1.4vw,16px);opacity:.85}
+html body .newsl .nw-k p span,html body .newsl .nw-k h3 span,html body .newsl .nw-k small{color:#AAAAAA}
+html body .newsl .nw-g p span,html body .newsl .nw-g h3 span,html body .newsl .nw-g small{color:#000}
+@keyframes nwIn{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.nw{animation:none}}
+/* 下一步按鈕永遠在新聞上面，按得到 */
+html body .screen .learn > .nav.nav{position:relative;z-index:60}
+/* 字級系統會把標題標成副標（350），新聞標題要粗體 700 */
+html body .newsl.newsl .nw.nw h3[data-t][data-t],html body .newsl.newsl .nw.nw h3 .nb[data-t][data-t]{font-weight:700!important;font-variation-settings:normal!important}
+html body .newsl.newsl .nw.nw .nw-tag,html body .newsl.newsl .nw.nw .nw-tag[data-t][data-t]{font-weight:700!important}

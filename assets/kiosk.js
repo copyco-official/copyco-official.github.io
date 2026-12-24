@@ -533,6 +533,7 @@
       show(); clearInterval(st.timers.tick);
       st.timers.tick = setInterval(() => { if (!rk.isConnected) return clearInterval(st.timers.tick); j = (j + 1) % cards.length; show(); dots(); }, reduce ? 1200 : 2400); // 輪播：一張一張循環
     }
+    if (rk && window.CCNews) CCNews.run(rk, reduce); // 副本熱門用途底下：真實新聞視窗一則則彈出，蓋滿畫面
     $('#next').onclick = () => { if (!last) { st.learnIdx++; return renderLearn(sc); } act(async () => { st.learnIdx = 0; accept(await sapi('POST', '/learn-done')); }); };
   }
 
