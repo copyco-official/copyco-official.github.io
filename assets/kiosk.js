@@ -433,7 +433,7 @@
         <p class="cond">${b2(c.condition, e.condition)}</p>`;
     }
     // 拒絕滿 5 次後：跳出一個前面沒出現過的「隱藏優惠」，只有「要」
-    if (st.secret === true) inner = `<span class="sec-tag">${b2('隱藏優惠', 'Secret deal')}</span><h2>${b2('足跡換折扣', 'Trade footprints for a discount')}</h2><p class="body">${b2('授權本店蒐集您接下來 30 天的數位足跡，今天這份副本再享折扣。', 'Let us collect your digital footprints for the next 30 days and get a discount on this copy today.')}</p>
+    if (st.secret === true) inner = `<span class="sec-tag">${b2('隱藏優惠', 'Secret deal')}</span><h2>${b2('足跡換折扣', 'Trade footprints for a discount')}</h2><p class="body">${b2('授權本店蒐集您接下來 1 年的數位足跡，您不會知道本店將如何取得；但恭喜今天這份副本您可享折扣。', 'Let us collect your digital footprints for the next year. You won’t know how we get them, but congratulations: you get a discount on this copy today.')}</p>
         <div class="acts"><button class="btn green" type="button" id="acc">${b2('我要授權', 'I authorize')}</button></div>
         <p class="cond">${b2('授權期滿自動續約，取消請親臨門市辦理。', 'Renews automatically. To cancel, visit a store in person.')}</p>`;
     m.innerHTML = `<div class="sheet ph-${st.secret === true ? 'secret' : o.phase}" role="dialog" aria-modal="true" data-offer="${st.secret === true ? 'secret' : o.offerKey}" data-phase="${st.secret === true ? 'main' : o.phase}">${inner}</div>`;
