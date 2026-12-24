@@ -1,4 +1,4 @@
-/* 副本商行｜副本熱門用途底下的新聞視窗
+/* 副本商行｜捫心自問頁（條款跑完後）的新聞視窗
    一則一則彈出，越來越快，從畫面下半部開始，最後蓋滿整個頁面。
    黑底與綠底兩款交錯。全部是真實事件或已發表的研究（2026-12 查證）。 */
 (function () {
@@ -42,16 +42,16 @@
   ];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  function run(anchor, reduce) {
+  function run(anchor, reduce, opts = {}) {
     if (!anchor) return;
     document.querySelectorAll('.newsl').forEach((x) => x.remove());
     const layer = document.createElement('div');
     layer.className = 'newsl'; layer.setAttribute('aria-hidden', 'true');
-    document.body.append(layer);
+    document.body.append(layer); document.body.classList.add('news-on');
     const order = NEWS.map((_, n) => n).sort(() => Math.random() - 0.5);
     const TOTAL = reduce ? 12 : 46;
     let k = 0, gap = 1100, tid = 0;
-    const stop = () => { clearTimeout(tid); layer.remove(); mo.disconnect(); };
+    const stop = () => { clearTimeout(tid); layer.remove(); mo.disconnect(); document.body.classList.remove('news-on'); };
     const mo = new MutationObserver(() => { if (!anchor.isConnected) stop(); });
     mo.observe(document.getElementById('screen') || document.body, { childList: true, subtree: true });
     function pop() {
@@ -74,11 +74,28 @@
       const w = el.offsetWidth, vw = layer.clientWidth;
       el.style.left = `${Math.round(Math.random() * Math.max(0, vw - w))}px`;
       k++;
-      if (k >= TOTAL) return;
+      if (k >= TOTAL) { if (opts.onDone) setTimeout(() => { if (anchor.isConnected) opts.onDone(); }, 700); return; }
       gap = Math.max(110, gap * 0.86);
       tid = setTimeout(pop, gap);
     }
     tid = setTimeout(pop, reduce ? 400 : 1600);
   }
-  window.CCNews = { run };
+  // 副本商行的游標：自己移到按鈕上、按下去（旁邊一句話）
+  function cursorClick(tgt, label, reduce) {
+    if (!tgt || !tgt.isConnected) return;
+    const r = tgt.getBoundingClientRect();
+    const cur = document.createElement('div'); cur.className = 'ccur'; cur.setAttribute('aria-hidden', 'true');
+    cur.innerHTML = `<svg viewBox="0 0 60 80"><path d="M4 4V68L21 53L32 78L44 73L33 49H56Z" fill="#00D200" stroke="#000" stroke-width="4" stroke-linejoin="round"/></svg><span>${label}</span>`;
+    cur.style.left = `${innerWidth * 0.82}px`; cur.style.top = `${innerHeight * 0.92}px`;
+    document.body.append(cur);
+    const x = r.left + r.width * 0.55, y = r.top + r.height * 0.55;
+    if (x > innerWidth * 0.5) cur.classList.add('flip'); // 靠右時字放在箭頭左邊，不超出畫面
+    requestAnimationFrame(() => requestAnimationFrame(() => { cur.style.left = `${x}px`; cur.style.top = `${y}px`; }));
+    setTimeout(() => {
+      if (!tgt.isConnected) return cur.remove();
+      cur.classList.add('press'); tgt.classList.add('ccur-hit');
+      setTimeout(() => { cur.remove(); if (tgt.isConnected) tgt.click(); }, 420);
+    }, reduce ? 300 : 1100);
+  }
+  window.CCNews = { run, cursorClick };
 })();

@@ -455,7 +455,7 @@
     // （按鈕的 CSS 會蓋過 hidden，所以直接拿掉，之後的每個優惠都只剩「要」）
     if ((st.decN || 0) >= 5 && $('#dec')) $('#dec').remove();
     clearTimeout(st.timers.auto); if ((st.decN || 0) >= 5) setTimeout(() => autoPick(m, send), 0);
-    if ($('#dec')) $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(() => { st.secret = true; renderOffers(sc); }); send('decline'); };
+    if ($('#dec')) $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(() => { clearInterval(st.timers.tick); st.secret = true; renderOffers(sc); }); send('decline'); };
     if (o.phase === 'form' && st.secret !== true) {
       const kb = document.createElement('div'); kb.className = 'okb'; kb.setAttribute('role', 'group');
       kb.innerHTML = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((r, i) => `<div>${[...r].map((c) => `<button type="button" data-c="${c}">${c}</button>`).join('')}${i === 3 ? `<button type="button" class="del" data-c="del">${b2('刪除', 'Delete')}</button>` : ''}</div>`).join('');
@@ -535,6 +535,8 @@
     slides.push(`${Man.kv('stop-man')}<p class="q">${b2(c.question, ce.question)}</p>${o.accepted === 'free' && c.intercept ? `<p class="s muted" style="margin-top:28px">${b2(c.intercept, ce.intercept)}</p>` : ''}`);
     // 為了 5 分鐘內走完：日常情境頁拿掉，本店小訣竅併到反問頁
     slides[0] += `<p class="s" style="margin-top:32px">${b2(c.scenario, ce.scenario)}</p>`;
+    // 隱藏優惠（拒絕 5 次後本店幫您按的那一個）：不跳警示，直接是「加入成功」，用它自己的說法
+    if (st.secret === 'done') slides[0] = `${Man.kv('cheer')}<p class="q">授權成功！<br>您接下來一年的個資，都會被我們拿來盈利。<small class="en" lang="en">Authorized! For the next year, your personal data is ours to profit from.</small></p><p class="s" style="margin-top:32px">數位足跡分成「主動足跡」與「被動足跡」，有時<nobr>無需您自己同意，</nobr>資料也會悄悄流出去。<small class="en" lang="en">Digital footprints come in two kinds: active and passive. Sometimes your data slips out without your consent.</small></p>`;
     if (com) {
       slides.push(`<p class="lbl">${b2(com.riskTitle, me.riskTitle)}</p><div class="risks one" id="risks">${com.risks.map(([a, b], n) => `<div>${Man.kv('risk-man')}<b>${b2(a, me.risks[n][0])}</b><span>${b2(b, me.risks[n][1])}</span></div>`).join('')}</div>
         <p class="muted" style="margin-top:24px">${b2(com.riskNote, me.riskNote)}</p>`);
@@ -549,7 +551,7 @@
     sc.scrollTop = 0;
     // 第一頁（反問）出現時：全螢幕警示彈出——綠黑閃爍、警示三角重擊、警示膠帶橫掃，接著反問文字震動彈入
     const akey = `${CC.store.get(SID) || ''}|${o.accepted}|${o.round ?? ''}`;
-    if (i === 0 && st.alarmKey !== akey) {
+    if (i === 0 && st.alarmKey !== akey && st.secret !== 'done') {
       st.alarmKey = akey;
       const L = $('.learn', sc); L.classList.add('alarmed');
       // 警示三角形：設計師提供的版本（綠底、白色內框、白色驚嘆號）
@@ -570,7 +572,6 @@
       show(); clearInterval(st.timers.tick);
       st.timers.tick = setInterval(() => { if (!rk.isConnected) return clearInterval(st.timers.tick); j = (j + 1) % cards.length; show(); dots(); }, reduce ? 1200 : 2400); // 輪播：一張一張循環
     }
-    if (rk && window.CCNews) CCNews.run(rk, reduce); // 副本熱門用途底下：真實新聞視窗一則則彈出，蓋滿畫面
     $('#next').onclick = () => { if (!last) { st.learnIdx++; return renderLearn(sc); } act(async () => { st.learnIdx = 0; accept(await sapi('POST', '/learn-done')); }); };
   }
 
@@ -684,6 +685,15 @@
     if (sEl) { if (reduce || !secs) sEl.textContent = secs; else { const t0 = performance.now(), D = Math.min(1800, 600 + secs * 4); const step = (t) => { if (!sEl.isConnected) return; const q = Math.min(1, (t - t0) / D); sEl.textContent = Math.round(secs * (1 - Math.pow(1 - q, 3))); if (q < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }
     $('#go').onclick = () => act(async () => { st.reveal = await sapi('GET', `/reveal?lang=${CC.getLang()}`); st.doneSub = 'reveal'; render(); });
   }
+  // 收據 QR：網址帶上客人自己輸入的暱稱（只有英文字母），掃了之後查詢頁會說「哈囉，ANN！歡迎回來」
+  function nickQr() {
+    try {
+      if (!window.qrcode || !window.CC_SITE) return '';
+      const n = String(st.nick || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 16);
+      const q = qrcode(0, 'M'); q.addData(`${CC_SITE.base()}/lookup.html${n ? `?n=${n}` : ''}`); q.make();
+      return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } catch { return ''; }
+  }
   function renderReveal(sc) {
     const r = st.reveal;
     // 黑色幽默：拿須知全文的正常閱讀時間，對照他實際停留的秒數
@@ -714,9 +724,12 @@
       const k = Math.min(1, (ts - t0) / dur);
       box.scrollTop = (box.scrollHeight - box.clientHeight) * k;
       paint();
-      if (k < 1) raf = requestAnimationFrame(run);
+      if (k < 1) raf = requestAnimationFrame(run); else startNews(0);
     };
-    const stopRun = () => cancelAnimationFrame(raf);
+    // 條款跑完：真實外洩新聞一則則彈出蓋滿畫面，最後副本商行的游標幫他按「解鎖」
+    let newsT = 0, newsOn = false;
+    const startNews = (wait) => { clearTimeout(newsT); newsT = setTimeout(() => { if (newsOn || !box.isConnected || !window.CCNews) return; newsOn = true; CCNews.run(box, reduce, { onDone: () => CCNews.cursorClick($('#go'), `${b2('買都買了，看看您買到了哪些個資', 'You bought it already. See what personal data you got.')}`, reduce) }); }, wait); };
+    const stopRun = () => { cancelAnimationFrame(raf); startNews(4000); }; // 自己滑了：停手 4 秒後一樣開始
     box.addEventListener('wheel', stopRun, { once: true, passive: true });
     box.addEventListener('pointerdown', stopRun, { once: true });
     paint();
@@ -751,7 +764,7 @@
     try {
       const info = await sapi('GET', '/print');
       const dr = await sapi('GET', '/digital-receipt');
-      st.print.html = CCReceipt.html({ ...st.sv.transaction, qrSvg: dr.qrSvg, name: st.nick }, { paperMm: window.CC_SITE?.paperMm }); st.print.job = info.job; st.print.qzPrinter = info.qzPrinter;
+      st.print.html = CCReceipt.html({ ...st.sv.transaction, qrSvg: nickQr() || dr.qrSvg, name: st.nick }, { paperMm: window.CC_SITE?.paperMm }); st.print.job = info.job; st.print.qzPrinter = info.qzPrinter;
       if (kind === 'initial' && info.job.attempts.length) { st.print.phase = null; return receiptCard(); }
       const a = await sapi('POST', '/print/attempts', { kind, ...extra });
       st.print.job = a.job; st.print.phase = null; receiptCard();
@@ -788,7 +801,7 @@
       const d = await sapi('GET', '/digital-receipt');
       const m = $('#modal'); m.hidden = false;
       m.innerHTML = `<div class="sheet"><h2>${tb('receipt.digital')}</h2>
-        <div class="qr">${d.qrSvg}</div>
+        <div class="qr">${nickQr() || d.qrSvg}</div>
         <p class="code" data-code>${esc(window.CC_SITE?.serial && st.sv?.transaction?.productId ? CC_SITE.serial(st.sv.transaction.productId, `${st.sv.transaction.completedAt}|${CCReceipt.serialOf(d.customerNumber)}`) : CCReceipt.serialOf(d.customerNumber))}</p>
         <div class="acts"><button class="btn" type="button" id="close">${tb('common.back')}</button></div></div>`;
       $('#close').onclick = () => { m.hidden = true; m.innerHTML = ''; };

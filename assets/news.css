@@ -60,3 +60,12 @@ html body .sm-r.sm-r2 .en b{font-weight:700;color:#00D200}
 /* 隱藏優惠：標籤 */
 html body #modal .sheet.ph-secret .sec-tag,html body #modal .sheet.ph-secret .sec-tag[data-t][data-t]{display:inline-block;margin-bottom:18px;padding:6px 14px;background:#000;color:#00D200!important;font-family:var(--tc-font);font-weight:700!important;font-size:clamp(14px,2vw,24px)!important;letter-spacing:.08em}
 html body #modal .sheet.ph-secret .sec-tag .en{display:inline;margin-left:.5em;font-family:var(--en-font);font-weight:400!important;font-size:.7em!important;color:#AAAAAA!important}
+/* 捫心自問頁：「解鎖」按鈕永遠在新聞視窗上面 */
+html body .reveal #go#go{position:relative;z-index:60}
+html body .reveal aside{position:relative;z-index:60}
+/* 游標旁的字：靠右時改放左邊；整句粗體 */
+html body .ccur.ccur.flip > span,html body .ccur.ccur.flip > span[data-t][data-t]{left:auto!important;right:40%!important;top:100%!important}
+html body .ccur.ccur > span nobr,html body .ccur.ccur > span .nb,html body .ccur.ccur > span nobr[data-t][data-t]{font-weight:700!important;color:#00D200!important}
+/* 新聞視窗出現時，捫心自問的「解鎖」按鈕改白底黑字，才看得清楚 */
+html body.news-on .reveal #go#go{background:#FFFFFF!important;color:#000000!important;border-color:#FFFFFF!important;box-shadow:0 10px 40px rgba(0,0,0,.6)!important}
+html body.news-on .reveal #go#go *{color:#000000!important}

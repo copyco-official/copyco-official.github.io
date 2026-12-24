@@ -20,6 +20,13 @@ html,body{height:auto;min-height:100%}body{overflow:auto;background:#000;color:#
 .lk .btn .en{color:inherit}
 .lk #serial{font-family:var(--en-font);font-weight:400;font-stretch:120%;letter-spacing:.12em}
 .fine{color:#262626!important}
+.hi,.lk p.hi,#hi.hi{margin:36px 0 0;min-height:0;font-family:var(--tc-font)!important;font-weight:700!important;font-stretch:125%;font-size:26px!important;line-height:1.4;color:#fff!important}
+.hi .hi-l1,.lk p.hi .hi-l1{display:block;font-family:'CC Sans',var(--sans)!important;font-weight:400!important;font-size:1.7em;line-height:1.15;letter-spacing:.02em;color:#fff}
+.hi .hi-l1 .hi-n,.lk p.hi .hi-l1 .hi-n{font-size:1em!important;vertical-align:0!important}
+.hi .hi-l2,.lk p.hi .hi-l2{display:block;margin-top:6px}
+.hi .hi-n,.lk p.hi .hi-n{font-family:'CC Sans',var(--sans);font-weight:400;color:#00D200;font-size:1.5em;letter-spacing:.02em;vertical-align:-.08em}
+.hi .en,.lk p.hi .en{display:block;font-family:var(--en-font)!important;font-weight:200!important;font-size:14px!important;margin-top:2px;color:#AAAAAA!important}
+.hi-top{max-width:1080px;margin:0 auto;padding:28px 24px 8px;box-sizing:border-box;background:#000}
 
 .dsw{max-width:1080px;margin-left:auto!important;margin-right:auto!important}
 </style>
@@ -27,6 +34,7 @@ html,body{height:auto;min-height:100%}body{overflow:auto;background:#000;color:#
 <body data-field="k">
 <!-- 手機查詢頁：輸入人物編號（例 001 或 CC-A001）即可看該人物完整資料，回家也能繼續看。掃收據 QR 進來（網址帶 ?p=商品編號）會先填好編號。不需要後端 -->
 <main class="lk" id="lk"><img class="logo" src="media/brand/logo-g.svg" alt="副本商行"><span id="m"></span>
+<p class="hi" id="hi" hidden></p>
 <h1>請輸入收據序號<small class="en" lang="en">Enter your receipt serial</small></h1>
 <form id="f"><div class="pid"><input id="serial" inputmode="text" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="收據序號" placeholder="XXXXX" style="width:100%"></div><button class="btn" type="submit">查看人物副本<small class="en" lang="en">View copy</small></button></form>
 <p id="msg" role="alert"></p>
@@ -36,10 +44,14 @@ html,body{height:auto;min-height:100%}body{overflow:auto;background:#000;color:#
 <script>
 m.outerHTML = Man.svg('stand');
 fine.innerHTML = CC_SITE.disclaimer.zh + '<br>' + CC_SITE.disclaimer.en;
+// 掃收據 QR 進來：網址帶客人當時輸入的暱稱（?n=ANN），記在這支手機上，之後再來也認得
+const nick = (() => { const q = (new URLSearchParams(location.search).get('n') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 16); try { if (q) localStorage.setItem('cc.nick', q); return q || (localStorage.getItem('cc.nick') || '').replace(/[^A-Z]/g, ''); } catch { return q; } })();
+const hiHtml = nick ? `<span class="hi-l1">Hello, <b class="hi-n">${nick}</b>!</span><span class="hi-l2">歡迎回來。<small class="en" lang="en">Welcome back.</small></span>` : ''; // 第一行全用 CC Sans（收據上印的同一個暱稱）
+if (nick) { hi.innerHTML = hiHtml; hi.hidden = false; }
 const qp = (new URLSearchParams(location.search).get('p') || '').toUpperCase();
 const num = (v) => { const d = String(v).toUpperCase().replace(/^CC-?A?/, '').replace(/\D/g, ''); return d ? 'CC-A' + d.padStart(3, '0').slice(-3) : ''; };
 const qk = (new URLSearchParams(location.search).get('k') || '').toUpperCase();
-const open = (pid) => { document.body.innerHTML = '<div class="dsw" id="ds" style="--pad:0px"></div><p style="max-width:560px;margin:40px auto 0;padding:0 20px;font-size:14px"><a href="./" style="color:#00D200">我的副本與其他商品<small style="display:block;color:#AAAAAA">My copies &amp; more</small></a></p><p class="fine" style="max-width:560px;margin:48px auto 12px;padding:0 20px">' + CC_SITE.disclaimer.zh + '<br>' + CC_SITE.disclaimer.en + '</p>'; CCDossier.mount(document.getElementById('ds'), pid); scrollTo(0, 0); };
+const open = (pid) => { setTimeout(() => { if (nick) document.body.insertAdjacentHTML('afterbegin', `<p class="hi hi-top">${hiHtml}</p>`); }, 0); document.body.innerHTML = '<div class="dsw" id="ds" style="--pad:0px"></div><p style="max-width:560px;margin:40px auto 0;padding:0 20px;font-size:14px"><a href="./" style="color:#00D200">我的副本與其他商品<small style="display:block;color:#AAAAAA">My copies &amp; more</small></a></p><p class="fine" style="max-width:560px;margin:48px auto 12px;padding:0 20px">' + CC_SITE.disclaimer.zh + '<br>' + CC_SITE.disclaimer.en + '</p>'; CCDossier.mount(document.getElementById('ds'), pid); scrollTo(0, 0); };
 // 掃收據 QR（帶正確查詢碼）才直接開完整人物副本
 if (CCDossier.has(qp) && qk && qk === window.CC_SITE.key(qp)) open(qp);
 else {
