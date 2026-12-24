@@ -90,9 +90,11 @@ svg#v{position:absolute;inset:0;width:100%;height:100%;font-family:'COPY Zev Hei
 <script src="assets/figure3d.js"></script>
 <script>{ const st = document.getElementById('stage'), fit = () => st.style.setProperty('--f3size', st.clientHeight * 0.3 + 'px'); fit(); addEventListener('resize', fit); }</script>
 <script>
-/* 播放速度（1 = 原速）：前半段（歡迎、商品化、足跡）快一點，後半段（點、線、人物）照原速慢慢看。動畫、字幕、換場一起變 */
-const SPEED_FRONT = 1.5, SPEED_BACK = 1.0, FRONT_SCENES = 3;
-let SPEED = SPEED_FRONT;
+/* 每段的播放速度（1 = 原速），依字幕字數與節奏調整，相鄰兩段最多差 0.1，不會忽快忽慢。
+   換算後每段約每秒 6～7 個字；動畫、字幕、換場一起變。全片約 25 秒。
+   段落：1 歡迎　2 商品化　3 足跡　4 小點　5 串成線　6 人物副本＋開始購物 */
+const SPEEDS = [1.25, 1.15, 1.15, 1.05, 1.05, 1.05];
+let SPEED = SPEEDS[0];
 { const _st = window.setTimeout; window.setTimeout = (f, t, ...a) => _st(f, (t || 0) / SPEED, ...a);
   const sp = () => { document.getAnimations().forEach((x) => { if (x.playbackRate !== SPEED) x.playbackRate = SPEED; }); requestAnimationFrame(sp); }; requestAnimationFrame(sp); }
 </script>
@@ -184,7 +186,7 @@ let i = -1, timer;
 function next() {
   if (i === SCENES.length - 1) try { parent.postMessage({ ccIntroDone: true }, '*'); } catch (e) {} // 播完通知展場主畫面往下走
   i = (i + 1) % SCENES.length;
-  SPEED = i < FRONT_SCENES ? SPEED_FRONT : SPEED_BACK;
+  SPEED = SPEEDS[i] || 1;
   const sc = SCENES[i];
   if (i !== 0) $('scanline').style.opacity = 0;
   (window._subT || []).forEach(clearTimeout); window._subT = [];

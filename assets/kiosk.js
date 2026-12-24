@@ -193,7 +193,7 @@
     const v = $('video', sc); if (v) { v.onended = done; v.onerror = () => { const f = $('.film', sc); if (f) f.outerHTML = `<iframe class="intro-f" src="intro.html" title="副本商行介紹影片" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`; }; } // 影片壞掉就改播介紹動畫
     $('#skip').onclick = done;
   }
-  // intro.html 播完會通知（目前約 24 秒），不用等滿 30 秒
+  // intro.html 播完會通知（目前約 25 秒），不用等滿 30 秒
   addEventListener('message', (e) => { if (e.data && e.data.ccIntroDone && st.sv?.stage === 'video' && $('.intro-f') && $('#skip')) $('#skip').click(); });
 
   // 3 真實資料使用告知
