@@ -432,7 +432,11 @@
         <div class="acts"><button class="btn ${r ? 'green' : ''}" type="button" id="acc">${b2(w.accept, v.accept)}</button><button class="link" type="button" id="dec">${b2(w.decline, v.decline)}</button></div>
         <p class="cond">${b2(c.condition, e.condition)}</p>`;
     }
-    m.innerHTML = `<div class="sheet ph-${o.phase}" role="dialog" aria-modal="true" data-offer="${o.offerKey}" data-phase="${o.phase}">${inner}</div>`;
+    // 拒絕滿 5 次後：跳出一個前面沒出現過的「隱藏優惠」，只有「要」
+    if (st.secret === true) inner = `<span class="sec-tag">${b2('隱藏優惠', 'Secret deal')}</span><h2>${b2('足跡換折扣', 'Trade footprints for a discount')}</h2><p class="body">${b2('授權本店蒐集您接下來 30 天的數位足跡，今天這份副本再享折扣。', 'Let us collect your digital footprints for the next 30 days and get a discount on this copy today.')}</p>
+        <div class="acts"><button class="btn green" type="button" id="acc">${b2('我要授權', 'I authorize')}</button></div>
+        <p class="cond">${b2('授權期滿自動續約，取消請親臨門市辦理。', 'Renews automatically. To cancel, visit a store in person.')}</p>`;
+    m.innerHTML = `<div class="sheet ph-${st.secret === true ? 'secret' : o.phase}" role="dialog" aria-modal="true" data-offer="${st.secret === true ? 'secret' : o.offerKey}" data-phase="${st.secret === true ? 'main' : o.phase}">${inner}</div>`;
     const round = o.round;
     let sent = false;
     const send = (action) => { if (sent) return; sent = true; act(async () => {
@@ -440,19 +444,19 @@
       if (v.outcome === 'accepted') {
         // A／B／C：先顯示約 2 秒模擬成功，再進入反問；D 立即警示
         clearInterval(st.timers.tick);
-        m.innerHTML = `<div class="sheet ph-done" role="status">${Man.kv('cheer')}<h2>${b2(c.success || '', e.success)}</h2></div>`;
+        m.innerHTML = `<div class="sheet ph-done" role="status">${Man.kv('cheer')}<h2>${st.secret ? b2('授權成功！折扣已套用。', 'Authorized! Discount applied.') : b2(c.success || '', e.success)}</h2></div>`;
         await new Promise((res) => setTimeout(res, reduce ? 800 : 2000));
       }
       if (v.stage !== 'offers') m.hidden = true;
       accept(v);
     }).finally(() => { sent = false; }); };
-    if ($('#acc')) $('#acc').onclick = () => send('accept');
+    if ($('#acc')) $('#acc').onclick = () => { if (st.secret === true) st.secret = 'done'; send('accept'); };
     // 拒絕第 5 次：滿版警告，之後只能選一個（拒絕鍵收起來）
     // （按鈕的 CSS 會蓋過 hidden，所以直接拿掉，之後的每個優惠都只剩「要」）
     if ((st.decN || 0) >= 5 && $('#dec')) $('#dec').remove();
     clearTimeout(st.timers.auto); if ((st.decN || 0) >= 5) setTimeout(() => autoPick(m, send), 0);
-    if ($('#dec')) $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(() => send('decline')); send('decline'); };
-    if (o.phase === 'form') {
+    if ($('#dec')) $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(() => { st.secret = true; renderOffers(sc); }); send('decline'); };
+    if (o.phase === 'form' && st.secret !== true) {
       const kb = document.createElement('div'); kb.className = 'okb'; kb.setAttribute('role', 'group');
       kb.innerHTML = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((r, i) => `<div>${[...r].map((c) => `<button type="button" data-c="${c}">${c}</button>`).join('')}${i === 3 ? `<button type="button" class="del" data-c="del">${b2('刪除', 'Delete')}</button>` : ''}</div>`).join('');
       $('.form', m).after(kb);
@@ -460,7 +464,7 @@
       $$('.form input', m).forEach((x) => x.addEventListener('focus', () => { fld = x; }));
       $$('button', kb).forEach((b) => (b.onclick = () => { const c = b.dataset.c; fld.value = c === 'del' ? fld.value.slice(0, -1) : fld.value + c; fld.dispatchEvent(new Event('input', { bubbles: true })); }));
     }
-    if (o.phase === 'form') {
+    if (o.phase === 'form' && st.secret !== true) {
       // 真的打進字才攔截（點欄位、還沒輸入都不跳警示）：只看有沒有字，內容立刻清掉，不保存、不送出
       const ins = $$('.form input', m);
       const typed = () => ins.some((x) => x.value !== '');
@@ -469,7 +473,7 @@
       $('#fsub').onclick = () => { if (typed()) intercept({}); else if (!touch()) $('#f0').focus(); };
       if (!touch()) $('#f0').focus();
     }
-    if (o.deadline) {
+    if (o.deadline && st.secret !== true) {
       const total = (o.phase === 'retry' ? 5 : 10) * 1000;
       const ring = $('#ring');
       const tick = () => {
@@ -512,7 +516,7 @@
         setTimeout(() => {
           cur.remove();
           if (!tgt.isConnected) return;
-          if (form) { form.value = 'A'; form.dispatchEvent(new Event('input', { bubbles: true })); } else send('accept');
+          if (form) { form.value = 'A'; form.dispatchEvent(new Event('input', { bubbles: true })); } else tgt.click();
         }, 380);
       }, reduce ? 300 : 950);
     }, reduce ? 1200 : 2500);

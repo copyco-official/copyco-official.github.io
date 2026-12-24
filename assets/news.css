@@ -1,6 +1,6 @@
 /* 副本商行｜副本熱門用途底下的新聞視窗（黑底、綠底兩款） */
 .newsl{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
-html body .newsl .nw{position:absolute;width:min(80vw,860px);box-sizing:border-box;border:2px solid #00D200;box-shadow:0 18px 48px rgba(0,0,0,.55);animation:nwIn .22s cubic-bezier(.2,1.4,.4,1) both}
+html body .newsl .nw{position:absolute;--k:calc(.72 + .5 * var(--sz,.5));width:calc(min(94vw,980px) * (.5 + .5 * var(--sz,.5)));box-sizing:border-box;border:2px solid #00D200;box-shadow:0 18px 48px rgba(0,0,0,.55);animation:nwIn .22s cubic-bezier(.2,1.4,.4,1) both}
 html body .newsl .nw-k{background:#000;color:#fff}
 html body .newsl .nw-g{background:#00D200;color:#000;border-color:#000}
 html body .newsl .nw-bar{display:flex;align-items:center;gap:8px;height:clamp(26px,2.6vw,36px);padding:0 14px;border-bottom:2px solid currentColor;font-family:var(--en-font);font-size:clamp(11px,1.3vw,15px);font-weight:400;letter-spacing:.05em}
@@ -8,14 +8,14 @@ html body .newsl .nw-k .nw-bar{border-color:#00D200;color:#AAAAAA}
 html body .newsl .nw-bar i{width:10px;height:10px;border:2px solid currentColor;box-sizing:border-box}
 html body .newsl .nw-k .nw-bar i{border-color:#00D200}
 html body .newsl .nw-bar span{margin-left:auto}
-html body .newsl .nw-in{padding:clamp(14px,2.4vw,30px) clamp(16px,2.8vw,34px) clamp(14px,2.2vw,26px)}
-html body .newsl .nw-tag{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;font-family:var(--tc-font);font-weight:700;font-size:clamp(13px,1.8vw,22px);line-height:1.25}
+html body .newsl .nw-in{padding:calc(clamp(14px,2.4vw,30px) * var(--k,1)) calc(clamp(16px,2.8vw,34px) * var(--k,1)) calc(clamp(14px,2.2vw,26px) * var(--k,1))}
+html body .newsl .nw-tag{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;font-family:var(--tc-font);font-weight:700;font-size:calc(clamp(13px,1.8vw,22px) * var(--k,1));line-height:1.25}
 html body .newsl .nw-tag em{font-style:normal;font-family:var(--en-font);font-weight:700;letter-spacing:.05em;font-size:.72em}
 html body .newsl .nw-k .nw-tag{background:#00D200;color:#000}
 html body .newsl .nw-g .nw-tag{background:#000;color:#00D200}
-html body .newsl .nw h3{margin:clamp(10px,1.4vw,18px) 0 0;font-family:var(--tc-font);font-weight:700;font-size:clamp(20px,3.6vw,44px);line-height:1.25;letter-spacing:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+html body .newsl .nw h3{margin:clamp(10px,1.4vw,18px) 0 0;font-family:var(--tc-font);font-weight:700;font-size:calc(clamp(20px,3.6vw,44px) * var(--k,1));line-height:1.25;letter-spacing:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 html body .newsl .nw h3 span{display:block;margin-top:8px;font-family:var(--en-font);font-weight:700;font-size:.48em;line-height:1.4;letter-spacing:.05em}
-html body .newsl .nw p{margin:clamp(8px,1.2vw,14px) 0 0;font-family:var(--tc-font);font-weight:250;font-size:clamp(13px,1.9vw,22px);line-height:1.5;text-wrap:pretty}
+html body .newsl .nw p{margin:clamp(8px,1.2vw,14px) 0 0;font-family:var(--tc-font);font-weight:250;font-size:calc(clamp(13px,1.9vw,22px) * var(--k,1));line-height:1.5;text-wrap:pretty}
 html body .newsl .nw p span{display:block;margin-top:4px;font-family:var(--en-font);font-weight:200;font-size:.78em;line-height:1.4}
 html body .newsl .nw small{display:block;margin-top:clamp(10px,1.3vw,16px);font-family:var(--en-font);font-weight:400;font-size:clamp(11px,1.4vw,16px);opacity:.85}
 html body .newsl .nw-k p span,html body .newsl .nw-k h3 span,html body .newsl .nw-k small{color:#AAAAAA}
@@ -57,3 +57,6 @@ html body .sm-r.sm-r nobr,html body .sm-r.sm-r nobr[data-t][data-t],html body .s
 html body .sm-r.sm-r2{margin-top:40px}
 html body .sm-r.sm-r2 .sm-you,html body .sm-r.sm-r2 .sm-you[data-t][data-t]{display:inline-block;font-size:1.9em!important;line-height:1.1;vertical-align:-.12em}
 html body .sm-r.sm-r2 .en b{font-weight:700;color:#00D200}
+/* 隱藏優惠：標籤 */
+html body #modal .sheet.ph-secret .sec-tag,html body #modal .sheet.ph-secret .sec-tag[data-t][data-t]{display:inline-block;margin-bottom:18px;padding:6px 14px;background:#000;color:#00D200!important;font-family:var(--tc-font);font-weight:700!important;font-size:clamp(14px,2vw,24px)!important;letter-spacing:.08em}
+html body #modal .sheet.ph-secret .sec-tag .en{display:inline;margin-left:.5em;font-family:var(--en-font);font-weight:400!important;font-size:.7em!important;color:#AAAAAA!important}
