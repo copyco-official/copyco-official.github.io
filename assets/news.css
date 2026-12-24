@@ -27,3 +27,8 @@ html body .screen .learn > .nav.nav{position:relative;z-index:60}
 /* 字級系統會把標題標成副標（350），新聞標題要粗體 700 */
 html body .newsl.newsl .nw.nw h3[data-t][data-t],html body .newsl.newsl .nw.nw h3 .nb[data-t][data-t]{font-weight:700!important;font-variation-settings:normal!important}
 html body .newsl.newsl .nw.nw .nw-tag,html body .newsl.newsl .nw.nw .nw-tag[data-t][data-t]{font-weight:700!important}
+/* 「繼續結帳」白底黑字，在綠色新聞視窗上也看得清楚 */
+html body .screen .learn:has(#risks) > .nav #next#next{background:#FFFFFF!important;color:#000000!important;border-color:#FFFFFF!important;box-shadow:none!important}
+html body .screen .learn:has(#risks) > .nav #next#next *{color:#000000!important}
+html body .screen .learn:has(#risks) > .nav #next#next:hover{background:#000000!important;color:#FFFFFF!important;box-shadow:inset 0 0 0 2px #FFFFFF!important}
+html body .screen .learn:has(#risks) > .nav #next#next:hover *{color:#FFFFFF!important}
