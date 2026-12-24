@@ -94,7 +94,7 @@ svg#v{position:absolute;inset:0;width:100%;height:100%;font-family:'COPY Zev Hei
    換算後每段約每秒 6～7 個字；動畫、字幕、換場一起變。全片約 25 秒。
    段落：1 歡迎　2 商品化　3 足跡　4 小點　5 串成線　6 人物副本＋開始購物 */
 const SPEEDS = [1.17, 1.09, 1.125, 1.05, 1.05, 1.05]; // 目標：歡迎 2.3 秒、商品化 3.2 秒、足跡 4.0 秒，其餘照舊
-const FADE = 0.45; // 換段時前一段淡出、下一段淡入的秒數（實際時間），銜接不倉促
+const FADE = 0.25; // 換段時前一段淡出、下一段淡入的秒數（實際時間），銜接不倉促
 let SPEED = SPEEDS[0];
 { const _st = window.setTimeout; window.setTimeout = (f, t, ...a) => _st(f, (t || 0) / SPEED, ...a);
   const sp = () => { document.getAnimations().forEach((x) => { if (x.playbackRate !== SPEED) x.playbackRate = SPEED; }); requestAnimationFrame(sp); }; requestAnimationFrame(sp); }
