@@ -193,7 +193,7 @@
     const v = $('video', sc); if (v) { v.onended = done; v.onerror = () => { const f = $('.film', sc); if (f) f.outerHTML = `<iframe class="intro-f" src="intro.html" title="副本商行介紹影片" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`; }; } // 影片壞掉就改播介紹動畫
     $('#skip').onclick = done;
   }
-  // intro.html 播完會通知（目前約 22.5 秒），不用等滿 30 秒
+  // intro.html 播完會通知（目前約 24 秒），不用等滿 30 秒
   addEventListener('message', (e) => { if (e.data && e.data.ccIntroDone && st.sv?.stage === 'video' && $('.intro-f') && $('#skip')) $('#skip').click(); });
 
   // 3 真實資料使用告知
@@ -256,9 +256,9 @@
     fitBox(); if (document.fonts?.ready) document.fonts.ready.then(() => { if (box.isConnected) fitBox(); });
     let k = 0, stopped = false;
     const cue = () => { const a = $('.agree'); if (!a) return; a.classList.remove('cue'); void a.offsetWidth; a.classList.add('cue'); };
-    const stop = () => { stopped = true; clearInterval(st.timers.tick); };
-    clearInterval(st.timers.tick);
-    st.timers.tick = setInterval(() => {
+    let idleT = 0;
+    const stop = () => { stopped = true; clearInterval(st.timers.tick); clearTimeout(idleT); };
+    const start = () => { clearInterval(st.timers.tick); st.timers.tick = setInterval(() => {
       if (stopped || !box.isConnected) return stop();
       k++;
       if (k >= pages.length) { stop(); cue(); return; }
@@ -268,9 +268,11 @@
       const ease = (x) => 1 - Math.pow(1 - x, 3);
       const go = (now) => { const p = Math.min(1, (now - t0) / D); box.scrollTop = from + (to - from) * ease(p); if (p < 1) requestAnimationFrame(go); else measure(); };
       requestAnimationFrame(go);
-    }, 1300);
-    box.addEventListener('wheel', () => { stop(); box.style.scrollSnapType = ''; }, { passive: true, once: true });
-    box.addEventListener('pointerdown', () => { stop(); box.style.scrollSnapType = ''; }, { once: true });
+    }, 1000); };
+    start();
+    // 使用者自己滑動或點條文：先停下，2.5 秒沒再碰就從目前這一條繼續自動跳
+    const pause = () => { box.style.scrollSnapType = ''; clearInterval(st.timers.tick); clearTimeout(idleT); if (stopped) return; idleT = setTimeout(() => { if (stopped || !box.isConnected) return; const top = box.scrollTop + 10; k = pages.reduce((b, pg, i) => (pg.offsetTop - pages[0].offsetTop <= top ? i : b), 0); start(); }, 2500); };
+    ['wheel', 'pointerdown', 'touchstart', 'keydown'].forEach((ev) => box.addEventListener(ev, pause, { passive: true }));
     $('#chk').onchange = (e) => { $('#go').disabled = !e.target.checked; if (e.target.checked) stop(); };
     $('#go').onclick = () => act(async () => { stop(); io.disconnect(); accept(await sapi('POST', '/consent', { consent: true, termsVersion: st.terms.version, maxScrollPct: st.notice.maxPct, reachedBottom: st.notice.bottom, seenClauseIds: [...st.notice.seen] })); });
   }

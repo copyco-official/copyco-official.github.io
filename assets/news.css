@@ -32,3 +32,6 @@ html body .screen .learn:has(#risks) > .nav #next#next{background:#FFFFFF!import
 html body .screen .learn:has(#risks) > .nav #next#next *{color:#000000!important}
 html body .screen .learn:has(#risks) > .nav #next#next:hover{background:#000000!important;color:#FFFFFF!important;box-shadow:inset 0 0 0 2px #FFFFFF!important}
 html body .screen .learn:has(#risks) > .nav #next#next:hover *{color:#FFFFFF!important}
+/* 交易須知「好多字要看？…」整句加粗 */
+html body .screen .skim.skim,html body .screen .skim.skim[data-t][data-t],html body .screen .skim.skim .nb[data-t]{font-weight:700!important;font-variation-settings:normal!important}
+html body .screen .skim.skim .en,html body .screen .skim.skim .en[data-t][data-t]{font-weight:400!important}
