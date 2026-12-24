@@ -536,7 +536,7 @@
     // 為了 5 分鐘內走完：日常情境頁拿掉，本店小訣竅併到反問頁
     slides[0] += `<p class="s" style="margin-top:32px">${b2(c.scenario, ce.scenario)}</p>`;
     // 隱藏優惠（拒絕 5 次後本店幫您按的那一個）：不跳警示，直接是「加入成功」，用它自己的說法
-    if (st.secret === 'done') slides[0] = `${Man.kv('cheer')}<p class="q">授權成功！<br>您接下來一年的個資，都會被我們拿來盈利。<small class="en" lang="en">Authorized! For the next year, your personal data is ours to profit from.</small></p><p class="s" style="margin-top:32px">數位足跡分成「主動足跡」與「被動足跡」，有時<nobr>無需您自己同意，</nobr>資料也會悄悄流出去。<small class="en" lang="en">Digital footprints come in two kinds: active and passive. Sometimes your data slips out without your consent.</small></p>`;
+    if (st.secret === 'done') slides[0] = `${Man.kv('cheer')}<p class="q">授權成功！<br>您接下來一年的個資，都會被我們拿來盈利。<small class="en" lang="en">Authorized! For the next year, your personal data is ours to profit from.</small></p><p class="s" style="margin-top:32px">數位足跡分成「主動足跡」與「被動足跡」，<br>有時無需您自己同意，資料也會悄悄流出去。<small class="en" lang="en">Digital footprints come in two kinds: active and passive. Sometimes your data slips out without your consent.</small></p>`;
     if (com) {
       slides.push(`<p class="lbl">${b2(com.riskTitle, me.riskTitle)}</p><div class="risks one" id="risks">${com.risks.map(([a, b], n) => `<div>${Man.kv('risk-man')}<b>${b2(a, me.risks[n][0])}</b><span>${b2(b, me.risks[n][1])}</span></div>`).join('')}</div>
         <p class="muted" style="margin-top:24px">${b2(com.riskNote, me.riskNote)}</p>`);
