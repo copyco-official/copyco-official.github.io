@@ -35,3 +35,5 @@ html body .screen .learn:has(#risks) > .nav #next#next:hover *{color:#FFFFFF!imp
 /* 交易須知「好多字要看？…」整句加粗 */
 html body .screen .skim.skim,html body .screen .skim.skim[data-t][data-t],html body .screen .skim.skim .nb[data-t]{font-weight:700!important;font-variation-settings:normal!important}
 html body .screen .skim.skim .en,html body .screen .skim.skim .en[data-t][data-t]{font-weight:400!important}
+/* 交易須知自動跳的期間關掉吸附（Safari 才跳得動） */
+html body .doc.one.autoplay,html body .doc.one.autoplay *{scroll-snap-type:none!important;scroll-snap-align:none!important;scroll-snap-stop:normal!important}

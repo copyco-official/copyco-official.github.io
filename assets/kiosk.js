@@ -258,7 +258,8 @@
     const cue = () => { const a = $('.agree'); if (!a) return; a.classList.remove('cue'); void a.offsetWidth; a.classList.add('cue'); };
     let idleT = 0;
     const stop = () => { stopped = true; clearInterval(st.timers.tick); clearTimeout(idleT); };
-    const start = () => { clearInterval(st.timers.tick); st.timers.tick = setInterval(() => {
+    // 自動跳的期間整段關掉吸附（Safari 在吸附開著時，程式捲動會被拉回原條，看起來就像不會跳）
+    const start = () => { clearInterval(st.timers.tick); box.classList.add('autoplay'); box.style.scrollSnapType = 'none'; st.timers.tick = setInterval(() => {
       if (stopped || !box.isConnected) return stop();
       k++;
       if (k >= pages.length) { stop(); cue(); return; }
@@ -271,7 +272,7 @@
     }, 1000); };
     start();
     // 使用者自己滑動或點條文：先停下，2.5 秒沒再碰就從目前這一條繼續自動跳
-    const pause = () => { box.style.scrollSnapType = ''; clearInterval(st.timers.tick); clearTimeout(idleT); if (stopped) return; idleT = setTimeout(() => { if (stopped || !box.isConnected) return; const top = box.scrollTop + 10; k = pages.reduce((b, pg, i) => (pg.offsetTop - pages[0].offsetTop <= top ? i : b), 0); start(); }, 2500); };
+    const pause = () => { box.classList.remove('autoplay'); box.style.scrollSnapType = ''; clearInterval(st.timers.tick); clearTimeout(idleT); if (stopped) return; idleT = setTimeout(() => { if (stopped || !box.isConnected) return; const top = box.scrollTop + 10; k = pages.reduce((b, pg, i) => (pg.offsetTop - pages[0].offsetTop <= top ? i : b), 0); start(); }, 2500); };
     ['wheel', 'pointerdown', 'touchstart', 'keydown'].forEach((ev) => box.addEventListener(ev, pause, { passive: true }));
     $('#chk').onchange = (e) => { $('#go').disabled = !e.target.checked; if (e.target.checked) stop(); };
     $('#go').onclick = () => act(async () => { stop(); io.disconnect(); accept(await sapi('POST', '/consent', { consent: true, termsVersion: st.terms.version, maxScrollPct: st.notice.maxPct, reachedBottom: st.notice.bottom, seenClauseIds: [...st.notice.seen] })); });
