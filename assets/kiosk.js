@@ -283,12 +283,12 @@
   // 5 三個生活標籤
   function renderTags(sc) {
     const all = window.__cfg.tags.tags;
-    // 8 類（依 68 項的排列順序）：點分類只顯示那一類，方便快速找到自己
-    const GROUPS = [['帳號手機', 'Accounts', 12], ['付款購物', 'Shopping', 8], ['飲食', 'Food', 8], ['交通出門', 'Getting around', 8], ['社群', 'Social', 12], ['娛樂', 'Fun', 8], ['學習工作', 'Study & work', 8], ['健康', 'Health', 4]];
+    // 7 類（依 68 項的排列順序）：點分類只顯示那一類，方便快速找到自己
+    const GROUPS = [['手機帳號與網路', 'Phone & accounts', 13], ['飲食與消費', 'Food & spending', 8], ['購物與居家生活', 'Shopping & home', 11], ['交通出遊與理財', 'Travel & money', 7], ['社群與人際互動', 'Social', 11], ['工作學習與 AI', 'Work, study & AI', 9], ['娛樂健康與作息', 'Fun & health', 9]];
     const grpOf = []; GROUPS.forEach(([, , n], g) => { for (let k = 0; k < n; k++) grpOf.push(g); });
     if (st.tagGrp == null) st.tagGrp = -1;
     page(sc, `<div class="tag-top"><div><h1 class="h1">${tb('k.tags.title')}</h1><p class="lead">${tb('k.tags.sub')}</p><p class="count" id="cnt">已選 <b id="cntN">0</b> 項<small class="en" lang="en"><span id="cntE">0</span> selected</small></p><p class="cm-n" id="cmN"><span class="cm-a">選 3 項就能配對，還差 <i id="cmL">3</i> 項<small class="en" lang="en">Pick 3 to match — <i id="cmLe">3</i> to go</small></span><span class="cm-b">可以配對了！選越多，副本越像您。<small class="en" lang="en">Ready to match! The more you pick, the more it looks like you.</small></span></p></div><div class="tag-man">${Man.svg('stand', 'tagman')}</div></div>
-      <div class="chips many">${all.map((x, i) => `<button type="button" class="chip" data-k="${esc(x.key)}" data-g="${grpOf[i] ?? 7}" aria-pressed="${st.tags.includes(x.key)}"><span>${b2(CC.tagLabel(x), x.en)}</span></button>`).join('')}</div>
+      <div class="chips many">${all.map((x, i) => `<button type="button" class="chip" data-k="${esc(x.key)}" data-g="${grpOf[i] ?? 6}" aria-pressed="${st.tags.includes(x.key)}"><span>${b2(CC.tagLabel(x), x.en)}</span></button>`).join('')}</div>
       <div class="bar"><button class="btn wide" id="go" type="button">${tb('k.tags.go')}</button></div>`);
     const lit = () => litTags();
     // 只改數字與狀態，不重寫整段文字：字不會閃、版面不會跳
@@ -680,15 +680,28 @@
       '700 million work profiles for sale', 'In June 2021, about 700 million LinkedIn users’ records with names, phone numbers, job titles and work history were offered on a forum for US$5,000. In plain words: your school and work history make the perfect opening line for fake recruiters.', 'Fortune, 2021'],
     ['經期 App 把資料分給廣告平台', '2021 年，美國聯邦貿易委員會指出，經期 App Flo 曾把用戶的經期、懷孕計畫等資料，分享給 Facebook 與 Google 的分析服務。白話說：您以為只寫給自己看的身體紀錄，可能成了廣告投放的依據。', '美國聯邦貿易委員會，2021',
       'A period app shared with ad platforms', 'In 2021, the US Federal Trade Commission found that the period app Flo had shared users’ period and pregnancy data with Facebook’s and Google’s analytics. In plain words: the body records you thought were just for you may decide which ads you see.', 'US Federal Trade Commission, 2021'],
+    ['ChatGPT 對話被 Google 搜到', '2025 年 7 月，有人發現用戶透過「分享連結」公開的 ChatGPT 對話，被 Google 收錄，搜得到 7 萬多則，有人的電話、住址和履歷就在裡面。OpenAI 隨後移除這項功能。白話說：您跟 AI 說的心事，按錯一個選項，全世界都看得到。', 'iThome，2025',
+      'ChatGPT chats turned up on Google', 'In July 2025, people found that ChatGPT conversations opened up through share links had been indexed by Google, more than 70,000 of them, some with phone numbers, home addresses and résumés. OpenAI then removed the feature. In plain words: one wrong tick, and what you told an AI is there for anyone to read.', 'iThome, 2025'],
   ];
   const STRAVA = ['跑步路線，洩漏軍事基地', '2018 年初，有人發現運動 App Strava 公開的全球熱點圖，畫出了士兵上傳的慢跑路線，讓多處軍事基地的位置和巡邏路線曝光。白話說：您常跑的路線，會畫出您住哪裡、幾點出門。', 'WIRED，2018',
     'Running routes exposed military bases', 'In early 2018, people noticed that the global heatmap published by the fitness app Strava traced soldiers’ jogging routes, revealing military bases and patrol paths. In plain words: your usual running route maps where you live and when you leave.', 'WIRED, 2018'];
-  const GSIZE = [12, 8, 8, 8, 12, 8, 8, 4];
+  // 每一項習慣直接對應一則案例：改習慣時，在這裡把 key 放進對應的案例
+  const CASES = [
+    [RISK[0], 'same_password id_photo line_login birthday_id survey autofill rentals concert_tickets fb_groups fortune'],
+    [RISK[1], 'einvoice group_buy saved_card private_items cart body_size second_hand unboxing installments transfer_note'],
+    [RISK[2], 'bubble_tea points coffee late_snack table_booking saved_address room_number'],
+    [RISK[3], 'wifi_free location_on navigation hotel youbike live_location boarding_pass hsr check_in'],
+    [RISK[4], 'cookies quiz tag_friends likes ex_stalk dating polls short_video memes'],
+    [RISK[5], 'second_account incognito shop_reviews close_friends anon_posts chat_screenshots loop_song mobile_game'],
+    [RISK[6], 'school_bio pdf resume clock_in calendar'],
+    [RISK[7], 'app_permissions sick_note symptoms clinic smartwatch period'],
+    [STRAVA, 'running_route'],
+    [RISK[8], 'ai_chat ai_transcribe ai_selfie'],
+  ];
   function riskPicks() {
-    const all = window.__cfg.tags.tags, grp = []; GSIZE.forEach((n, g) => { for (let k = 0; k < n; k++) grp.push(g); });
-    const by = new Map();
-    st.tags.forEach((k) => { const i = all.findIndex((x) => x.key === k); if (i < 0) return; const g = grp[i] ?? 0; if (!by.has(g)) by.set(g, []); by.get(g).push(all[i]); });
-    return [...by.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([g, tags]) => ({ tags, c: g === 7 && tags.some((x) => x.key === 'tag.fitness_app') && !tags.some((x) => x.key === 'tag.pet') ? STRAVA : RISK[g] }));
+    const all = window.__cfg.tags.tags, by = new Map();
+    st.tags.forEach((k) => { const x = all.find((y) => y.key === k), c = CASES.find(([, ks]) => ks.split(' ').includes(k.replace('tag.', ''))); if (!x || !c) return; if (!by.has(c)) by.set(c, []); by.get(c).push(x); });
+    return [...by.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([c, tags]) => ({ tags, c: c[0] }));
   }
   function renderSummary(sc) {
     const secs = fp.t0 ? Math.floor((Date.now() - fp.t0) / 1000) : (st.sv.transaction.summary?.dwellSeconds || 0);

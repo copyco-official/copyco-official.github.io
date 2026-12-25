@@ -63,7 +63,7 @@
   /* 段落最後一行至少留 4 個字：把句尾 4 個字黏在一起，不會只剩「要。」一兩個字換行 */
   var PUNCT = /[\u3000-\u303f\uff00-\uffef\u2010-\u2027「」『』（）、，。：；！？…⋯]/;
   function noOrphan(el) {
-    if (el.dataset.orph || el.closest('button,input,textarea,select,.nb,svg,#fpBar,.kb,.okb')) return;
+    if (el.dataset.orph || el.closest('button,input,textarea,select,.nb,svg,#fpBar,.kb,.okb,.tag,.pill,.rk-t')) return;
     var tn = null;
     for (var n = el.lastChild; n; n = n.previousSibling) if (n.nodeType === 3 && CJK.test(n.nodeValue)) { tn = n; break; }
     if (!tn) return;
