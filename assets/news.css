@@ -73,3 +73,6 @@ html body.news-on .reveal #go#go *{color:#000000!important}
 @media (orientation:portrait) and (min-width:701px){html body .reveal .doc.doc{flex:none!important;height:44vh!important;max-height:44vh!important}}
 /* 優惠「本店幫您按」的游標移動慢一點，看得清楚 */
 html body .ccur.slow{transition:left 1.7s cubic-bezier(.35,.6,.25,1),top 1.7s cubic-bezier(.35,.6,.25,1)}
+
+/* v134 生活習慣「可以配對了」加粗 */
+html body .tag-top .cm-n .cm-b,html body .tag-top .cm-n .cm-b[data-t][data-t]{font-weight:700!important}

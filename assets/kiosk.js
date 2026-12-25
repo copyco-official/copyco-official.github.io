@@ -419,6 +419,8 @@
   // 9 優惠：商品頁上的彈窗，依各自分支
   function renderOffers(sc) {
     if (!$('.pdp', sc)) renderPdp(sc, { behind: true });
+    // 隱藏優惠已在畫面上（或正在套用）：背景每 4 秒同步不再重畫，避免畫面跳兩次、箭頭要按的按鈕被換掉
+    if ((st.secret === true && $('#modal .sheet.ph-secret')) || (st.secret === 'done' && $('#modal .sheet.ph-done'))) return;
     const o = st.sv.offer;
     const c = window.__cfg.offers[o.offerKey][CC.getLang()], e = window.__cfg.offers[o.offerKey].en;
     const m = $('#modal'); m.hidden = false;
@@ -527,15 +529,16 @@
       const x = r.left + r.width * 0.55, y = r.top + r.height * 0.55;
       requestAnimationFrame(() => requestAnimationFrame(() => { cur.style.left = `${x}px`; cur.style.top = `${y}px`; }));
       setTimeout(() => {
-        if (!tgt.isConnected) return cur.remove();
-        cur.classList.add('press'); tgt.classList.add('ccur-hit');
+        const now = () => (tgt.isConnected ? tgt : (form ? $('#f0', m) : $('#acc', m)));
+        const t1 = now(); if (!t1) return cur.remove();
+        cur.classList.add('press'); t1.classList.add('ccur-hit');
         setTimeout(() => {
           cur.remove();
-          if (!tgt.isConnected) return;
-          if (form) { form.value = 'A'; form.dispatchEvent(new Event('input', { bubbles: true })); } else tgt.click();
+          const t2 = now(); if (!t2) return;
+          if (form) { t2.value = 'A'; t2.dispatchEvent(new Event('input', { bubbles: true })); } else t2.click();
         }, 700);
       }, reduce ? 300 : 1800);
-    }, reduce ? 1500 : 4000); // 優惠先讓人看清楚 4 秒，游標再慢慢移過去（1.8 秒），按下停 0.7 秒
+    }, reduce ? 1500 : 2500); // 優惠先讓人看清楚 2.5 秒，游標再慢慢移過去（1.8 秒），按下停 0.7 秒
   }
 
   // 10 優惠反問 → 日常情境 → 風險 → 研究與案例（有查證內容才顯示）
@@ -730,7 +733,7 @@
     // 重點逐字畫記：每個字一個 span，由左到右依序變綠、變粗（用描邊加粗，不改字寬、不重排、不閃）
     $$('mark', box).forEach((m) => { m.classList.add('hl'); if (m.dataset.split) return; m.dataset.split = '1'; m.innerHTML = [...m.textContent].map((ch, n) => `<span style="--i:${n}">${esc(ch)}</span>`).join(''); });
     const marks = $$('mark', box); let raf = 0, t0 = 0;
-    const dur = Math.max(6000, Math.min(14000, (box.scrollHeight - box.clientHeight) * 4));
+    const dur = Math.max(3500, Math.min(8000, (box.scrollHeight - box.clientHeight) * 2.2)); // v134 捲動加快
     // 滑到哪裡，畫記到哪裡（自動跑或自己滑都一樣）
     const paint = () => { const top = box.getBoundingClientRect().top, edge = top + box.clientHeight * 0.75; marks.forEach((m) => { if (!m.classList.contains('got') && m.getBoundingClientRect().top < edge) m.classList.add('got'); }); if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) marks.forEach((m) => m.classList.add('got')); };
     box.addEventListener('scroll', paint, { passive: true });
@@ -749,7 +752,7 @@
     box.addEventListener('wheel', stopRun, { once: true, passive: true });
     box.addEventListener('pointerdown', stopRun, { once: true });
     paint();
-    if (reduce) marks.forEach((m) => m.classList.add('got')); else setTimeout(() => { raf = requestAnimationFrame(run); }, 700);
+    if (reduce) marks.forEach((m) => m.classList.add('got')); else setTimeout(() => { raf = requestAnimationFrame(run); }, 400);
     $('#go').onclick = () => act(async () => { stopRun(); st.copy = await sapi('GET', '/copy'); st.doneSub = 'copy'; render(); });
   }
   function renderCopy(sc) {
