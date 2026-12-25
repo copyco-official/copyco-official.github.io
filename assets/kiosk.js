@@ -743,8 +743,8 @@
     const zhChars = plain.replace(/[^\u4e00-\u9fff]/g, '').length, enWords = ((CC.termsEn()?.clauses || []).map((c) => c.segments.map((x) => x.text).join(' ')).join(' ').match(/\S+/g) || []).length;
     const need = Math.max(1, Math.round(zhChars / 400)), dwell = r.summary?.dwellSeconds ?? 0;
     const read = Math.min(100, Math.round((dwell / (need * 60)) * 100));
-    const speed = b2(`須知全文約 ${zhChars} 字，正常閱讀約需 ${need} 分鐘；您停留了 ${dwell} 秒，${read >= 100 ? '時間是夠了，但本店不保證您有讀進去。' : `大約夠讀完 ${read}%。`}`,
-      `The terms run about ${enWords} words, roughly ${need} min to read. You stayed ${dwell} seconds — ${read >= 100 ? 'long enough, though we make no promise you took any of it in.' : `enough for about ${read}% of it.`}`);
+    const speed = b2(`須知全文約 ${zhChars} 字，正常閱讀約需 ${need} 分鐘；您在交易須知停留了 ${dwell} 秒，${read >= 100 ? '時間是夠了，但本店不保證您有讀進去。' : `大約夠讀完 ${read}%。`}`,
+      `The terms run about ${enWords} words, roughly ${need} min to read. You spent ${dwell} seconds on them — ${read >= 100 ? 'long enough, though we make no promise you took any of it in.' : `enough for about ${read}% of it.`}`);
     page(sc, `<div class="reveal"><aside><p class="prompt">${tb(r.promptKey)}</p><p class="rv-speed">${speed}</p>
       <div class="stack"><button class="btn" id="go" type="button">${tb('k.rv.go')}</button></div></aside>
       <div class="doc" id="doc">${CC.renderTerms(r.document, { fragments: r.fragments, showIds: false })}</div></div>`);
