@@ -64,7 +64,7 @@
     hd.innerHTML = `<button class="brand" id="home" type="button">${logo('g')}</button>
       <nav class="nav">${NAV.map(([v, k]) => `<button type="button" data-v="${v}" ${st.view === v ? 'aria-current="page"' : ''}><span>${tb(k)}</span></button>`).join('')}</nav>
       <div class="acts">${st.sub === 'session' ? `<button class="tbtn" id="leaveBtn" type="button"><span>${tb('k.leave')}</span></button>` : ''}</div>`;
-    $$('.nav button', hd).forEach((b) => (b.onclick = () => go(b.dataset.v)));
+    $$('.nav button', hd).forEach((b) => (b.onclick = () => ((st.sub === 'session' && st.view === 'shop' && b.dataset.v !== 'shop') ? askLeave(() => go(b.dataset.v)) : go(b.dataset.v))));
     $('#home').onclick = goHome;
     if ($('#leaveBtn')) $('#leaveBtn').onclick = leave;
   }
@@ -73,6 +73,15 @@
     if (st.sub === 'lock' || (st.sv?.transaction && st.sub === 'session' && !resolved())) return leave();
     if (st.sub === 'session') await sapi('POST', '/exit').catch(() => {});
     reset();
+  }
+  // 購物中點導覽列：先問一次，避免觀眾點走後忘了回來
+  function askLeave(yes) {
+    if ($('.cc-ask')) return;
+    const d = document.createElement('div'); d.className = 'cc-ask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = `<div class="cc-ask-in"><h2>${b2('要離開結帳嗎？', 'Leave checkout?')}</h2><p>${b2('您的購物進度會先保留。', 'We will keep your progress for now.')}</p><div class="acts"><button class="btn wide" type="button" id="askStay">${b2('繼續結帳', 'Keep shopping')}</button><button class="link" type="button" id="askGo">${b2('離開去看看', 'Leave for now')}</button></div></div>`;
+    document.body.append(d);
+    $('#askStay', d).onclick = () => d.remove();
+    $('#askGo', d).onclick = () => { d.remove(); yes(); };
   }
   function go(view) {
     if (st.view === view) return;
@@ -362,7 +371,7 @@
       ${p ? `<div class="reco"><div class="pimg">${pimg(p.images?.front)}</div>
         <div><p class="muted">${tb('k.reco.title')}</p><div class="nm">${esc(pname(p))}</div><div class="muted">${esc(p.productId)}</div>
         ${r.common.length ? `<p class="lbl">${tb('k.reco.common')}</p><div class="tags">${r.common.map((x) => `<span class="tag on">${esc(CC.tagLabel(x))}</span>`).join('')}</div>` : ''}
-        <p class="muted note">${tb('k.reco.note')}</p></div></div>${true ? `<button class="btn wide" id="pickReco" type="button">${b2('就是他了！', 'That’s the one!')}</button>` : ''}` : ''}`);
+        <p class="muted note">${tb('k.reco.note')}</p></div></div>${true ? `<button class="btn wide ghost" id="pickReco" type="button">${b2('貨架上找不到？本店直接幫您掃', 'Can’t find it on the shelf? We’ll scan it for you')}</button>` : ''}` : ''}`);
     if ($('#pickReco')) $('#pickReco').onclick = async () => { $('#pickReco').disabled = true; const x = (await api('GET', '/api/kiosk/products')).find((q) => q.productId === p.productId); if (x) typeScan(x.barcode); };
     if (st.scan.state) scanState(st.scan.state, st.scan.cls, st.scan.retry);
     focusSink();
@@ -556,7 +565,7 @@
     slides[0] += `<p class="s" style="margin-top:32px">${b2(c.scenario, ce.scenario)}</p>`;
     // 隱藏優惠（拒絕 5 次後本店幫您按的那一個）：不跳警示，直接是「加入成功」，用它自己的說法
     if (st.secret === 'done') slides[0] = `${Man.kv('cheer')}<p class="q">授權成功！<br>您接下來一年的個資，都會被我們拿來盈利。<small class="en" lang="en">Authorized! For the next year, your personal data is ours to profit from.</small></p><p class="s" style="margin-top:32px">數位足跡分成「主動足跡」與「被動足跡」，<br>有時無需您自己同意，資料也會悄悄流出去。<small class="en" lang="en">Digital footprints come in two kinds: active and passive. Sometimes your data slips out without your consent.</small></p>`;
-    if (com) {
+    if (com && false) { // 為了 4 分半內走完：解說頁 2 頁減成 1 頁（拿掉「副本熱門用途」）
       slides.push(`<p class="lbl">${b2(com.riskTitle, me.riskTitle)}</p><div class="risks one" id="risks">${com.risks.map(([a, b], n) => `<div>${Man.kv('risk-man')}<b>${b2(a, me.risks[n][0])}</b><span>${b2(b, me.risks[n][1])}</span></div>`).join('')}</div>
         <p class="muted" style="margin-top:24px">${b2(com.riskNote, me.riskNote)}</p>`);
     }
@@ -613,15 +622,16 @@
     const draw = () => {
       const n = isFree ? 0 : parseV(st.voucher);
       const pr = priceView(offer, n ?? 0);
+      const sd = Math.max(pr.offerDiscount, 100); // 隱藏優惠「足跡換折扣」：畫面上折 NT$100，其餘由首購招待補足（收據只印折抵總額，金額一致）
       const row = (a, b, cls = '') => `<div class="rr ${cls}"><span>${a}</span><b>${b}</b></div>`;
       $('#sum').innerHTML = `<div class="rh"><img class="rlogo" src="media/brand/logo-row-w.svg" alt="Copy Co. 副本商行"><small>${b2('消費明細', 'Receipt')}</small></div>
         <div class="ri"><div><b>${b2('個人數位足跡全套組', 'Complete Personal Digital Footprint Set')}</b><span class="rid">${esc(p.productId)}　${esc(pname(p))}　× 1</span></div><b>NT$${pr.list}</b></div>
         ${row(tb('k.co.sub'), `NT$${pr.list}`)}
-        ${row(tb('k.co.offer'), `−NT$${pr.offerDiscount}`, 'minus')}
+        ${isFree ? row(b2('免單活動', 'Free order'), `−NT$${pr.offerDiscount}`, 'minus') : st.secret === 'done' ? row(b2('足跡換折扣', 'Footprint discount'), `−NT$${sd}`, 'minus') : row(tb('k.co.offer'), `−NT$${pr.offerDiscount}`, 'minus')}
         ${pr.voucherUsed ? row(`${esc(t('k.co.voucher'))} × ${pr.voucherUsed}`, `−NT$${pr.voucherDiscount}`, 'minus') : ''}
-        ${row(tb('k.co.treat'), `−NT$${pr.newCustomerTreat}`, 'minus')}
+        ${isFree ? '' : row(tb('k.co.treat'), `−NT$${st.secret === 'done' ? Math.max(0, pr.list - sd - pr.voucherDiscount) : pr.newCustomerTreat}`, 'minus')}
         <div class="rt"><span>${tb('k.co.total')}</span><b>NT$0</b></div>
-        <p class="rn">${tb('k.co.note')}</p>`;
+        <p class="rn">${isFree ? b2('本筆由免單活動全額折抵，本次應付 NT$0。', 'This order is fully covered by the free-order deal. You pay NT$0.') : tb('k.co.note')}</p>`;
       $('#pay').disabled = n === null || st.offline;
       $('#pay').onclick = checkout;
     };
@@ -701,7 +711,7 @@
   function riskPicks() {
     const all = window.__cfg.tags.tags, by = new Map();
     st.tags.forEach((k) => { const x = all.find((y) => y.key === k), c = CASES.find(([, ks]) => ks.split(' ').includes(k.replace('tag.', ''))); if (!x || !c) return; if (!by.has(c)) by.set(c, []); by.get(c).push(x); });
-    return [...by.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([c, tags]) => ({ tags, c: c[0] }));
+    return [...by.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 2).map(([c, tags]) => ({ tags, c: c[0] })); // 為了 4 分半內走完：案例 3 則減成 2 則
   }
   function renderSummary(sc) {
     const secs = fp.t0 ? Math.floor((Date.now() - fp.t0) / 1000) : (st.sv.transaction.summary?.dwellSeconds || 0);

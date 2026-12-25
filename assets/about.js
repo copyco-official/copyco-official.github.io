@@ -94,7 +94,7 @@
         parts: [
           ['Acrylic figure', 'A clear acrylic figure about 70 mm tall, printed with the person’s everyday clothes and features. You will know who it is.'],
           ['Clear blister', 'Sealed and ready to hang in rows on the shelf.'],
-          ['Back card', 'Printed with product ID, copy number, batch and barcode. Scan the barcode at the counter to unlock the full file.'],
+          ['Back card', 'Printed with product ID, copy number, batch and barcode. Scan the barcode at checkout to unlock the full file.'],
           ['Manual', 'How to use the product and how a copy is made. Shared by the whole series.'],
         ],
         ids: [['PRODUCT ID', 'CC-A001', 'A for the student series, 001 for the first person'], ['COPY NO.', '000001', 'Goes up by one with every copy of the same person'], ['BATCH NO.', 'B-YYMMDD', 'Shared by copies made on the same day'], ['LOG DATE', 'YYYY.MM.DD', 'The day the action actually happened']],

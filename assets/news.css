@@ -76,3 +76,12 @@ html body .ccur.slow{transition:left 1.7s cubic-bezier(.35,.6,.25,1),top 1.7s cu
 
 /* v134 生活習慣「可以配對了」加粗 */
 html body .tag-top .cm-n .cm-b,html body .tag-top .cm-n .cm-b[data-t][data-t]{font-weight:700!important}
+
+/* v137 購物中點導覽列：先確認要不要離開 */
+html body .cc-ask{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center}
+html body .cc-ask-in{background:#000;border:1px solid #5A5A5A;padding:48px 44px;width:min(640px,86vw);color:#FFFFFF}
+html body .cc-ask-in h2{margin:0 0 16px}
+html body .cc-ask-in p{margin:0 0 32px;color:#AAAAAA}
+html body .cc-ask-in .acts{display:flex;flex-direction:column;gap:16px;align-items:center}
+
+html body .tag-top .cm-n .cm-b nobr,html body .tag-top .cm-n .cm-b nobr[data-t][data-t]{font-weight:700!important} /* v137 句尾「越像您。」也加粗 */
