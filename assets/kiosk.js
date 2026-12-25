@@ -450,11 +450,27 @@
       if (v.stage !== 'offers') m.hidden = true;
       accept(v);
     }).finally(() => { sent = false; }); };
-    if ($('#acc')) $('#acc').onclick = () => { if (st.secret === true) st.secret = 'done'; send('accept'); };
+    // 隱藏優惠：按下後直接在背後套用一個折扣（跳過需要填表的免費優惠），不再多跳一個畫面
+    const secretAccept = () => { if (sent) return; sent = true; st.secret = 'done'; act(async () => {
+      let v = st.sv;
+      for (let n = 0; n < 8 && v.stage === 'offers' && v.offer; n++) {
+        const of = v.offer;
+        v = await sapi('POST', '/offer', { round: of.round, action: of.offerKey === 'free' ? 'decline' : 'accept' });
+        if (v.outcome === 'accepted') break;
+      }
+      clearInterval(st.timers.tick);
+      m.innerHTML = `<div class="sheet ph-done" role="status">${Man.kv('cheer')}<h2>${b2('授權成功！折扣已套用。', 'Authorized! Discount applied.')}</h2></div>`;
+      await new Promise((res) => setTimeout(res, reduce ? 800 : 2000));
+      if (v.stage !== 'offers') m.hidden = true;
+      accept(v);
+    }).finally(() => { sent = false; }); };
+    if ($('#acc')) $('#acc').onclick = () => { if (st.secret === true) return secretAccept(); send('accept'); };
     // 拒絕第 5 次：滿版警告，之後只能選一個（拒絕鍵收起來）
     // （按鈕的 CSS 會蓋過 hidden，所以直接拿掉，之後的每個優惠都只剩「要」）
     if ((st.decN || 0) >= 5 && $('#dec')) $('#dec').remove();
-    clearTimeout(st.timers.auto); if ((st.decN || 0) >= 5) setTimeout(() => autoPick(m, send), 0);
+    // 拒絕滿 5 次：游標計時只在換到新的優惠畫面時重來（每 4 秒的同步重畫不會把它一直往後延）
+    const ak = st.secret === true ? 'secret' : `${o.offerKey}|${o.phase}|${o.round}`;
+    if ((st.decN || 0) >= 5) { if (st.autoKey !== ak) { st.autoKey = ak; setTimeout(() => autoPick(m, send), 0); } } else clearTimeout(st.timers.auto);
     if ($('#dec')) $('#dec').onclick = () => { st.decN = (st.decN || 0) + 1; if (st.decN === 5) return mustPick(() => { clearInterval(st.timers.tick); st.secret = true; renderOffers(sc); }); send('decline'); };
     if (o.phase === 'form' && st.secret !== true) {
       const kb = document.createElement('div'); kb.className = 'okb'; kb.setAttribute('role', 'group');
@@ -494,7 +510,7 @@
     // 不用按：約 2.8 秒後自己收起，直接跳出下一個優惠（沒有「不要」可按）
     let gone = false;
     const close = () => { if (gone) return; gone = true; w.remove(); if ($('#dec')) $('#dec').remove(); if (then) then(); };
-    setTimeout(close, reduce ? 1200 : 2800); w.onclick = close;
+    setTimeout(close, reduce ? 1500 : 4000); w.onclick = close; // 警告停久一點
   }
 
   // 拒絕滿 5 次後：客人遲遲不按，副本商行的游標自己移過去幫他按「要」
@@ -504,7 +520,7 @@
       const form = $('#f0', m), tgt = form || $('#acc', m);
       if (!tgt || !tgt.isConnected || m.hidden) return;
       const r = tgt.getBoundingClientRect();
-      const cur = document.createElement('div'); cur.className = 'ccur'; cur.setAttribute('aria-hidden', 'true');
+      const cur = document.createElement('div'); cur.className = 'ccur slow'; cur.setAttribute('aria-hidden', 'true');
       cur.innerHTML = `<svg viewBox="0 0 60 80"><path d="M4 4V68L21 53L32 78L44 73L33 49H56Z" fill="#00D200" stroke="#000" stroke-width="4" stroke-linejoin="round"/></svg><span>${form ? b2('本店幫您填', 'We’ll fill it in for you') : b2('本店幫您按', 'We’ll tap it for you')}</span>`;
       cur.style.left = `${innerWidth * 0.82}px`; cur.style.top = `${innerHeight * 0.9}px`;
       document.body.append(cur);
@@ -517,9 +533,9 @@
           cur.remove();
           if (!tgt.isConnected) return;
           if (form) { form.value = 'A'; form.dispatchEvent(new Event('input', { bubbles: true })); } else tgt.click();
-        }, 380);
-      }, reduce ? 300 : 950);
-    }, reduce ? 1200 : 2500);
+        }, 700);
+      }, reduce ? 300 : 1800);
+    }, reduce ? 1500 : 4000); // 優惠先讓人看清楚 4 秒，游標再慢慢移過去（1.8 秒），按下停 0.7 秒
   }
 
   // 10 優惠反問 → 日常情境 → 風險 → 研究與案例（有查證內容才顯示）

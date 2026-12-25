@@ -71,3 +71,5 @@ html body.news-on .reveal #go#go{background:#FFFFFF!important;color:#000000!impo
 html body.news-on .reveal #go#go *{color:#000000!important}
 /* 捫心自問：條款框短一點，「解鎖完整人物副本」按鈕整個往上 */
 @media (orientation:portrait) and (min-width:701px){html body .reveal .doc.doc{flex:none!important;height:44vh!important;max-height:44vh!important}}
+/* 優惠「本店幫您按」的游標移動慢一點，看得清楚 */
+html body .ccur.slow{transition:left 1.7s cubic-bezier(.35,.6,.25,1),top 1.7s cubic-bezier(.35,.6,.25,1)}
