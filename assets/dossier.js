@@ -51,8 +51,7 @@ window.CCDossier = (() => {
   <div class="fd rv"><b>${esc(d.where[0][0])}</b><span>${esc(d.where[0][1])}</span>${d.where[0][3] ? `<p>${esc(d.where[0][3])}</p>` : ''}</div>
   <div class="fn rv"><p class="lb2">${z(`買${P}一個，身邊 ${d.net.length} 個人一起奉送`)}</p>${d.net.slice(0, 3).map(([a, ap, w, how]) => `<p><b>${esc(a)}</b><span>${esc(how)}</span></p>`).join('')}</div></section>
 
-<section class="d-nx1"><h2 class="rv">${P}的下一步，<br>本店先排好了。<small class="en" lang="en">His next move, already lined up.</small></h2>
-  <div class="n1 rv"><strong>${d.next[0][0]}%</strong><h3>${esc(d.next[0][1])}</h3><p>${esc(d.next[0][2])}</p><p class="use">${esc(d.next[0][3])}</p></div></section>
+
 
 
 
