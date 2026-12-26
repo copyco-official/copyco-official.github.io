@@ -25,6 +25,10 @@
     var r = +m[1], g = +m[2], b = +m[3];
     return Math.abs(r - g) < 14 && Math.abs(g - b) < 14 && r > 25 && r < 235;
   }
+  // v108 記住哪些字已經由灰改白（以及當時的 class）。以前每次重掃都用「現在的顏色」判斷：
+  // 改白後就不算灰 → 拿掉 → 又變灰 → 再改白，互動一次就白灰閃一次。
+  var inkSig = new WeakMap();
+  function sigOf(el) { return el.className + '|' + (el.parentElement ? el.parentElement.className : ''); }
   var queued = false;
   function scan() {
     queued = false; var changed = 0;
@@ -35,14 +39,17 @@
       var form = el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA';
       var txt = ownText(el);
       if (!txt && !form) continue;
+      if (el.dataset.ink === 'ink' && inkSig.get(el) !== sigOf(el)) delete el.dataset.ink; // 狀態真的變了才重新判斷
       var cs = getComputedStyle(el);
       if (SKIP.test(cs.fontFamily)) { jobs.push([el, null]); continue; }
       var zh = CJK.test(txt);
+      // 中文句子裡夾的數字（例：已選 <b>3</b> 項）屬於同一個文字區塊，跟著用宙黑體
+      if (!zh && cs.display === 'inline' && /^[\d\s.,:%+\-−–×\/$]+$/.test(txt) && el.parentElement && CJK.test(ownText(el.parentElement))) zh = true;
       // 手機版字級約為展場版的一半：分級時先乘 2，只套字重與字寬（字級不動）
       var mob = innerWidth <= 700 || innerHeight <= 500;
       var size = parseFloat(cs.fontSize) * (mob ? 2 : 1);
       var t = nearest(zh ? ZH : EN, size);
-      jobs.push([el, { light: lightBg(el, bgc), id: t[1], ex: !mob && Math.abs(size - t[0]) < 0.6, ink: zh && gray(cs.color), tr: !zh && (el.classList.contains('en') || el.tagName === 'SMALL') }]);
+      jobs.push([el, { light: lightBg(el, bgc), id: t[1], ex: !mob && Math.abs(size - t[0]) < 0.6, ink: zh && (gray(cs.color) || el.dataset.ink === 'ink'), tr: !zh && (el.classList.contains('en') || el.tagName === 'SMALL') }]);
     }
     for (i = 0; i < jobs.length; i++) {
       el = jobs[i][0]; var j = jobs[i][1];
@@ -53,6 +60,7 @@
       var bg = j.light ? 'light' : null; if ((el.dataset.bg || null) !== bg) { if (bg) el.dataset.bg = bg; else delete el.dataset.bg; }
       if (!same) { if (j.ex) el.dataset.ex = '1'; else delete el.dataset.ex; }
       var ink = j.ink ? 'ink' : j.tr ? 'tr' : null; if ((el.dataset.ink || null) !== ink) { if (ink) el.dataset.ink = ink; else delete el.dataset.ink; }
+      if (ink === 'ink') inkSig.set(el, sigOf(el));
     }
     fitDossier();
     for (i = 0; i < jobs.length; i++) if (jobs[i][1]) noOrphan(jobs[i][0]);

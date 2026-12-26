@@ -36,11 +36,12 @@
     if (e.status === 409 && e.body?.view) return accept(e.body.view);
     console.warn(e); toast(t('k.error'));
   }
-  function toast(m) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = m; document.body.append(el); setTimeout(() => el.remove(), 3200); }
+  function toast(m) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = m; ($('.close-c.show') || document.body).append(el); setTimeout(() => el.remove(), 3200); }
   function accept(sv) {
+    if (st.sub === 'idle') return; // 已經跳走重來，晚到的回覆不理
     st.sv = sv; if (sv.lang !== CC.getLang()) CC.setLang(sv.lang, false);
     if (sv.status === 'ended') return ended(sv);
-    if (st.view !== 'shop') return header(); // 瀏覽品牌頁時只更新狀態，回到「商品選購」再接續原步驟
+    if (st.view !== 'shop') return header();
     render();
   }
 
@@ -55,18 +56,76 @@
   const logo = (v) => (CC.getLang() === 'en' ? `<img src="media/brand/logo-en-${v}.svg" alt="Copy Co.">` : window.__logo ? `<img src="media/brand/logo-${v}.svg" alt="${brandName()}">` : `<span>${brandName()}</span>`);
 
   // ---------- 頁首 ----------
-  // 品牌網站導覽：品牌理念｜資料加工｜商品選購；購物進行中切頁會保留進度
+  // 品牌網站導覽：品牌理念｜資料加工｜商品選購；購物進行中切到別頁，回來從頭開始
   const NAV = [['about', 'k.nav.about'], ['process', 'k.nav.process'], ['shop', 'k.nav.shop']];
+  const HD = { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)' };
+  // 「離開」消失：留一個替身往右滑出去，三個選項一起滑回原位
+  function leaveGhost(b) {
+    const g = b.cloneNode(true), a = [b, ...$$('*', b)], c = [g, ...$$('*', g)], r = b.getBoundingClientRect(), h = $('#hd').getBoundingClientRect();
+    a.forEach((el, i) => { const s = getComputedStyle(el); ['display', 'color', 'font-family', 'font-size', 'font-weight', 'font-stretch', 'letter-spacing', 'line-height', 'text-align', 'margin'].forEach((p) => c[i].style.setProperty(p, p === 'color' ? '#fff' : s.getPropertyValue(p), 'important')); });
+    g.removeAttribute('id'); g.className = 'lv-g'; g.inert = true; g.setAttribute('aria-hidden', 'true');
+    g.style.cssText += `;position:absolute;left:${r.left - h.left}px;top:${r.top - h.top}px;width:${r.width}px;height:${r.height}px;padding:0;border:0;background:none`;
+    g._out = innerWidth - r.left; return g;
+  }
+  function slideOut(g, navR) {
+    const nav = $('#hd .nav'); $('#hd').append(g);
+    requestAnimationFrame(() => {
+      if (!g.isConnected) return;
+      nav.animate([{ transform: `translateX(${navR - nav.getBoundingClientRect().right}px)` }, { transform: 'none' }], { ...HD, fill: 'backwards' });
+      g.animate([{ transform: 'none' }, { transform: `translateX(${g._out}px)` }], { ...HD, fill: 'forwards' }).onfinish = () => g.remove();
+    });
+  }
+  // 「離開」出現：從右邊滑進來，同時把三個選項往內推（之後重畫頂欄不會重播）
+  function slideLeave(navR) {
+    const nav = $('#hd .nav'), b = $('#leaveBtn'); if (!nav || !b || reduce) return;
+    requestAnimationFrame(() => {
+      if (!b.isConnected) return;
+      const dx = navR - nav.getBoundingClientRect().right, out = innerWidth - b.getBoundingClientRect().left;
+      const o = { ...HD, fill: 'backwards' };
+      nav.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], o);
+      b.animate([{ transform: `translateX(${out}px)` }, { transform: 'none' }], o);
+    });
+  }
+  // 購物進行中要離開（上方選單、標誌、「離開」）：先問一次。樣式和優惠彈窗同一套
+  const closeAsk = () => { const w = $('#ask'); if (w) w.remove(); };
+  function askLeave(run) {
+    if (st.view !== 'shop' || st.sub !== 'session' || st.sv?.stage === 'video') return run(); // 還沒開始填任何東西就不用問
+    let w = $('#ask');
+    if (!w) {
+      const bought = !!st.sv?.transaction;
+      w = document.createElement('div'); w.id = 'ask'; w.className = 'modal'; w.setAttribute('role', 'alertdialog'); w.setAttribute('aria-labelledby', 'askT');
+      w.innerHTML = `<div class="sheet"><h2 id="askT">${b2('要離開嗎？', 'Leaving already?')}</h2>
+        <p class="body">${bought ? b2('離開後，這份人物副本就會關閉。', 'This copy will close once you leave.') : b2('現在離開，剛才的選購進度會全部清除。', 'Leave now and your progress will be cleared.')}</p>
+        <div class="acts"><button class="btn" type="button" id="askStay">${bought ? b2('繼續看', 'Keep reading') : b2('繼續選購', 'Keep shopping')}</button><button class="link" type="button" id="askGo">${b2('離開', 'Leave')}</button></div></div>`;
+      document.body.append(w);
+      if (w.showPopover) { w.popover = 'manual'; w.showPopover(); } // 蓋在結尾畫面與優惠彈窗上面
+      w.onclick = (e) => { if (e.target === w) closeAsk(); }; // 點旁邊的黑底＝繼續
+      $('#askStay').onclick = closeAsk;
+    }
+    $('#askGo').onclick = () => { closeAsk(); run(); };
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAsk(); });
+  // 換頁時選單的顏色：離開的那一項由綠淡回白，新的那一項淡成綠（滑鼠點的本來就是綠的，看不出變化）
+  function fadeNav(was, from) {
+    if (!was || was === st.view || reduce) return;
+    const fade = (v, a, b) => $(`#hd .nav [data-v="${v}"]`)?.animate([{ color: a }, { color: b }], 150);
+    fade(was, '#00D200', '#fff'); fade(st.view, from, '#00D200');
+  }
   function header() {
     const hd = $('#hd'); hd.hidden = false;
-    const inShop = st.view === 'shop';
+    const inShop = st.view === 'shop', showLeave = inShop && st.sub === 'session'; // 「離開」只在商品選購、按了開始購物之後才有
+    if (!showLeave) closeAsk();
+    const nav0 = $('.nav', hd), old = $('#leaveBtn'), navR = nav0 ? nav0.getBoundingClientRect().right : 0;
+    const ghost = old && !showLeave && !reduce ? leaveGhost(old) : null;
+    const was = $('.nav [aria-current]', hd)?.dataset.v, nb = $(`.nav [data-v="${st.view}"]`, hd), from = nb ? getComputedStyle(nb).color : '#fff';
     hd.className = 'hd';
     hd.innerHTML = `<button class="brand" id="home" type="button">${logo('g')}</button>
       <nav class="nav">${NAV.map(([v, k]) => `<button type="button" data-v="${v}" ${st.view === v ? 'aria-current="page"' : ''}><span>${tb(k)}</span></button>`).join('')}</nav>
-      <div class="acts">${st.sub === 'session' ? `<button class="tbtn" id="leaveBtn" type="button"><span>${tb('k.leave')}</span></button>` : ''}</div>`;
-    $$('.nav button', hd).forEach((b) => (b.onclick = () => ((st.sub === 'session' && st.view === 'shop' && b.dataset.v !== 'shop') ? askLeave(() => go(b.dataset.v)) : go(b.dataset.v))));
-    $('#home').onclick = goHome;
-    if ($('#leaveBtn')) $('#leaveBtn').onclick = leave;
+      <div class="acts">${showLeave ? `<button class="tbtn" id="leaveBtn" type="button"><span>${tb('k.leave')}</span></button>` : ''}</div>`;
+    $$('.nav button', hd).forEach((b) => (b.onclick = () => { if (b.dataset.v !== st.view) askLeave(() => go(b.dataset.v)); }));
+    $('#home').onclick = () => askLeave(goHome);
+    fadeNav(was, from);
+    if ($('#leaveBtn')) { $('#leaveBtn').onclick = () => askLeave(leave); if (navR && !old) slideLeave(navR); } else if (ghost) slideOut(ghost, navR);
   }
   // 點標誌：不管在哪一頁都回到主頁。已結帳但收據還沒印出時，先把收據印完
   async function goHome() {
@@ -74,19 +133,21 @@
     if (st.sub === 'session') await sapi('POST', '/exit').catch(() => {});
     reset();
   }
-  // 購物中點導覽列：先問一次，避免觀眾點走後忘了回來
-  function askLeave(yes) {
-    if ($('.cc-ask')) return;
-    const d = document.createElement('div'); d.className = 'cc-ask'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = `<div class="cc-ask-in"><h2>${b2('要離開結帳嗎？', 'Leave checkout?')}</h2><p>${b2('您的購物進度會先保留。', 'We will keep your progress for now.')}</p><div class="acts"><button class="btn wide" type="button" id="askStay">${b2('繼續結帳', 'Keep shopping')}</button><button class="link" type="button" id="askGo">${b2('離開去看看', 'Leave for now')}</button></div></div>`;
-    document.body.append(d);
-    $('#askStay', d).onclick = () => d.remove();
-    $('#askGo', d).onclick = () => { d.remove(); yes(); };
+  // 從商品選購跳去別頁：這次的進度直接結束，回來從「開始購物」重新開始。收據正在準備送印時，等送出再清
+  let quitting = null;
+  async function quit() {
+    const s0 = st;
+    for (let n = 0; n < 40 && st === s0 && st.print.phase === 'prepare'; n++) await new Promise((r) => setTimeout(r, 150));
+    if (st !== s0) return;
+    if (st.sub === 'session') sapi('POST', '/exit').catch(() => {});
+    wipe(st.view);
   }
-  function go(view) {
+  async function go(view) {
     if (st.view === view) return;
     st.view = view;
     $$('.simscan').forEach((x) => x.remove());
+    if (view !== 'shop' && st.sub !== 'idle') quitting = quit();
+    if (view === 'shop' && quitting) { await quitting; if (st.view !== 'shop') return; }
     render();
     if (view === 'shop') focusSink();
   }
@@ -96,17 +157,22 @@
   const fp = { n: 0, t0: 0, iv: null };
   function fpBar() {
     let el = $('#fpBar');
-    const on = st.view === 'shop' && st.sub === 'session' && !publicWeb() && !st.sv?.transaction; // 交易完成後不再計時
+    const live = st.view === 'shop' && st.sub === 'session' && !publicWeb() && !st.sv?.transaction; // 交易完成後不再計時
+    if (live && !fp.t0) { fp.t0 = Date.now(); fp.n = 3 + Math.floor(Math.random() * 6); } // 按下「開始購物」就開始算時間
+    const on = live && st.sv?.stage !== 'video'; // 品牌影片時先不顯示，到入會須知才出現（不會把首頁往下擠）
     document.body.classList.toggle('fp-on', on);
     if (!on) { if (el) el.hidden = true; return; }
     if (!el) { el = document.createElement('div'); el.id = 'fpBar'; el.setAttribute('aria-hidden', 'true'); document.body.append(el);
       el.innerHTML = `<i></i><span class="l">${b2('正在收集您的足跡⋯⋯', 'Collecting your footprints…')}</span><em id="fpT">00:00</em>`; }
     el.hidden = false;
-    if (!fp.t0) { fp.t0 = Date.now(); fp.n = 3 + Math.floor(Math.random() * 6); }
-    if (!fp.iv) fp.iv = setInterval(() => {
-      if (!fp.t0) return; fp.n += Math.random() < .6 ? 1 : 0;
+    const show = () => {
       const s = Math.floor((Date.now() - fp.t0) / 1000);
       const n = $('#fpN'), tt = $('#fpT'); if (n) n.textContent = fp.n; if (tt) tt.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    };
+    show(); // 一出現就是正確的時間，不會先閃 00:00
+    if (!fp.iv) fp.iv = setInterval(() => {
+      if (!fp.t0) return; fp.n += Math.random() < .6 ? 1 : 0;
+      show();
     }, 1000);
   }
   ['pointerdown', 'keydown', 'wheel', 'touchmove', 'input'].forEach((ev) => document.addEventListener(ev, () => { if (fp.t0) fp.n += 1 + Math.floor(Math.random() * 3); }, { passive: true }));
@@ -187,11 +253,11 @@
   async function renderVideo(sc) {
     const secs = Math.max(30, st.sv.timing.videoSeconds || 0); // 保險時間；intro.html 播完（27 秒）會自己通知
     const has = await fetch('media/brand-film.mp4', { method: 'HEAD' }).then((r) => r.ok && /video/i.test(r.headers.get('content-type') || '')).catch(() => false); // 有些主機找不到檔案也回 200（給網頁），要確認真的是影片
-    if (st.sv.stage !== 'video') return;
+    if (st.sv?.stage !== 'video' || st.view !== 'shop') return;
     // 沒有拍好的影片時，直接播網站裡的 30 秒商行介紹動畫（intro.html，與平板循環播放的同一支）
     sc.innerHTML = `<section class="dark film-s film-c">${has ? `<div class="film"><video src="media/brand-film.mp4" autoplay playsinline></video></div>` : `<iframe class="intro-f" src="intro.html" title="${CC.getLang() === 'en' ? 'Copy Co. introduction' : '副本商行介紹影片'}" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`}
       <button class="skip" id="skip" type="button" hidden><span>${tb('k.skip')}</span></button></section>`;
-    const done = () => { if (st.sv.stage === 'video') act(async () => { const v = await sapi('POST', '/video-done'); smooth(() => accept(v)); }); };
+    const done = () => { if (st.sv?.stage === 'video') act(async () => { const v = await sapi('POST', '/video-done'); smooth(() => accept(v)); }); };
     if (!st.videoStart) st.videoStart = Date.now();
     clearTimeout(st.timers.video);
     // 有拍好的影片（media/brand-film.mp4）時播到影片結束為止，不受動畫秒數限制；120 秒是保險
@@ -202,7 +268,7 @@
     const v = $('video', sc); if (v) { v.onended = done; v.onerror = () => { const f = $('.film', sc); if (f) f.outerHTML = `<iframe class="intro-f" src="intro.html" title="副本商行介紹影片" style="width:100%;height:100%;border:0;display:block;background:#000;pointer-events:none"></iframe>`; }; } // 影片壞掉就改播介紹動畫
     $('#skip').onclick = done;
   }
-  // intro.html 播完會通知（目前約 25 秒），不用等滿 30 秒
+  // intro.html 播完會通知（目前 27 秒），不用等滿 30 秒
   addEventListener('message', (e) => { if (e.data && e.data.ccIntroDone && st.sv?.stage === 'video' && $('.intro-f') && $('#skip')) $('#skip').click(); });
 
   // 3 真實資料使用告知
@@ -214,8 +280,10 @@
     $('#go').onclick = () => { st.agreed = true; render(); };
   }
 
-  // 會員暱稱：只收英文字母、一律大寫，用 CC Sans 顯示。只放在記憶體（st.nick）供收據列印，不送到後端，體驗結束即清除
+  // 會員暱稱：只收英文字母、第一個字大寫其餘小寫，用 CC Sans 顯示。只放在記憶體（st.nick）供收據列印，不送到後端，體驗結束即清除
   const NICK_MAX = 10;
+  const capNick = (s) => s.slice(0, 1).toUpperCase() + s.slice(1).toLowerCase(); // 只有第一個字母大寫
+  const nickKb = () => { const up = !st.nick; $$('#kb button:not(.del)').forEach((b) => { const v = up ? b.dataset.c : b.dataset.c.toLowerCase(); if (b.textContent !== v) b.textContent = v; }); }; // 鍵盤跟著換：第一個字大寫，之後小寫
   function renderNick(sc) {
     st.nick = st.nick || '';
     page(sc, `<div class="narrow nick"><h1 class="h1">${b2('第一次來到副本商行？', 'First time at Copy Co.?')}</h1><p class="lead">${b2('親愛的新會員，我們該如何稱呼您？', 'Dear new member, what shall we call you?')}</p>
@@ -228,7 +296,8 @@
   }
   function nickKey(c) {
     if (c === 'del') st.nick = st.nick.slice(0, -1);
-    else if (/^[A-Z]$/.test(c) && st.nick.length < NICK_MAX) st.nick += c;
+    else if (/^[A-Z]$/.test(c) && st.nick.length < NICK_MAX) st.nick = capNick(st.nick + c);
+    nickKb();
     $('#nk').innerHTML = `<span>${esc(st.nick)}</span><i></i>`;
     const n = $('#nk'); n.style.fontSize = ''; if (n.scrollWidth > n.clientWidth) n.style.fontSize = `${(parseFloat(getComputedStyle(n).fontSize) * n.clientWidth * 0.97) / n.scrollWidth}px`; // 太寬的名字自動縮小
     $('#go').disabled = !st.nick;
@@ -261,9 +330,13 @@
     $$('.clause', box).forEach((c) => io.observe(c));
     // 框高＝最長一條的高度（不留多餘空白）；條文自動一條接一條跳，跑完綠燈閃一下提示勾選
     const pages = [$('.tintro', box), ...cls].filter(Boolean);
-    const fitBox = () => { box.style.removeProperty('--dh'); const pad = 56; const h = Math.max(...pages.map((p) => { p.style.minHeight = '0'; const v = p.scrollHeight; p.style.minHeight = ''; return v; })); box.style.setProperty('--dh', `${Math.ceil(h + 4)}px`); };
-    fitBox(); if (document.fonts?.ready) document.fonts.ready.then(() => { if (box.isConnected) fitBox(); });
+    const fitBox = () => { box.style.removeProperty('--dh'); const pad = 56; const h = Math.max(...pages.map((p) => { p.style.minHeight = '0'; const v = p.scrollHeight; p.style.minHeight = ''; return v; })); box.style.setProperty('--dh', `${Math.ceil(h)}px`); };
+    fitBox();
     let k = 0, stopped = false;
+    // v107 字型與字級套用後高度會變：重新量一次，並讓目前這一條留在原位
+    const refit = () => { if (!box.isConnected) return; fitBox(); if (!stopped && pages[k]) box.scrollTop = pages[k].offsetTop - pages[0].offsetTop; };
+    requestAnimationFrame(() => requestAnimationFrame(refit)); setTimeout(refit, 350);
+    if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(refit));
     const cue = () => { const a = $('.agree'); if (!a) return; a.classList.remove('cue'); void a.offsetWidth; a.classList.add('cue'); };
     let idleT = 0;
     const stop = () => { stopped = true; clearInterval(st.timers.tick); clearTimeout(idleT); };
@@ -746,37 +819,111 @@
     const speed = b2(`須知全文約 ${zhChars} 字，正常閱讀約需 ${need} 分鐘；您在交易須知停留了 ${dwell} 秒，${read >= 100 ? '時間是夠了，但本店不保證您有讀進去。' : `大約夠讀完 ${read}%。`}`,
       `The terms run about ${enWords} words, roughly ${need} min to read. You spent ${dwell} seconds on them — ${read >= 100 ? 'long enough, though we make no promise you took any of it in.' : `enough for about ${read}% of it.`}`);
     page(sc, `<div class="reveal"><aside><p class="prompt">${tb(r.promptKey)}</p><p class="rv-speed">${speed}</p>
-      <div class="stack"><button class="btn" id="go" type="button">${tb('k.rv.go')}</button></div></aside>
+      <div class="stack"><button class="btn wait" id="go" type="button">${tb('k.rv.go')}</button></div></aside>
       <div class="doc" id="doc">${CC.renderTerms(r.document, { fragments: r.fragments, showIds: false })}</div></div>`);
     const box = $('#doc'); const terms = $('.terms', box);
     // 可視範圍未觸及才如實指出；已觸及時詢問是否記得（不判斷實際閱讀）
     const seen = r.summary && Array.isArray(r.summary.seenClauseIds) ? new Set(r.summary.seenClauseIds) : null;
     if (seen) r.revealedClauseIds.forEach((id) => { const el = $(`[data-cid="${id}"] p`, box); if (el) el.insertAdjacentHTML('afterend', `<span class="unseen ${seen.has(id) ? 'seen' : ''}">${tb(seen.has(id) ? 'k.rv.remember' : 'k.rv.unseen')}</span>`); });
-    // 自己從頭跑過所有條款：跑到哪裡，他沒注意到的字就變成綠色粗體
-    // 重點逐字畫記：每個字一個 span，由左到右依序變綠、變粗（用描邊加粗，不改字寬、不重排、不閃）
-    $$('mark', box).forEach((m) => { m.classList.add('hl'); if (m.dataset.split) return; m.dataset.split = '1'; m.innerHTML = [...m.textContent].map((ch, n) => `<span style="--i:${n}">${esc(ch)}</span>`).join(''); });
-    const marks = $$('mark', box); let raf = 0, t0 = 0;
-    const dur = Math.max(3500, Math.min(8000, (box.scrollHeight - box.clientHeight) * 2.2)); // v134 捲動加快
-    // 滑到哪裡，畫記到哪裡（自動跑或自己滑都一樣）
-    const paint = () => { const top = box.getBoundingClientRect().top, edge = top + box.clientHeight * 0.75; marks.forEach((m) => { if (!m.classList.contains('got') && m.getBoundingClientRect().top < edge) m.classList.add('got'); }); if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) marks.forEach((m) => m.classList.add('got')); };
-    box.addEventListener('scroll', paint, { passive: true });
-    const run = (ts) => {
-      if (!box.isConnected) return;
-      if (!t0) t0 = ts;
-      const k = Math.min(1, (ts - t0) / dur);
-      box.scrollTop = (box.scrollHeight - box.clientHeight) * k;
-      paint();
-      if (k < 1) raf = requestAnimationFrame(run); else startNews(0);
+    // 條款自己從頭滑到尾（不畫重點）。客人自己滑就停手，停 4 秒後從那裡接著滑；滑到底才開始跳新聞
+    const go = $('#go'), room = () => box.scrollHeight - box.clientHeight;
+    const dur = Math.max(3500, Math.min(8000, room() * 2.2)); // v134 捲動加快
+    let raf = 0, idleT = 0, byHand = false, newsOn = false;
+    const auto = () => {
+      byHand = false; const from = box.scrollTop, len = Math.max(300, dur * (room() ? 1 - from / room() : 1)); let t0 = 0;
+      const step = (ts) => {
+        if (!box.isConnected) return;
+        if (!t0) t0 = ts;
+        const k = Math.min(1, (ts - t0) / len);
+        box.scrollTop = from + (room() - from) * k;
+        if (k < 1) raf = requestAnimationFrame(step); else startNews();
+      };
+      raf = requestAnimationFrame(step);
     };
-    // 條款跑完：真實外洩新聞一則則彈出蓋滿畫面，最後副本商行的游標幫他按「解鎖」
-    let newsT = 0, newsOn = false;
-    const startNews = (wait) => { clearTimeout(newsT); newsT = setTimeout(() => { if (newsOn || !box.isConnected || !window.CCNews) return; newsOn = true; CCNews.run(box, reduce, { onDone: () => CCNews.cursorClick($('#go'), `${b2('買都買了，看看您買到了哪些個資', 'You bought it already. See what personal data you got.')}`, reduce) }); }, wait); };
-    const stopRun = () => { cancelAnimationFrame(raf); startNews(4000); }; // 自己滑了：停手 4 秒後一樣開始
-    box.addEventListener('wheel', stopRun, { once: true, passive: true });
-    box.addEventListener('pointerdown', stopRun, { once: true });
-    paint();
-    if (reduce) marks.forEach((m) => m.classList.add('got')); else setTimeout(() => { raf = requestAnimationFrame(run); }, 400);
-    $('#go').onclick = () => act(async () => { stopRun(); st.copy = await sapi('GET', '/copy'); st.doneSub = 'copy'; render(); });
+    const halt = () => { cancelAnimationFrame(raf); clearTimeout(idleT); };
+    const hand = () => { if (newsOn) return; halt(); byHand = true; idleT = setTimeout(auto, 4000); };
+    // 真實外洩新聞一則則彈出蓋滿畫面；全部跳完，「解鎖」按鈕才出現，再由副本商行的游標過去按
+    const showGo = () => {
+      if (!go.isConnected) return;
+      const layer = $('.newsl'); if (layer) { layer.removeAttribute('aria-hidden'); layer.append(go); } // 移到新聞那一層的正中央，換頁時會跟著一起收掉
+      go.classList.remove('wait');
+      const press = () => { if (!go.isConnected) return; if ($('#ask')) { setTimeout(press, 800); return; } CCNews.cursorClick(go, `${b2('買都買了，看看您買到了哪些個資', 'You bought it already. See what personal data you got.')}`, reduce); };
+      if (window.CCNews) setTimeout(press, 700);
+    };
+    const startNews = () => { if (newsOn || !box.isConnected) return; newsOn = true; halt(); if (window.CCNews) CCNews.run(box, reduce, { wait: 500, onDone: showGo }); else showGo(); };
+    ['wheel', 'pointerdown', 'touchmove'].forEach((n) => box.addEventListener(n, hand, { passive: true }));
+    box.addEventListener('scroll', () => { if (!byHand) return; hand(); if (box.scrollTop >= room() - 4) startNews(); }, { passive: true });
+    idleT = setTimeout(reduce ? startNews : auto, reduce ? 4000 : 400);
+    go.onclick = () => act(async () => { halt(); st.copy = await sapi('GET', '/copy'); st.doneSub = 'copy'; render(); });
+  }
+  // 人物頁收尾：內容滑到底之後，「再往下一次」才觸發。整頁淡出到全黑 → 停一下 → 結尾語、英文依序由下往上揭露 → 停留後自動到「感謝光臨」。
+  // 觸發後自己播完；往上滑會反向回到內容底部。秒數都在 T（毫秒）
+  function finale(sc) {
+    const sec = $('.close-c', sc); if (!sec) return;
+    const T = { cover: 450, hold: 150, reveal: 650, gap: 150, out: 300, back: 100, stay: 2000 }; // stay：文字都出現後停多久，再自動往下
+    const line = $('.closing', sec), en = $('.en', line), nb = $$('.nb', line);
+    const rows = [nb.length ? nb : [line], nb.length && en ? [en] : []].filter((r) => r.length);
+    const under = [...sec.parentElement.children].filter((x) => x !== sec); // 頂欄不鎖，結尾時一樣能按
+    let state = 0, pin = 0, atT = 0, backT = 0, g = null, last = 0, low = 0, peak = 0, touch = null, stayT = 0; // state：0 內容、1 動畫中、2 結尾
+    const bottom = () => sc.scrollHeight - sc.clientHeight - sc.scrollTop <= 2;
+    const settled = (now) => { if (!bottom()) { atT = 0; return false; } if (!atT) atT = now; return now - atT >= 200; };
+    const cover = (from, to, delay) => sec.animate([{ opacity: from }, { opacity: to }], { duration: T.cover, delay, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+    // 遮罩固定在原位，字從遮罩下緣往上滑進來（上下多留 12%，筆畫不會被切到）
+    const shut = reduce ? { opacity: 0 } : { transform: 'translateY(124%)', clipPath: 'inset(-12% -5% 112% -5%)' };
+    const open = reduce ? { opacity: 1 } : { transform: 'translateY(0%)', clipPath: 'inset(-12% -5% -12% -5%)' };
+    const done = (list) => Promise.all(list.map((a) => a.finished));
+    const lock = (on) => under.forEach((x) => x && x.toggleAttribute('inert', on));
+    // 停留後自動往下；有彈窗或工作人員面板開著就先等，連線失敗每 3 秒再試一次
+    const stay = (ms) => { clearTimeout(stayT); stayT = setTimeout(() => { if (!sec.isConnected || state !== 2) return; if (!busy()) finish(); stay(3000); }, ms); };
+    async function enter() {
+      if (state) return; state = 1; pin = sc.scrollTop;
+      sec.classList.add('show'); sec.inert = true; if (sec.showPopover) sec.showPopover(); lock(true);
+      const list = [cover(0, 1, 0)];
+      rows.forEach((r, i) => r.forEach((el) => list.push(el.animate([shut, open], { duration: T.reveal, delay: T.cover + T.hold + i * T.gap, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }))));
+      try { await done(list); } catch { return; }
+      list.forEach((a) => a.cancel()); sec.inert = false; state = 2; stay(T.stay);
+    }
+    async function leaveUp() {
+      if (state !== 2) return; clearTimeout(stayT); state = 1; sec.inert = true;
+      const list = rows.flatMap((r) => r.map((el) => el.animate([open, shut], { duration: T.out, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'both' })));
+      list.push(cover(1, 0, T.out + T.back));
+      try { await done(list); } catch { return; }
+      if (sec.hidePopover && sec.isConnected) sec.hidePopover(); sec.classList.remove('show'); lock(false);
+      list.forEach((a) => a.cancel()); state = 0; atT = backT = performance.now();
+    }
+    const busy = () => !!$('#ask') || !$('#modal').hidden || !$('#staff').hidden; // 有彈窗開著就不觸發
+    const fire = (dir) => { if (dir > 0 && state === 0 && !busy()) enter(); else if (dir < 0 && state === 2) leaveUp(); };
+    // 觸控板放手後還會自己滑一段（慣性）：同一次手勢只算一次，要停一下、換方向或重新出力才算新的一次
+    const onWheel = (e) => {
+      const now = performance.now(), d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1), a = Math.abs(d), dir = Math.sign(d);
+      if (state && e.cancelable) e.preventDefault();
+      if (!a) return;
+      const ready = state === 0 && settled(now);
+      if (!g || now - last > 180 || dir !== g.dir || a > low * 1.6 + 6) { g = { dir, at: now, sum: 0, ok: (state === 0 && dir > 0 && ready) || (state === 2 && dir < 0) }; low = a; }
+      low = Math.min(low, a); last = now; g.sum += a; g.max = Math.max(g.max || 0, a);
+      peak = ready ? Math.max(peak, a) : 0;
+      if (ready && dir > 0 && now - atT > 450 && a >= 40 && a >= peak * 0.9) g.ok = true; // 一般滾輪連續轉不停也能進
+      if (state === 0 && backT && g.at < backT && (now - backT < 500 || a < g.max * 0.8) && e.cancelable) e.preventDefault(); // 剛回來：剩下的慣性不帶動內容
+      if (g.ok && g.sum >= 12) { g.ok = false; fire(dir); }
+    };
+    const onTouch = (e) => {
+      if (e.type === 'touchstart') { touch = e.touches.length === 1 ? { y: e.touches[0].clientY, s: state, ok: state === 2 || (state === 0 && settled(performance.now())) } : null; return; }
+      if (state && e.cancelable) e.preventDefault();
+      if (!touch || !touch.ok || touch.s !== state) return;
+      const dy = touch.y - e.touches[0].clientY; if (Math.abs(dy) > 48) { touch.ok = false; fire(Math.sign(dy)); }
+    };
+    const onKey = (e) => {
+      const dir = ['ArrowDown', 'PageDown', 'End', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp', 'Home'].includes(e.key) ? -1 : 0;
+      if (!dir || (e.key === ' ' && e.target.closest?.('button,a,input,summary'))) return;
+      if (state) e.preventDefault();
+      if (!e.repeat && (state === 2 || (state === 0 && settled(performance.now())))) fire(dir);
+    };
+    const onScroll = () => { if (state) { if (Math.abs(sc.scrollTop - pin) > 1) sc.scrollTo({ top: pin, behavior: 'instant' }); } else settled(performance.now()); };
+    const opt = { capture: true, passive: false }, evs = [['wheel', onWheel], ['touchstart', onTouch], ['touchmove', onTouch], ['keydown', onKey]];
+    evs.forEach(([n, f]) => addEventListener(n, f, opt)); sc.addEventListener('scroll', onScroll, { passive: true });
+    // 換到別的畫面時全部收乾淨
+    const mo = new MutationObserver(() => { if (sec.isConnected) return; mo.disconnect(); clearTimeout(stayT); evs.forEach(([n, f]) => removeEventListener(n, f, opt)); sc.removeEventListener('scroll', onScroll); lock(false); });
+    mo.observe(sc, { childList: true });
   }
   function renderCopy(sc) {
     const c = st.copy;
@@ -784,12 +931,9 @@
     page(sc, `<div class="dossier"><div>${c.fullPage ? '' : `<div class="muted">${esc(c.productId)}${c.copyNo ? `　${esc(c.copyNo)}` : ''}</div>
       <h1 class="h1" style="margin-top:6px">${esc(pname(c))}</h1>`}
       ${CCDossier.has(c.productId) ? '<div class="dsw" id="ds"></div>' : c.fullPage ? CC.fullCopy(c, { dark: true }) : CC.copySections(c)}
-      <section class="close-c"><div><p class="closing">${tb('brand.closing').replace(/^([^<]*?，)([^<]*?。)/, '<span class="nb">$1</span><span class="nb">$2</span>')}</p><button class="btn wide" id="rFinish2" type="button">${tb('k.rc.finish')}</button></div></section></div></div>`);
+      <section class="close-c" popover="manual"><div class="fin"><p class="closing">${tb('brand.closing').replace(/^([^<]*?，)([^<]*?。)/, '<span class="nb">$1</span><span class="nb">$2</span>')}</p></div></section></div></div>`);
     if ($('#ds')) CCDossier.mount($('#ds'), c.productId);
-    $('#rFinish2').onclick = finish;
-    // 收尾：滑到最後時，整頁由黑慢慢淡入這句話與按鈕
-    const cc = $('.close-c', sc);
-    if (cc) { const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { cc.classList.add('in'); io2.disconnect(); } }), { threshold: 0.35 }); io2.observe(cc); }
+    finale(sc);
     receiptCard();
   }
 
@@ -865,6 +1009,7 @@
     [v.ready, v.finished, v.updateCallbackDone].forEach((x) => x.catch(() => {}));
   }
   function ended(sv) {
+    if (st.sub === 'idle') return; // 已經跳走重來
     st.sv = sv;
     const job = sv.printJob || st.print.job;
     if (sv.transaction && job && !['confirmed', 'staff_handover'].includes(job.status)) { st.print.job = job; return lock(); }
@@ -882,12 +1027,14 @@
     $('#modal').hidden = true;
     sc.innerHTML = `<section class="dark bye bye-c">${Man.crowd(9, 3, { skip: 13 })}<div class="mark">${tb('k.end.title').replace('，', '，<br>')}</div><p class="slogan">${tb('k.end.sub')}</p></section>`;
   }
-  function reset() {
+  // 清掉目前這位客人的進度（不重畫）；view 有給就留在那一頁
+  function wipe(view) {
     ss.del(); Object.values(st.timers).forEach((x) => { clearTimeout(x); clearInterval(x); });
     st = { ...fresh(), mockBranch: st.mockBranch, offline: st.offline }; fp.t0 = 0; fp.n = 0; { const fb = $('#fpBar'); if (fb) fb.hidden = true; document.body.classList.remove('fp-on'); }
+    if (view) st.view = view;
     $$('.simscan').forEach((x) => x.remove()); $('#modal').hidden = true; $('#modal').innerHTML = '';
-    CC.setLang('zh-TW', false); smooth(render);
   }
+  function reset() { wipe(); CC.setLang('zh-TW', false); smooth(render); }
 
   // ---------- 無操作與心跳 ----------
   let lastInput = Date.now(), lastPing = 0;
@@ -902,8 +1049,10 @@
       if (st.sv.transaction && !resolved()) return lock();
       return reset();
     }
+    const s0 = st;
     try {
       const sv = await sapi('GET', '');
+      if (st !== s0) return; // 這期間已經換一位客人或重來
       if (sv.status === 'ended') ended(sv);
       else if (sv.stage !== st.sv.stage || (sv.offer && st.sv.offer && (sv.offer.round !== st.sv.offer.round || sv.offer.phase !== st.sv.offer.phase))) accept(sv);
     } catch (e) { onErr(e); }

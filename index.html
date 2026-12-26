@@ -5,7 +5,7 @@
 <meta name="description" content="副本商行 Copy Co.｜人物副本專賣。個人數位足跡全套組，每款 NT$199，僅於實體門市販售。">
 <meta name="claude:search" content="副本商行 Copy Co.｜人物副本專賣。個人數位足跡全套組，每款 NT$199，僅於實體門市販售。YOUR DATA IS OUR BUSINESS.">
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='21' viewBox='0 0 60 80'%3E%3Cpath d='M4 4V68L21 53L32 78L44 73L33 49H56Z' fill='%2300D200' stroke='%23000' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") 1 1,auto}
 .fit{position:absolute;left:50%;top:50%;transform-origin:0 0;box-shadow:0 0 0 1px #2a2a2a}
 .fit.phone{position:fixed;inset:0;left:0;top:0;width:100%!important;height:100%!important;transform:none!important;box-shadow:none}
 .fit.land{box-shadow:none}
@@ -19,7 +19,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 {
   // 展場螢幕：32 吋直式 9:16（1080×1920）。整個畫面等比縮放置中，比例與現場一致。
   const f = document.getElementById('fit');
-  // 電腦橫式螢幕：改用 1920 寬的橫式版面，寬度貼齊視窗、高度隨視窗（不留黑邊）
   const landscape = () => false; // 只做直式：電腦橫式螢幕也固定顯示 1080×1920 直式版面，等比縮放置中
   let W = 1080, H = 1920;
   // 手機：不縮放，直接用手機版面

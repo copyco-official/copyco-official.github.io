@@ -50,6 +50,7 @@
     document.body.append(layer); document.body.classList.add('news-on');
     const order = NEWS.map((_, n) => n).sort(() => Math.random() - 0.5);
     const TOTAL = reduce ? 12 : 46;
+    const ox = Math.random(), oy = Math.random();
     let k = 0, gap = 1100, tid = 0;
     const stop = () => { clearTimeout(tid); layer.remove(); mo.disconnect(); document.body.classList.remove('news-on'); };
     const mo = new MutationObserver(() => { if (!anchor.isConnected) stop(); });
@@ -62,23 +63,25 @@
       el.className = 'nw ' + (k % 2 ? 'nw-g' : 'nw-k');
       el.style.setProperty('--sz', sz.toFixed(3));
       const p = Math.min(1, k / (TOTAL * 0.55)); // 0 → 1：從下半部慢慢擴到整個畫面
-      const top = (1 - p) * 52 + Math.random() * (100 - (1 - p) * 52) - 12;
-      el.style.top = `${Math.max(-6, Math.min(88, top))}%`;
-      el.style.left = `${Math.random() * 100}%`;
       el.innerHTML = `<div class="nw-bar"><i></i><i></i><i></i><span>${esc(src)}</span></div>
         <div class="nw-in"><span class="nw-tag">${tag}<em>${tag === '研究' ? 'STUDY' : 'NEWS'}</em></span>
         <h3>${esc(zh)}<span>${esc(en)}</span></h3><p>${esc(dz)}<span>${esc(de)}</span></p>
         <small>${esc(src)}${d ? `｜${d}` : ''}</small></div>`;
       layer.append(el);
-      // 不超出左右邊
-      const w = el.offsetWidth, vw = layer.clientWidth;
-      el.style.left = `${Math.round(Math.random() * Math.max(0, vw - w))}px`;
+      // 位置打散：左右、上下都可以超出畫面被切掉；第一則完整出現，每四則有一則特別靠邊
+      const w = el.offsetWidth, h = el.offsetHeight, vw = layer.clientWidth, vh = layer.clientHeight;
+      const u = (ox + k * 0.7549) % 1, v = (oy + k * 0.5698) % 1, y0 = (1 - p) * 0.5 * vh; // 均勻又不成排的散佈
+      let x = -w * 0.3 + u * (vw - w * 0.4);
+      if (k % 4 === 2) x = u < 0.5 ? -w * (0.3 + 0.2 * Math.random()) : vw - w * (0.5 + 0.2 * Math.random());
+      let y = y0 - h * 0.25 * p + v * (vh - y0 - h * 0.65 + h * 0.25 * p);
+      if (!k) { x = (vw - w) * u; y = Math.min(y, vh - h - 24); }
+      el.style.left = `${Math.round(x)}px`; el.style.top = `${Math.round(y)}px`;
       k++;
       if (k >= TOTAL) { if (opts.onDone) setTimeout(() => { if (anchor.isConnected) opts.onDone(); }, 700); return; }
       gap = Math.max(110, gap * 0.86);
       tid = setTimeout(pop, gap);
     }
-    tid = setTimeout(pop, reduce ? 400 : 1600);
+    tid = setTimeout(pop, opts.wait ?? (reduce ? 400 : 1600));
   }
   // 副本商行的游標：自己移到按鈕上、按下去（旁邊一句話）
   function cursorClick(tgt, label, reduce) {
@@ -97,5 +100,37 @@
       setTimeout(() => { cur.remove(); if (tgt.isConnected) tgt.click(); }, 420);
     }, reduce ? 300 : 1100);
   }
+  // 客人的滑鼠游標換成副本商行的綠箭頭（和「幫您按」的游標同款、同大小）。
+  // 網頁不能真的移動電腦的游標，所以幫按時：真游標先藏起來，綠箭頭從滑鼠目前的位置出發；按完後，滑鼠一動真游標才再出現
+  (function () {
+    const root = document.documentElement; let at = null;
+    // 真游標的圖與大小（寬 16px）在 news.css；畫面被縮小顯示時，虛擬的那支要換算回來，兩支才一樣大
+    const scale = () => { try { const f = window.frameElement; if (f) return f.getBoundingClientRect().width / innerWidth || 1; } catch {} return 1; };
+    // 畫面被縮小顯示時（電腦上看直式版面），瀏覽器在畫面偏下、偏右處會把自訂游標換回系統游標。
+    // 所以改成：系統游標整個藏起來（cc-draw），由外框頁畫一支綠箭頭跟著滑鼠走；外框頁碰不到時（單獨開 kiosk.html）才用 CSS 游標
+    let arrow = null; try { if (window.frameElement) { const d = parent.document; arrow = d.createElement('div'); arrow.setAttribute('aria-hidden', 'true');
+      arrow.style.cssText = 'position:fixed;left:0;top:0;width:16px;height:21px;z-index:2147483647;pointer-events:none;display:none;will-change:transform';
+      arrow.innerHTML = '<svg width="16" height="21" viewBox="0 0 60 80" style="display:block"><path d="M4 4V68L21 53L32 78L44 73L33 49H56Z" fill="#00D200" stroke="#000" stroke-width="4" stroke-linejoin="round"/></svg>';
+      d.body.append(arrow); } } catch { arrow = null; }
+    const draw = () => {
+      if (!arrow) return;
+      const on = at && !root.classList.contains('cc-hide'); arrow.style.display = on ? 'block' : 'none'; if (!on) return;
+      const f = window.frameElement.getBoundingClientRect(), k = f.width / innerWidth || 1;
+      arrow.style.transform = `translate(${f.left + at.x * k - 1}px,${f.top + at.y * k - 1}px)`; root.classList.add('cc-draw');
+    };
+    addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { at = null; draw(); } }, { capture: true, passive: true });
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || (at && at.x === e.clientX && at.y === e.clientY)) return;
+      at = { x: e.clientX, y: e.clientY };
+      if (!document.querySelector('.ccur')) root.classList.remove('cc-hide');
+      draw();
+    }, { capture: true, passive: true });
+    root.addEventListener('mouseleave', () => { at = null; draw(); });
+    new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
+      if (n.nodeType !== 1 || !n.classList.contains('ccur')) return;
+      if (at) { n.style.left = `${at.x}px`; n.style.top = `${at.y}px`; n.style.width = `${16 / scale()}px`; }
+      root.classList.add('cc-hide'); draw();
+    }))).observe(document.body, { childList: true });
+  })();
   window.CCNews = { run, cursorClick };
 })();

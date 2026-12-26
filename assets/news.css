@@ -27,11 +27,6 @@ html body .screen .learn > .nav.nav{position:relative;z-index:60}
 /* 字級系統會把標題標成副標（350），新聞標題要粗體 700 */
 html body .newsl.newsl .nw.nw h3[data-t][data-t],html body .newsl.newsl .nw.nw h3 .nb[data-t][data-t]{font-weight:700!important;font-variation-settings:normal!important}
 html body .newsl.newsl .nw.nw .nw-tag,html body .newsl.newsl .nw.nw .nw-tag[data-t][data-t]{font-weight:700!important}
-/* 「繼續結帳」白底黑字，在綠色新聞視窗上也看得清楚 */
-html body .screen .learn:has(#risks) > .nav #next#next{background:#FFFFFF!important;color:#000000!important;border-color:#FFFFFF!important;box-shadow:none!important}
-html body .screen .learn:has(#risks) > .nav #next#next *{color:#000000!important}
-html body .screen .learn:has(#risks) > .nav #next#next:hover{background:#000000!important;color:#FFFFFF!important;box-shadow:inset 0 0 0 2px #FFFFFF!important}
-html body .screen .learn:has(#risks) > .nav #next#next:hover *{color:#FFFFFF!important}
 /* 交易須知「好多字要看？…」整句加粗 */
 html body .screen .skim.skim,html body .screen .skim.skim[data-t][data-t],html body .screen .skim.skim .nb[data-t]{font-weight:700!important;font-variation-settings:normal!important}
 html body .screen .skim.skim .en,html body .screen .skim.skim .en[data-t][data-t]{font-weight:400!important}
@@ -62,12 +57,27 @@ html body #modal .sheet.ph-secret .sec-tag,html body #modal .sheet.ph-secret .se
 html body #modal .sheet.ph-secret .sec-tag .en{display:inline;margin-left:.5em;font-family:var(--en-font);font-weight:400!important;font-size:.7em!important;color:#AAAAAA!important}
 /* 捫心自問頁：「解鎖」按鈕永遠在新聞視窗上面 */
 html body .reveal #go#go{position:relative;z-index:60}
-html body .reveal aside{position:relative;z-index:60}
+html body .reveal aside{position:relative;z-index:auto}
+html body .reveal .stack{position:relative;z-index:60}
+/* 游標：整個網頁都用副本商行的綠箭頭；游標幫按時，真的那支先藏起來。圖不能超過 32px，否則瀏覽器在畫面邊緣會換回系統游標（index.html 也有同一張） */
+html{--cc-cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='21' viewBox='0 0 60 80'%3E%3Cpath d='M4 4V68L21 53L32 78L44 73L33 49H56Z' fill='%2300D200' stroke='%23000' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") 1 1,auto}
+html,html body,html body *{cursor:var(--cc-cur)!important}
+html body .paper iframe{pointer-events:none!important}
+/* cc-draw：綠箭頭改由外框頁畫（news.js），系統游標全程藏起來。畫面縮小顯示時，瀏覽器會在偏下、偏右處換回系統游標，只有藏起來才穩定 */
+html.cc-hide,html.cc-hide body,html.cc-hide body *,html.cc-draw,html.cc-draw body,html.cc-draw body *{cursor:none!important}
+/* 捲軸上一定會變回系統游標，所以捲軸不顯示（滾輪、觸控照常可以滑） */
+html body :is(.screen,.doc){scrollbar-width:none}
+html body :is(.screen,.doc)::-webkit-scrollbar{display:none}
+/* 新聞全部跳完，「解鎖」按鈕才出現：放大、在畫面正中央、疊在新聞上面。綠底黑字，外圍一圈黑和綠底新聞分開 */
+html body .reveal #go#go.wait{display:none!important}
+html body .newsl #go#go{position:absolute;left:var(--pad,77px);top:calc(50% + var(--hd,82px)/2);translate:0 -50%;width:calc(100% - 2*var(--pad,77px))!important;height:160px!important;margin:0!important;pointer-events:auto;background:#00D200!important;color:#000!important;box-shadow:0 0 0 12px #000!important;font-size:36px!important}
+html body .newsl #go#go .en{color:inherit!important;font-size:20px!important;margin-top:6px!important}
+@media (hover:hover){html body .newsl #go#go:hover{background:#fff!important}}
+@media (max-width:700px),(max-height:500px){html body .newsl #go#go{height:96px!important;font-size:22px!important}html body .newsl #go#go .en{font-size:13px!important}}
 /* 游標旁的字：靠右時改放左邊；整句粗體 */
 html body .ccur.ccur.flip > span,html body .ccur.ccur.flip > span[data-t][data-t]{left:auto!important;right:40%!important;top:100%!important}
 html body .ccur.ccur > span nobr,html body .ccur.ccur > span .nb,html body .ccur.ccur > span nobr[data-t][data-t]{font-weight:700!important;color:#00D200!important}
-/* 新聞視窗出現時，捫心自問的「解鎖」按鈕改白底黑字，才看得清楚 */
-html body.news-on .reveal #go#go{background:#FFFFFF!important;color:#000000!important;border-color:#FFFFFF!important;box-shadow:0 10px 40px rgba(0,0,0,.6)!important}
+
 html body.news-on .reveal #go#go *{color:#000000!important}
 /* 捫心自問：條款框短一點，「解鎖完整人物副本」按鈕整個往上 */
 @media (orientation:portrait) and (min-width:701px){html body .reveal .doc.doc{flex:none!important;height:44vh!important;max-height:44vh!important}}
@@ -76,12 +86,5 @@ html body .ccur.slow{transition:left 1.7s cubic-bezier(.35,.6,.25,1),top 1.7s cu
 
 /* v134 生活習慣「可以配對了」加粗 */
 html body .tag-top .cm-n .cm-b,html body .tag-top .cm-n .cm-b[data-t][data-t]{font-weight:700!important}
-
-/* v137 購物中點導覽列：先確認要不要離開 */
-html body .cc-ask{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center}
-html body .cc-ask-in{background:#000;border:1px solid #5A5A5A;padding:48px 44px;width:min(640px,86vw);color:#FFFFFF}
-html body .cc-ask-in h2{margin:0 0 16px}
-html body .cc-ask-in p{margin:0 0 32px;color:#AAAAAA}
-html body .cc-ask-in .acts{display:flex;flex-direction:column;gap:16px;align-items:center}
 
 html body .tag-top .cm-n .cm-b nobr,html body .tag-top .cm-n .cm-b nobr[data-t][data-t]{font-weight:700!important} /* v137 句尾「越像您。」也加粗 */

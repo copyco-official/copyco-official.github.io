@@ -58,7 +58,7 @@ window.CCDossier = (() => {
 
 
 
-<section class="d-edu"><h2 class="rv">從小到大，<br>他的資料隨便查都能找到。<small class="en" lang="en">From childhood on, his records turn up with a simple search.</small></h2><div class="edu-run" style="--k:${d.edu.length}"><div class="edu-fig" id="eduFig">${M('stand')}</div><ol>${d.edu.map(([y, a, b, c], i) => `<li style="--n:${i}"><div><b>${z(a)}</b><span>${esc(y)}</span><p>${esc(b)}</p><small>外洩：${esc(c)}</small></div></li>`).join('')}</ol><p class="edu-dots" aria-hidden="true">${d.edu.map(() => '<i></i>').join('')}</p></div></section>
+<section class="d-edu"><div class="edu-track" style="--k:${d.edu.length}"><div class="edu-pin"><h2 class="rv">從小到大，<br>他的資料隨便查都能找到。<small class="en" lang="en">From childhood on, his records turn up with a simple search.</small></h2><div class="edu-run" style="--k:${d.edu.length}"><div class="edu-fig" id="eduFig">${M('stand')}</div><ol>${d.edu.map(([y, a, b, c], i) => `<li style="--n:${i}"><div><b>${z(a)}</b><span>${esc(y)}</span><p>${esc(b)}</p><small>外洩：${esc(c)}</small></div></li>`).join('')}</ol></div><p class="edu-dots" aria-hidden="true">${d.edu.map(() => '<i></i>').join('')}</p></div></div></section>
 
 <section class="d-day"><h2 class="rv">左邊是${P}願意讓人知道的一天，<br><em>右邊是${P}最怕被看見的。</em><small class="en" lang="en">Left: the day he is happy to share. Right: what he fears you will see.</small></h2>
   <div class="road" id="dsroad"><i class="ln"></i><i class="lf"></i><span class="go">${M('stand')}</span>${d.day.map(([t, a, x, s, c]) => `<div class="ev ${s ? 'se' : ''} rv">${CCInfo.icon(c)}<b>${esc(t)}</b><span>${esc(a)}</span><p>${esc(x)}</p></div>`).join('')}</div></section>
@@ -87,14 +87,29 @@ window.CCDossier = (() => {
       const hx = (h.left + h.width / 2 - b.left) * k, hy = (h.top + h.height * 0.35 - b.top) * k;
       v.innerHTML = [...box.querySelectorAll('.pp')].map((p, i) => { const m = p.querySelector('.man').getBoundingClientRect(); const x = (m.left + m.width / 2 - b.left) * k, y = (m.top + m.height * 0.3 - b.top) * k; return `<path d="M${hx} ${hy}L${x} ${y}" stroke="${d.net[i][4] ? '#5A5A5A' : G}" stroke-width="${1 + d.net[i][2] / 4}" ${d.net[i][4] ? 'stroke-dasharray="8 7"' : ''}/>`; }).join('');
     };
-    // 從小到大：同一個人一路長大，資料跟著換（輪播）
+    // v110 從小到大：跟著捲動走。人物連續長大；資料從下面升上來，停在人物頭頂的高度，再往上離開。只改 style，不改 class，字不會閃
     const run = $('.edu-run');
+    let eduDraw = () => {};
     if (run) {
-      const items = [...run.querySelectorAll('li')], dots = [...run.querySelectorAll('.edu-dots i')], fig = run.querySelector('#eduFig'), K = items.length;
-      let e = 0;
-      const step = () => { items.forEach((li, n) => li.classList.toggle('on', n === e)); dots.forEach((d0, n) => d0.classList.toggle('on', n === e)); fig.style.setProperty('--s', (0.42 + 0.58 * (K > 1 ? e / (K - 1) : 1)).toFixed(3)); };
-      step();
-      const iv = setInterval(() => { if (!run.isConnected) return clearInterval(iv); e = (e + 1) % K; step(); }, 1900);
+      const track = $('.edu-track'), pin = $('.edu-pin'), fig = run.querySelector('#eduFig'), man = fig.querySelector('.man');
+      const items = [...run.querySelectorAll('li')], dots = [...pin.querySelectorAll('.edu-dots i')], K = items.length;
+      let sc = track.parentElement; while (sc && sc !== document.body && !/auto|scroll/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+      const page = !sc || sc === document.body, c01 = (x) => Math.min(1, Math.max(0, x)), ease = (x) => 1 - Math.pow(1 - c01(x), 3);
+      man.setAttribute('preserveAspectRatio', 'xMidYMax meet'); // 腳踩在地面線上
+      let vh = 0;
+      eduDraw = () => {
+        const h = page ? innerHeight : sc.clientHeight; if (h !== vh) { vh = h; track.style.setProperty('--vh', h + 'px'); }
+        const top = page ? 0 : sc.getBoundingClientRect().top, r = track.getBoundingClientRect(), p = c01((top - r.top) / Math.max(1, r.height - h)), t = p * K;
+        const box = run.clientHeight, full = Math.min(box, fig.clientWidth * 882 / 418), s = 0.28 + 0.72 * c01(t / (K - 0.4));
+        man.style.setProperty('--s', s.toFixed(4));
+        items.forEach((li, n) => {
+          const u = t - n, a = n ? ease((u + 0.12) / 0.34) : 1, z0 = n < K - 1 ? c01((u - 0.7) / 0.2) : 0, lh = li.offsetHeight;
+          const head = Math.min(box - full * s, box - lh - 12); // 對齊頭頂；人物還小時資料貼著地面，不會超出
+          li.style.setProperty('--y', `${(head + (1 - a) * (box - head) - z0 * 90).toFixed(1)}px`);
+          li.style.setProperty('--o', (Math.min(1, a * 1.4) * (1 - z0)).toFixed(3));
+        });
+        dots.forEach((x, n) => x.style.setProperty('--f', c01(t - n).toFixed(3)));
+      };
     }
     const mini = $('.mini'), num = $('#dsn'), road = $('#dsroad'), cl = (x) => Math.min(1, Math.max(0, x));
     let raf = 0, lit = -1;
@@ -103,6 +118,7 @@ window.CCDossier = (() => {
       const vh = innerHeight, r = root.getBoundingClientRect(), p = cl(-r.top / (r.height - vh * 1.4));
       num.textContent = Math.round(p * d.stats[0][0]);
       
+      eduDraw();
       if (!road) return; const q = road.getBoundingClientRect(); road.style.setProperty('--p', cl((vh * 0.55 - q.top) / q.height).toFixed(4));
     };
     const on = () => { raf = raf || requestAnimationFrame(draw); };

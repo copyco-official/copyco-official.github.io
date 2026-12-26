@@ -285,7 +285,8 @@ html body .chip *,html body .tag-top *{transition:none!important;animation:none!
   html body .pdp .kv,html body .pdp .spec,html body .pdp .tz{clear:both}
 }
 /* 碰到壓克力人偶時字不閃：人偶自己一層，暫停／轉動都不影響旁邊的字 */
-html body .f3{will-change:transform;contain:layout paint;isolation:isolate}
+/* v109 拿掉 paint：它會把超出人偶範圍的光暈切掉 */
+html body .f3{will-change:transform;contain:layout style;isolation:isolate;overflow:visible}
 html body .pdp .gallery{isolation:isolate}
 html body .pdp :is(.series,.name,.price,.mtags,.sum,.tags,.cta){transform:translateZ(0)}
 
@@ -359,16 +360,38 @@ html body .rk p{line-height:1.65}
 
 html body .dossier{padding-top:0!important;margin-top:0!important}
 html body .screen > .wrap:has(.dossier){padding-top:12px!important}
-/* 人物頁結尾：往下滑出一整頁黑底，只有這句話（中英）與綠色「完成交易」，置中 */
-html body .close-c{min-height:calc(100vh - var(--hd,112px));display:flex;align-items:center;justify-content:center;background:#000;margin:0 calc(-1*var(--pad,72px));padding:0 var(--pad,72px);text-align:center}
-html body .close-c > div{width:min(100%,900px)}
+/* 人物頁結尾：獨立的全螢幕黑頁，不在長頁面裡。滑到內容底部後再往下一次才出現（動畫在 kiosk.js 的 finale） */
+html body .close-c{display:none;position:fixed;inset:var(--hd,112px) 0 0 0;z-index:60;box-sizing:border-box;width:100%;height:auto;max-width:none;max-height:none;margin:0;border:0;padding:0 var(--pad,72px) 16vh;background:#000;color:#fff;text-align:center;overflow:hidden;overscroll-behavior:contain;touch-action:none}
+html body .close-c.show{display:flex;align-items:center;justify-content:center}
+/* 頂欄全程保留：黑幕從頂欄下緣開始，並補上頂欄下方的綠色光暈 */
+@media (orientation:portrait) and (min-width:701px){html body .close-c::before{content:"";position:absolute;left:0;right:0;top:calc(-1*var(--hd));height:var(--hd);box-shadow:0 3px 30px #00D200;pointer-events:none}}
+/* 一天的路：小人跑在畫面 55% 的高度，頁尾要留這段距離，他才走得到路的盡頭，之後才進結尾 */
+html body .screen .dossier .dsw:has(#dsroad){padding-bottom:calc(45vh - 60px)}
+html body .close-c > .fin{width:min(100%,900px)}
 html body .close-c .closing{margin:0;color:#fff!important;text-align:center;text-wrap:balance}
+html body .close-c .closing .nb{display:inline-block}
 html body .close-c .closing .en{display:block;margin-top:12px}
 html body .close-c #rFinish2{margin-top:72px!important;width:100%}
 /* 足跡紀錄列底下補黑，捲動時不會從縫隙透出字 */
 html body #fpBar{background:#000!important;left:0!important;right:0!important;padding:0 var(--pad,72px)!important;justify-content:flex-end;height:calc(var(--fph) + 3px)!important;top:calc(var(--hd,112px) - 1px)!important;align-items:center}
-/* 頂欄「品牌理念」「商品製程」「商品選購」滑過變綠，和「離開」一樣 */
-@media (hover:hover){html body .hd .nav button:hover,html body .hd .nav button:hover *,html body .tbtn:hover,html body .tbtn:hover *{color:#00D200!important}}
+/* 頂欄滑過：只變色，白字變綠；目前頁面＝綠字。觸控螢幕按下時也會變 */
+html body .hd.hd :is(.nav button,.tbtn){transition:color .15s linear}
+html body .hd.hd :is(.nav button,.tbtn)::after{content:none!important}
+html body .hd.hd :is(.nav button,.tbtn):active{color:#00D200!important}
+@media (hover:hover){html body .hd.hd :is(.nav button,.tbtn):hover{color:#00D200!important}}
+/* 「要離開嗎？」：和優惠彈窗同一套（綠底、黑底綠字主按鈕、黑框次按鈕） */
+html body #ask.modal{position:fixed;inset:var(--hd,82px) 0 0 0;z-index:80;box-sizing:border-box;width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;padding:16px;overflow:hidden;display:grid;place-items:center;background:rgba(0,0,0,.8);color:#000}
+@media (min-width:701px) and (min-height:501px){
+  html body #ask.modal{padding:14vh 0 0;place-items:start center}
+  html body #ask .sheet.sheet{width:840px;padding:72px 80px 64px}
+  html body #ask .sheet .body{margin:28px 0 0}
+  html body #ask .sheet .acts{margin-top:56px;gap:12px}
+  html body #ask .sheet .acts :is(.btn,.link){width:100%;height:86px!important;min-height:86px!important;padding:0 24px!important;justify-content:center}
+}
+/* 換頁交疊時頂欄不淡入淡出，「離開」才能乾淨地滑出去 */
+::view-transition-group(hd){animation:none}
+::view-transition-old(hd){display:none}
+::view-transition-new(hd){animation:none;opacity:1;mix-blend-mode:normal}
 /* v97 開場直式：整組再往上 */
 @media (orientation:portrait) and (min-width:701px){html body .idle{padding-bottom:36vh!important}}
 /* v98 優惠彈窗：再往下一點；按鈕高度跟著字，英文不被切到 */
@@ -390,17 +413,9 @@ html body .reveal .terms mark.got span{color:#00D200;-webkit-text-stroke:.045em 
 @media (prefers-reduced-motion:reduce){html body .reveal .terms mark span{transition:none}}
 /* 壓克力：滑鼠靠近不暫停 */
 html body .f3:hover .f3-r,html body .f3:hover .f3-ft::after,html body .f3:hover .f3-bk::after,html body .f3.hold .f3-r{animation-play-state:running!important}
-html body .sm h1.h1 span.sm-nick.sm-nick{font-size:128px!important;line-height:1.05!important}
+html body .sm h1.h1 span.sm-nick.sm-nick{font-size:128px!important;line-height:1.05!important;margin-bottom:.16em} /* 小寫 g、y 的尾巴不要碰到下一行 */
 @media (orientation:landscape) and (min-height:501px){html body .sm h1.h1 span.sm-nick.sm-nick{font-size:84px!important}}
 @media (max-width:700px),(max-height:500px){html body .sm h1.h1 span.sm-nick.sm-nick{font-size:48px!important}}
-/* 結尾整頁：位置再往上；滑到時由黑淡入、緩緩浮上 */
-html body .close-c{align-items:center;padding-bottom:16vh!important;background:linear-gradient(#000,#000)}
-html body .close-c::before{content:"";position:absolute;left:0;right:0;height:40vh;transform:translateY(-100%);background:linear-gradient(rgba(0,0,0,0),#000);pointer-events:none}
-html body .close-c{position:relative}
-html body .close-c > div{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1.4s ease,transform 1.6s cubic-bezier(.2,.8,.2,1),filter 1.4s ease}
-html body .close-c.in > div{opacity:1;transform:none;filter:none}
-html body .close-c #rFinish2{transition:opacity .9s ease .6s}
-@media (prefers-reduced-motion:reduce){html body .close-c > div{opacity:1;transform:none;filter:none;transition:none}}
 /* 感謝光臨、歡迎再來：兩行之間拉開一點 */
 html body .bye .mark{line-height:1.38!important}
 /* v100 開場直式：人物往下一些；「開始購物」再往下、和人物拉開 */
@@ -415,3 +430,9 @@ html body #fpBar{z-index:55!important}
 /* v106 交易須知：條文白字（英文翻譯維持灰） */
 html body #doc .terms :is(h2,h3,p),html body .doc .terms :is(h2,h3,p){color:#fff!important}
 html body .doc .terms :is(h2,h3,p) > small.en,html body .doc .terms small.en{color:#AAAAAA!important}
+/* v107 交易須知：最長的一條在框內上下置中（上下留白相同），其餘每一條（含前言）都從同一個高度、同一個左緣開始 */
+html body .doc.one{--tp:48px;height:calc(var(--dh) + 2px)!important}
+html body .doc.one .tintro,html body .doc.one .clause{padding:var(--tp) 0!important}
+html body .doc.one :is(.tintro,.clause) > :is(h2,h3):first-child{margin-top:0!important}
+@media (orientation:landscape) and (min-height:501px){html body .doc.one{--tp:32px}}
+@media (max-width:700px),(max-height:500px){html body .doc.one{--tp:20px}}

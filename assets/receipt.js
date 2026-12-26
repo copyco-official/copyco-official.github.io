@@ -28,7 +28,7 @@ svg.r{display:block;width:${w}mm;height:${h}mm;margin:2mm 0 0 0}
 .r text.nm{stroke:#000!important;stroke-width:.2;font-family:'CC Sans',sans-serif!important;font-stretch:100%!important}
 .r text{font-family:'Google Sans Flex',sans-serif;font-weight:400;font-stretch:118%;stroke:none;font-variant-numeric:tabular-nums}
 </style></head><body><svg class="r" viewBox="${VB.join(' ')}" xmlns="http://www.w3.org/2000/svg" fill="#000"><g class="a">${ART}</g>
-<text class="nm" x="272.7" y="258.4" font-size="8.4" letter-spacing=".4" text-anchor="middle">${esc(String(name).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 10))}</text>
+<text class="nm" x="272.7" y="258.4" font-size="8.4" letter-spacing=".4" text-anchor="middle">${esc(String(name).replace(/[^A-Za-z]/g, '').slice(0, 10).replace(/^(.)(.*)$/, (m, a, b) => a.toUpperCase() + b.toLowerCase()))}</text>
 ${T(218, 276.9, d)}${T(253.2, 287.3, txOf(completedAt, serial))}
 <rect x="282.6" y="303" width="50" height="8" fill="#fff"/>${T(285.2, 309.5, '| ' + pid + ' ×1', 5)}
 ${T(213.98, 318.41, code, 5)}

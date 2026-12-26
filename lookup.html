@@ -46,7 +46,7 @@ m.outerHTML = Man.svg('stand');
 fine.innerHTML = CC_SITE.disclaimer.zh + '<br>' + CC_SITE.disclaimer.en;
 // 掃收據 QR 進來：網址帶客人當時輸入的暱稱（?n=ANN），記在這支手機上，之後再來也認得
 const nick = (() => { const q = (new URLSearchParams(location.search).get('n') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 16); try { if (q) localStorage.setItem('cc.nick', q); return q || (localStorage.getItem('cc.nick') || '').replace(/[^A-Z]/g, ''); } catch { return q; } })();
-const hiHtml = nick ? `<span class="hi-l1">Hello, <b class="hi-n">${nick}</b>!</span><span class="hi-l2">歡迎回來。<small class="en" lang="en">Welcome back.</small></span>` : ''; // 第一行全用 CC Sans（收據上印的同一個暱稱）
+const hiHtml = nick ? `<span class="hi-l1">Hello, <b class="hi-n">${nick[0] + nick.slice(1).toLowerCase()}</b>!</span><span class="hi-l2">歡迎回來。<small class="en" lang="en">Welcome back.</small></span>` : ''; // 第一行全用 CC Sans（收據上印的同一個暱稱）
 if (nick) { hi.innerHTML = hiHtml; hi.hidden = false; }
 const qp = (new URLSearchParams(location.search).get('p') || '').toUpperCase();
 const num = (v) => { const d = String(v).toUpperCase().replace(/^CC-?A?/, '').replace(/\D/g, ''); return d ? 'CC-A' + d.padStart(3, '0').slice(-3) : ''; };
